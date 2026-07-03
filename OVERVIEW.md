@@ -103,9 +103,11 @@ the liveness probe are the three that will need them first.
 
 ## The big ideas
 
-Seven ideas carry the whole corpus. Everything in the individual chapters is one of
-these made concrete. Read these seven and you have the shape; descend into a chapter
-when you need the mechanism.
+Nine ideas carry the whole corpus. Everything in the individual chapters is one of
+these made concrete. Read these nine and you have the shape; descend into a chapter
+when you need the mechanism. The first seven are the supervised, present-lead core; the
+last two carry the unattended-fleet frontier — read them last, when leaving agents to run
+without you becomes the problem.
 
 ### 1. Judgement stays human; typing goes to agents
 
@@ -194,6 +196,32 @@ to concur with it.
 [prose anti-slop](prose-anti-slop-doctrine.md) — whose recipe-shaped form the
 [rule-authoring doctrine](rule-authoring-doctrine.md) explains (Part 2).
 
+### 8. Bounded autonomy under a constitutional floor
+
+Ideas 1–7 assume a human lead in the loop. Pull that lead out — let a session take a work
+item, build it, test it, and try to land it with no one watching — and its judgement has to
+be replaced by something structural, because there is no one to fall back on. The defense is
+a **constitutional floor**: a small set of prohibitions the agent, and any process that
+amends the agent's permissions, can never grant away — no destructive or network power, no
+writing outside its own workspace, and above all no self-authorized path past the merge gate.
+The contract *above* the floor is tunable, even by agents; the floor *below* it moves only by
+a human editing code and prose in one reviewed commit. Inside that boundary, an adversarial
+**refuter** on every unattended diff replaces the review the absent human would have run —
+because self-confirmed green is the cheapest path, not proof.
+→ realized in [running a fleet of agents unattended](bounded-autonomy-doctrine.md).
+
+### 9. Observe the fleet, interrupt on signal
+
+You cannot watch several unattended sessions the way you watch one. So don't: **poll cheap
+liveness signals on a slow cadence, classify each session into a fixed taxonomy, handle the
+routine outcomes, and escalate only the exceptions.** The load-bearing subtlety is that
+liveness is *progress, not presence* — a hung session keeps its process alive and its claim
+held, so a supervisor that keys on those calls a dead session healthy; the real signal is
+whether its transcript still advances. Sessions **stop at a safe line** and commit rather than
+reaching the shared trunk unwatched, and a stuck one is recovered by reap-and-resume, never by
+the supervisor taking over its work. You look at the fleet when it asks for you.
+→ realized in [running a fleet of agents unattended](bounded-autonomy-doctrine.md).
+
 ## The map
 
 Each chapter realizes one or more of the big ideas above:
@@ -204,6 +232,7 @@ Each chapter realizes one or more of the big ideas above:
 | [backlog-system](backlog-system-doctrine.md) | [2](#2-concurrency-without-collision) · [4](#4-durable-re-derivable-handoff) | File-per-item backlog; claims as git refs; the stage machine |
 | [worktree-git-workflow](worktree-git-workflow-doctrine.md) | [2](#2-concurrency-without-collision) | Parallel worktrees on one repo without collision |
 | [multi-agent-coordination](multi-agent-coordination-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | When and how to spawn a team; integrate without corruption |
+| [bounded-autonomy](bounded-autonomy-doctrine.md) | [8](#8-bounded-autonomy-under-a-constitutional-floor) · [9](#9-observe-the-fleet-interrupt-on-signal) | Run agents unattended behind a floor; supervise a fleet by exception |
 | [engineering-discipline](engineering-discipline-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) | Turn each habit into a gate, floor, boundary, or census |
 | [debugging-discipline](debugging-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Find the cause before you change anything; three failed fixes means stop |
 | [rule-authoring](rule-authoring-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) · [7](#7-defend-the-experience-in-review) | Author rules that hold: evidence the failure, match the form, harden against the excuse |
@@ -223,9 +252,10 @@ read in any order, when their problem becomes yours.
 
 **Prefer to see it run before you read it named?** This page defines each part on its own.
 Its companion on-ramp, [**A day in the life**](A-DAY-IN-THE-LIFE.md), follows one work
-item from first filing to merge, retold at three depths — the same seven ideas shown
-catching real falls, in the order a working afternoon meets them. Read either first; they're built to be
-read together.
+item from first filing to merge, retold at three depths — the present-lead ideas (1–7)
+shown catching real falls, in the order a working afternoon meets them. (Ideas 8–9, the
+unattended fleet, live in their own chapter — a working afternoon with a human present
+doesn't meet them.) Read either first; they're built to be read together.
 
 ## Glossary
 
@@ -253,6 +283,21 @@ it's load-bearing; this is the quick reference.
   branch, so a fresh session can adopt and continue from durable state.
 - **Persona reviewer** — a read-only agent that reacts to an artifact as a specific user
   archetype would, beside the craft reviewers.
+- **Constitutional floor** — the small set of human-only prohibitions an unattended agent,
+  and any process that amends its permissions, can never grant away; changed only by a human
+  in a reviewed commit. Defined in the bounded-autonomy chapter.
+- **Unattended / autonomous session** — an agent session that takes a work item, builds,
+  tests, and tries to land it with no human watching; confined by a permission scope and the
+  floor.
+- **Liveness as progress** — the rule that a session is "alive" only if its transcript is
+  still advancing, not merely because its process runs or its claim is held — the signal that
+  distinguishes a working session from a hung one.
+- **Stop at a safe line** — the default that an unattended session commits and pauses rather
+  than merging to the shared trunk itself; reaching the trunk needs an explicit, un-self-
+  grantable authorization.
+- **Reap-and-resume** — recovering a stuck unattended session by killing it and releasing its
+  claim, then resuming its committed branch in a fresh session — never by the supervisor
+  taking the work over in place.
 
 ---
 

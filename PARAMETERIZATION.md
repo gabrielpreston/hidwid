@@ -98,6 +98,18 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 | `«layer-rules»` / `«isolation»` | The layer import boundaries agents respect · the worktree-isolation flag for committing agents | multi-agent |
 | `«path»` | The worktree path embedded in a spawn prompt | multi-agent |
 
+## Bounded autonomy & fleet supervision
+
+| Slot | What you fill it with | Defined in |
+|---|---|---|
+| `«orchestrator»` / `«child»` | The supervising process that fans out + polls · one unattended session on one work item | bounded-autonomy |
+| `«child-contract»` / `«constitutional-floor»` | The versioned record of a session's tools/mode/caps/prompt-rules · your hard, un-amendable prohibitions and where they're enforced | bounded-autonomy |
+| `«permission-scope»` | The per-session confinement (allowlist + write-deny) handed in at launch | bounded-autonomy |
+| `«liveness-probe»` / `«stall / reap thresholds»` | Your progress signal (process-alive + transcript-freshness) · the recover-slowly / recover-now cutoffs + wall-clock timeout | bounded-autonomy |
+| `«safe line»` / `«merge-authorization»` | Stop-at-a-safe-line default (commit + pause) · the explicit, un-self-grantable permission to merge unattended | bounded-autonomy |
+| `«integration-branch»` / `«refuter»` | The non-trunk staging branch completed work assembles on · the adversarial gate that replaces the absent human's review | bounded-autonomy |
+| `«pause-signal»` / `«ratification-quorum»` | The event a stopped session emits so the supervisor wakes on signal · **frontier**: the body that may evolve the contract within the floor | bounded-autonomy |
+
 ## Frontend anti-slop
 
 | Slot | What you fill it with | Defined in |

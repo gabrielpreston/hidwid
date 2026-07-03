@@ -135,10 +135,12 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    - Re-check its **`TL;DR — the mechanisms`** block still matches the body's actual
      mechanisms (a removed/added Part means a removed/added bullet).
    - Re-check the **`In one line`** and **`Read this when`** lines still hold.
-   - If the change touched one of the seven big ideas, re-check that idea's paragraph in
+   - If the change touched one of the nine big ideas, re-check that idea's paragraph in
      `OVERVIEW.md`, the chapter's `Big ideas` / `Depends on` back-links, **and** the
      beat-index table in `A-DAY-IN-THE-LIFE.md` (it labels each beat with an idea + chapter,
-     so a renamed idea or retitled chapter stales a cell or a link there).
+     so a renamed idea or retitled chapter stales a cell or a link there). Ideas 8–9 (the
+     unattended fleet) are deliberately absent from `A-DAY-IN-THE-LIFE.md` — that on-ramp
+     follows a present-lead afternoon, which never meets them.
    - If you added, removed, or retitled a chapter, update the `OVERVIEW.md` map table and
      the chapter's row, add/remove its altitude header, and re-check the
      `A-DAY-IN-THE-LIFE.md` beat-index links into it.

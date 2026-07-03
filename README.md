@@ -12,7 +12,7 @@ it documents the shape and contract so you can build or port your own — it doe
 ship the implementation. (See *What's not here* below.)
 
 > **New here?** Start with **[`OVERVIEW.md`](OVERVIEW.md)** — a plain-language pitch, the
-> seven big ideas the whole corpus rests on, and a map of which chapter realizes which
+> nine big ideas the whole corpus rests on, and a map of which chapter realizes which
 > idea. This README is the navigation desk; OVERVIEW is the on-ramp above it.
 
 ## Who this is for
@@ -41,7 +41,7 @@ concurrency or merge mechanics.
 ## How to navigate
 
 If you're new, read **[`OVERVIEW.md`](OVERVIEW.md)** first — it carries the pitch, the
-seven big ideas, and a map. For the same material in motion rather than named one at a
+nine big ideas, and a map. For the same material in motion rather than named one at a
 time, **[`A-DAY-IN-THE-LIFE.md`](A-DAY-IN-THE-LIFE.md)** walks one work item from first
 filing to merge at three depths. From there, the spine is **session-lifecycle** (one front door in,
 one gate out) and **backlog-system** (what the lifecycle operates on); the rest are
@@ -49,12 +49,13 @@ independent and read in any order.
 
 | File | What it covers | Read it when |
 |---|---|---|
-| [`OVERVIEW.md`](OVERVIEW.md) | The on-ramp: plain-language pitch, the seven big ideas, the map of chapter → idea, the one reading-path, a glossary | You're new to the corpus, or want the shape before the mechanisms |
+| [`OVERVIEW.md`](OVERVIEW.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter → idea, the one reading-path, a glossary | You're new to the corpus, or want the shape before the mechanisms |
 | [`A-DAY-IN-THE-LIFE.md`](A-DAY-IN-THE-LIFE.md) | The companion on-ramp: one concurrent-session slice — start to finish — retold at three depths (happy path → what held it up → failing safely); doubles as a story-shaped index into the chapters | You've read OVERVIEW's parts and want to watch them run together under load |
 | [`session-lifecycle-doctrine.md`](session-lifecycle-doctrine.md) | The session spine: a multi-flow entry router, the ordered ready-check, the close-out gate, multi-session pause/resume | You're designing how a session starts, hands off, and ends |
 | [`backlog-system-doctrine.md`](backlog-system-doctrine.md) | File-per-work-item backlog: state in frontmatter, claims as exclusive-create git refs, the stage machine + decomposition gate, typed parent items | You need a concurrent-safe backlog without a server or DB |
 | [`worktree-git-workflow-doctrine.md`](worktree-git-workflow-doctrine.md) | Parallel worktrees on one repo: claim liveness, merge discipline, the merge-lock, branch identity, trunk-leak detection | Multiple worktrees share one `.git` and you must keep them from colliding |
 | [`multi-agent-coordination-doctrine.md`](multi-agent-coordination-doctrine.md) | When to spawn agents, model-tier routing, the team vs. parallel-spawn choice, three-phase integration, worktree isolation for committing agents | You're dispatching a team of subagents and need them to coordinate, not corrupt each other's branches |
+| [`bounded-autonomy-doctrine.md`](bounded-autonomy-doctrine.md) | Running agents unattended: the constitutional floor, per-session permission scope, the refuter-replaces-review rule, liveness-as-progress supervision, stop-at-a-safe-line, and the frontier self-evolving contract | You're leaving agent sessions to run with no one watching, and supervising several at once |
 | [`engineering-discipline-doctrine.md`](engineering-discipline-doctrine.md) | The per-commit gate, layer-boundary enforcement, coverage floors, the never-wipe save-migration contract, the no-singleton (swap) contract, the warn→error lint ratchet | You're setting the invariants the codebase enforces mechanically rather than by habit |
 | [`debugging-discipline-doctrine.md`](debugging-discipline-doctrine.md) | The four-phase root-cause procedure (root cause → pattern → hypothesis → fix), boundary instrumentation for multi-layer failures, and the three-fix rule | An agent is about to change code to chase a bug whose cause it hasn't named |
 | [`cost-hygiene-doctrine.md`](cost-hygiene-doctrine.md) | Measuring per-session/per-ticket cost, the single shared capture point, prompt-cache preservation, effort tiers, context-management commands | Spend is unexplained and you want it measured and attributed, not guessed |
