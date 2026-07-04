@@ -535,6 +535,9 @@ anything. Intent-named identifiers read on their own.
 
 ## Parameterization seams (binding → agnostic)
 
+Fill `«PREFIX»` and `«BACKLOG_DIR»` yourself, or let a coding agent bind them
+against your repo — [`OVERVIEW.md`](OVERVIEW.md) shows the prompt.
+
 Everything project-specific is one of these slots. Lift the doctrine verbatim;
 fill these for your project.
 

@@ -357,6 +357,9 @@ separates team-fit from workflow-fit.
 
 ## Parameterization seams
 
+An agent that has read your repo can resolve `«team menu»` and
+`«protected-files»` on its own, the way [`OVERVIEW.md`](OVERVIEW.md)'s prompt asks.
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«constitution»` | the shared agent-foundation rule file | the rule file every subagent inherits |

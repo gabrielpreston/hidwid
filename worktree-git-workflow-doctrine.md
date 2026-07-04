@@ -336,6 +336,9 @@ TTY-detection would wrongly bypass them too.
 
 ## Parameterization seams
 
+`«BASE_BRANCH»` is already filled in [`OVERVIEW.md`](OVERVIEW.md)'s worked
+table; hand the rest — `«LOCK_DIR»`, `«liveness»` — to the same agent pass.
+
 Every project-specific noun, in one place. Most are single constants at a script top;
 two are injected callbacks.
 

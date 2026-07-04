@@ -595,6 +595,9 @@ never widen a shared type speculatively.**
 
 ## Parameterization seams
 
+[`OVERVIEW.md`](OVERVIEW.md)'s worked example already fills `«gate»` for one
+stack; the same agent pass can render `«linter»` and `«tracker»` for yours.
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«tracker»` | the backlog system | wherever captured-failure tickets land with their evidence |

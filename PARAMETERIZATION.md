@@ -9,6 +9,12 @@ you're learning it. New to the corpus? Start at [`OVERVIEW.md`](OVERVIEW.md) ins
 each chapter also carries its own *parameterization / adapt-this* section for the slots
 it introduces. This file is the union of all of them.
 
+> **Two ways through this table.** Bind these slots by hand, or hand the corpus to a
+> coding agent and have it fill them against your project in one pass — [`OVERVIEW.md`](OVERVIEW.md)
+> carries the prompt. Either way, this catalogue is the checklist you verify the result
+> against: an agent will bind a slot to a value it only guessed at, and this is where you
+> catch it.
+
 Every **configuration** slot across the corpus, grouped by concern, with the file that
 defines it and a typical concrete value. (The persona *template* also uses inline `«…»`
 placeholders, but those are fill-in-the-blank *authoring prompts* documented within that

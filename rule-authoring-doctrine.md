@@ -229,6 +229,9 @@ simulate ahead of time. Quality, not weight.
 
 ## Parameterization seams
 
+Its one slot, `«failure-modes»`, chains to the prose doctrine below — an agent
+can trace that link during [`OVERVIEW.md`](OVERVIEW.md)'s compile pass.
+
 Near slot-free by design — the doctrine is a set of judgements, not configuration. Its one
 borrowed binding:
 

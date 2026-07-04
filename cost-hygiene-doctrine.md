@@ -455,6 +455,9 @@ longest-lived and most-cached. Two standing moves:
 
 ## Parameterization seams
 
+Binding `«capture-script»` and `«cost-tool»` to whatever you actually run is work
+an agent can do from your scripts — [`OVERVIEW.md`](OVERVIEW.md) has the prompt.
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«capture-script»` | the single ccusage-backed capture script | your one shared cost-capture entry point that every exit verb routes through |

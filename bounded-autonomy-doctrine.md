@@ -360,6 +360,9 @@ settled the way the floor and the supervision model are.
 
 ## Parameterization seams
 
+`«orchestrator»`, `«child»`, and `«constitutional-floor»` all bind from your launch
+setup, which an agent can read for you — see [`OVERVIEW.md`](OVERVIEW.md).
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«orchestrator»` | the supervising session that fans out + polls | the process that launches and monitors the unattended sessions |

@@ -148,6 +148,9 @@ the intervention:
 
 ## Parameterization seams
 
+Even this chapter's lone `«gate»` binding is a candidate for the
+compile-it-for-me prompt in [`OVERVIEW.md`](OVERVIEW.md).
+
 This chapter is almost slot-free by design — the discipline is cognitive, not
 configured. The one binding:
 

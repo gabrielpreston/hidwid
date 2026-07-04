@@ -4,6 +4,39 @@
 > person directs a team of AI coding agents — the mechanisms that keep that fast and
 > the reasons each one earns its place.
 
+> **This is written abstract-first, on purpose — and it's meant to be compiled, not
+> read raw.** I think about this work from the general shape down, so that's how it's
+> written: every project-specific noun pulled out into a fill-in-the-blank `«slot»`.
+> That makes it portable, but if you think concrete-first, it's hard to hold in your
+> head — you end up decompressing `«linter»` and `«BASE_BRANCH»` into your own stack on
+> every line. So don't. Here is one chapter's worth of slots already filled in for a
+> plain stack — a solo developer on GitHub Actions, using npm, merging to `main`:
+>
+> | `«slot»` | Filled in for this stack |
+> |---|---|
+> | `«BASE_BRANCH»` | `main` |
+> | `«gate»` | `npm run lint && tsc --noEmit && npm test`, run before every commit |
+> | `«linter»` | ESLint |
+> | `«PREFIX»` | `feat` / `fix` / `infra` commit-type prefixes |
+> | `«merge-lock»` | a local lockfile that serializes merges so two sessions never write `main` at once |
+> | `«ci»` | the GitHub Actions workflow that re-runs the gate on push |
+>
+> That is what every chapter reads like once its slots are bound. To get the same thing
+> for *your* stack, hand the corpus to a coding agent and have it fill the slots against
+> your project — then check its work against the table above, because an agent will
+> cheerfully invent a slot value it could not infer. A prompt to adapt:
+>
+> > Read this doctrine corpus — `OVERVIEW.md` first, then `PARAMETERIZATION.md`, then
+> > the chapters they point to. It is an abstract, project-agnostic playbook for
+> > directing AI coding agents, written with fill-in-the-blank `«slots»`. Fill them in
+> > for my project: read my repo first, and ask me only what you cannot infer from it.
+> > Then give me (1) a filled-in `«slot»` table for my stack, (2) which chapters are
+> > load-bearing for my setup and which I can skip, and (3) the mechanisms to adopt
+> > first. Flag anything that does not fit my setup instead of forcing it.
+>
+> Then read the chapters it flags as load-bearing. The agent gets you a concrete version
+> you can hold in your head. What is worth keeping is still yours to judge.
+
 > **Built for one setup — check yours first.** This came out of a *single developer*
 > running the Claude Code CLI on a *local machine*, with agents coordinating through
 > *one shared git checkout* and *git worktrees* for parallelism. That shape is

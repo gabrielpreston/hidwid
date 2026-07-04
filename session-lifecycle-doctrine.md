@@ -300,6 +300,9 @@ Two principles bind the gate-runs at both ends together:
 
 ## Parameterization seams
 
+`«router flows»` through `«branch-name»` are five slots an agent can fill
+from your own front door, per [`OVERVIEW.md`](OVERVIEW.md).
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«router flows»` | the four-flow session front door | your set of entry intents + their routes (start / resume / meta-work / one-off / ad-hoc, ≥ the start+close pair) |

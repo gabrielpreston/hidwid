@@ -510,6 +510,9 @@ corrects a *whole library* calibrated for different stakes.
 
 ## Parameterization seams
 
+An agent that has read your harness can instantiate `«symbol-nav»` and
+`«hooks-dir»` without you spelling them out — see [`OVERVIEW.md`](OVERVIEW.md).
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«tool»` | the shell-command permission-rule syntax | your allowlist's pattern for matching shell commands |

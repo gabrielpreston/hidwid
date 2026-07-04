@@ -151,6 +151,9 @@ both, because the reader's immersion is exactly what the critic must suspend.
 
 ## Parameterization seams
 
+Naming `«voice»` and `«authoring-agent»` for your project is exactly the kind
+of slot-filling [`OVERVIEW.md`](OVERVIEW.md)'s agent pass handles.
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«failure-modes»` | the six structural modes (empty aphorism, strained diction, false antithesis/triad, decorative metaphor, flat cadence, abstract-for-concrete) | your durable structural rubric — the shapes generated text fails in, model-version-independent |

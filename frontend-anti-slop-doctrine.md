@@ -268,6 +268,9 @@ intermediate results stay out of the orchestrator; only conclusions flow upward.
 
 ## Parameterization seams
 
+`«token-source»` and `«house-default»` bind to your actual design tokens — which
+an agent can read straight from your project, per [`OVERVIEW.md`](OVERVIEW.md).
+
 | Slot | Source binding | Agnostic form |
 |---|---|---|
 | `«model-tell-block»` | the current model's verbatim anti-slop snippet | a short, *model-current* instruction banning today's actual tells — re-audited each tier change |

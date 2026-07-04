@@ -15,6 +15,11 @@ ship the implementation. (See *What's not here* below.)
 > nine big ideas the whole corpus rests on, and a map of which chapter realizes which
 > idea. This README is the navigation desk; OVERVIEW is the on-ramp above it.
 
+> **If the abstraction feels like a lot**, that is by design — it is written to be filled
+> in for your stack, not read as-is. OVERVIEW opens with a prompt that hands the corpus to
+> a coding agent and has it bind every `«slot»` to your own project, so what you read back
+> is already in your terms. Check its work; adopt on your own judgement.
+
 ## Who this is for
 
 A team lead — human or agent — standing up the operating discipline for a
