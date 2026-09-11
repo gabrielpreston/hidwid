@@ -7,13 +7,15 @@
 **TL;DR — the mechanisms**
 - A spawn threshold: delegate only when the work clears a size-and-seam bar.
 - A subagent constitution — the brief every agent inherits — is layer one.
-- Model-tier routing matches each task to the cheapest model that can do it.
+- Model-tier routing matches each task to the cheapest model that can do it; **reasoning effort is a second, orthogonal lever** — and at the bottom of its range an agent declines the task while reporting success.
+- What a spawned agent actually *receives* is measured, not assumed — so obligations are worded against **capability and coverage**, never against a type name.
 - Teams coordinate; parallel fire-and-forget is the exception, not the default.
 - A refuter beats averaging: an adversarial seat counters false consensus.
-- Committing agents run in isolated worktrees so they can't corrupt the lead's branch.
+- Shell-holding agents run in isolated worktrees — necessary, and not sufficient: a fresh worktree still shares the repository database.
 
 **Read this when** you're dispatching a team and need it to coordinate, not collide.
 **Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Depends on:** [review stances](review-stances-doctrine.md) (what the adversarial seat is for, and who may nest one) · [perishable claims](perishable-claims-doctrine.md) (every claim here about what a harness delivers is version-perishable)
 
 ---
 
@@ -122,16 +124,39 @@ a fleet of agents safe to run against one repo at once.
 | Below that bar | do it inline — don't delegate trivially |
 | A task names **≥ 3 distinct concerns** | split into separate agent tasks, one concern each |
 | Shared/protected files need changing | **lead does these first**, before any fan-out |
+| The task is a **deletion or retirement** | treat as above-the-bar regardless of file count — see below |
+
+**A deletion is bigger than it looks, in two directions.** Removing an export reds tests
+far from the diff, so a removal needs a **full-suite** run rather than the scoped one its
+line count suggests — and it strands every note, rule and memory that *prescribed* the
+thing being removed, none of which any test will fail on. Budget a removal as a sweep, not
+as a small diff, and sweep the prose corpus alongside the code.
 
 Cap the team at a small number (`«team-cap»` — e.g. 5–7); cost scales linearly, so the
 cap is a budget, not a capability limit. Recommended per-commit line ceilings scale with
 layer count (e.g. 1 layer → ~150 lines, 3 layers → ~300, 4+ → split by agent) — guidance
 to keep a single agent's diff reviewable, not a hard block.
 
-**Verify named targets are live before scoping.** Grep for every file path / symbol a
-task names before handing it to an agent — docs and notes are snapshots, and parallel
-sessions orphan targets. An agent sent to edit a file that was renamed wastes its whole
-run.
+**Verify named targets are live before scoping — and "live" means REACHABLE, not
+present.** Grep for every file path and symbol a task names before handing it to an agent:
+docs and notes are snapshots, and parallel sessions orphan targets. An agent sent to edit a
+renamed file wastes its whole run.
+
+But a grep hit proves only that a line *exists*. It does not prove anything renders it,
+calls it, or reaches it — and **dead code type-checks and passes its tests**, so your lint,
+typecheck and unit gates are all blind to this. For a UI target, trace it to the render
+root; for a helper, confirm it has a non-test importer.
+
+Worse, **the grep pattern itself can be structurally incapable of matching the real call
+site.** A property-access pattern (`obj.field.sub`) never matches a consumer that
+destructures (`const { sub } = obj.field`) — so the search returns the *stale* sites and
+misses every live one, which reads exactly like a clean result.
+
+Observed: two independent passes — a cross-context reviewer and a re-specification — both
+certified a "grep-confirmed" target set of which **half was unreachable dead code**, using a
+pattern that could not have matched the live surface. The work would have shipped green,
+fully tested, and changed nothing a user could see. It was caught by a spawned agent that
+questioned its own brief.
 
 ### Model routing — tiers as aliases, not pinned versions
 
@@ -160,6 +185,26 @@ a whole tier moves to a costlier model, re-examine whether each agent in it stil
 that tier. Switching the *lead's own* model mid-session is separately costly (it resets
 the context cache) — lock it at session start; per-agent overrides are free (separate
 contexts).
+
+#### Effort is a second lever, orthogonal to tier
+
+If your harness exposes a per-agent **reasoning-effort** setting, treat it as a *second*
+cost dimension rather than a synonym for tier. Tier picks how capable the model is; effort
+picks how much of that capability it spends. The two compose, and a cheap tier at high
+effort is a genuinely different trade from an expensive tier at low effort.
+
+The setting is **load-bearing, not advisory**. Probed on one harness with an identical
+prompt: the lowest effort setting returned **3 output tokens** where the default and
+highest returned 510–680. That is not a quality gradient — at the bottom of the range the
+agent effectively declines the task, and it does so while reporting success.
+
+Two rules follow:
+
+- **Declare effort per agent, next to its tier**, so the pairing is visible in one place
+  and a reviewer can see that a "cheap" agent is cheap in both dimensions.
+- **Only ever write a value the harness actually accepts.** An out-of-vocabulary effort
+  value does not error — it is ignored, silently, and the agent runs at the default while
+  the brief claims otherwise. Check the accepted set before inventing a rung.
 
 ### Coordination shapes
 
@@ -209,10 +254,29 @@ permission bar. Note that **permission denials are silent** — an agent blocked
 unallowed action *idles* rather than erroring, so a blocked autonomous task must be
 killed and taken over inline, not waited on.
 
-A subagent inherits the constitution and its brief, but **not the lead's conversation
-history.** Everything task-specific must be in the spawn prompt; an agent that has to
-explore to find its starting point burns tokens rediscovering what the lead already
-knew. Every spawn prompt carries, in order:
+A subagent never inherits **the lead's conversation history.** Everything task-specific
+must be in the spawn prompt; an agent that has to explore to find its starting point burns
+tokens rediscovering what the lead already knew.
+
+What it *does* inherit is a question to **measure, not assume** — and the intuitive answer
+is wrong in both directions. Measured on one harness: the resident rule corpus reaches
+every agent type *except* the built-in read-only ones, which receive **no project context
+at all**; and a shared "foundation" brief that four separate documents claimed was loaded
+for every agent was in fact auto-loaded for **none** of them.
+
+Both errors are invisible without a probe, and both are expensive. An obligation you
+believe is delivered by a channel that does not reach the agent is an obligation nobody is
+under — while a *second* copy pasted into a prompt that already receives it is pure
+redundancy, so a "percentage of prompts carrying the clause" metric measures duplication
+rather than enforcement.
+
+So **word the rule against capability and coverage, never against a type name.** *"Embed
+this when the agent can run commands and does not receive the resident corpus"* survives a
+harness renaming its agent types; *"embed this for the generic agent"* does not. Then run
+the probe again after a harness upgrade, because this is exactly the kind of claim that
+goes stale silently — see [perishable claims](perishable-claims-doctrine.md).
+
+Every spawn prompt carries, in order:
 
 1. **Working directory** (and isolation flag if the agent commits — see below).
 2. **CWD enforcement** — "before any file op, run: cd «path»".
@@ -230,18 +294,54 @@ nothing leaked onto the shared branch — the catch for an agent that committed 
 staged) when it shouldn't have. This pairs with the no-git-writes constitution rule: one
 forbids the write, the other detects it.
 
-### Worktree isolation — required when an agent writes git history
+### Worktree isolation — key it on capability, and know what it does not contain
 
-A subagent runs, by default, on the **lead's branch ref** (shared via one object store),
-so any `git commit` / branch-rename / lifecycle command it runs mutates the lead's
-branch. The fix is to spawn the agent in its own isolated worktree.
+A subagent runs, by default, on the **lead's branch ref**, so any git command it issues
+mutates the lead's state. Isolation — its own worktree — is the fix, and it contains the
+per-worktree private state: `HEAD`, the index, the working tree, plus the host VCS's refusal
+to check out a branch a sibling holds.
 
-| Agent does | Isolated worktree |
+**It does not contain the shared repository database.** Isolated worktrees share one object
+store and one ref tree; per-worktree ref namespaces are a small closed set and *everything
+else is common*. Key the decision on **capability**, not on a verb list — a non-exhaustive
+list of destructive verbs leaves the next unlisted verb inheriting "optional":
+
+| Agent's capability | Isolated worktree |
 |---|---|
-| Read-only probe | optional |
-| Writes files, no commits (lead commits) | optional (lead verifies nothing committed) |
-| Runs `git commit` / branch-rename / lifecycle verbs | **required** |
+| Read-only probe (no shell) | optional |
+| Writes files, no shell | optional — verify by **pre/post working-tree delta** |
+| Holds a **shell** against the shared repo | **required — and insufficient** (see below) |
 | Dispatched in parallel batches that each commit | **required** — else siblings serialize on the shared ref |
+| Reviewing the lead's **uncommitted** work | **inapplicable** — an isolated worktree branches from the session-start base and cannot see a dirty tree |
+
+**Verify with a pre/post delta, never "nothing committed."** The natural verification for
+row 2 — *the lead confirms the agent committed nothing* — is the one this doctrine got wrong
+for months, and it fails in the worst way: it is fully satisfied by an agent that destroyed
+the lead's working tree, because destroying a tree commits nothing. "Working tree clean" is
+no better, since row 2's agents are dirty by design. Snapshot the dirty-file list before the
+spawn; afterwards, confirm the delta is exactly the agent's declared writes.
+
+**The shared half — isolation is necessary, never sufficient.** Any operation on a *common*
+ref, on the worktree registry, or on the shared object store reaches every sibling from
+inside an isolated worktree. In git specifically: the stash stack (`refs/stash` is common —
+so a bare `git stash pop` takes *another session's* entry), renaming a branch a sibling has
+checked out (which succeeds and silently retargets that worktree's HEAD, where *deleting* the
+same branch is refused), removing a **clean** sibling worktree, and garbage-collecting the
+object store. For this class the mitigation is a mechanical guard on the verb, not the
+isolation flag.
+
+**RED — why this section is keyed the way it is.** An unisolated critic ran the ubiquitous
+`git stash && <work> ; git stash pop` idiom. The tree was clean, so `git stash` saved nothing **and
+exited zero** — the `&&` proceeded — and the unconditional pop applied the top shared stash
+entry, which belonged to a different ticket on a different branch in a different worktree.
+It survived only because that apply happened to conflict; a clean apply drops the entry and
+the other session's work is gone with no commit and no branch history to recover it from.
+Isolation would not have prevented it, and neither did the doctrine: the agent sat in row 2
+and passed row 2's stated check. **Never let a shell-holding agent run an unconditional
+"take whatever is on top" command against shared state** — make it name the entry, or better,
+have it commit to its own branch and touch no shared ref at all. Prefer a mechanical deny at
+the tool-call boundary: this exact lesson had already shipped as prose once, and the incident
+above is its recurrence.
 
 The worktree model itself — how isolation is minted and reaped — is the companion
 [parallel-worktree git workflow](./worktree-git-workflow-doctrine.md); this doctrine only
@@ -369,7 +469,7 @@ An agent that has read your repo can resolve `«team menu»` and
 | `«layer-rules»` | the enforced import-boundary block | your architecture's dependency rules (or omit if none) |
 | `«team-cap»` | 5–7 agents | your per-session team-size budget |
 | model tiers | `haiku`/`sonnet`/`opus` + apex | your tier aliases → current-best-in-class models |
-| `«isolation»` | per-agent worktree flag | how a committing agent gets its own branch (companion doctrine) |
+| `«isolation»` | per-agent worktree flag | how a shell-holding agent gets its own working copy — and what your VCS still shares between them (companion doctrine) |
 | `«single-author-touches»` | the `touches:` frontmatter field | the declaration of single-author surfaces a work item will edit; drives the swarm batch selector |
 | code-navigation module | the `lsmcp` LSP-bridge section | **opt-in**: an AST-exact "who uses X?" tool, if you have one |
 | UI-discipline module | the pre-change-screenshot protocol | **opt-in**: for UI-touching agents — capture before-state, then review across your audience's viewports (e.g. desktop + mobile); drop entirely if you ship no UI |
@@ -388,7 +488,7 @@ multi-item research sweep. For work that fits one context and one train of thoug
 spawning a team is pure overhead: the cap, the spawn-prompt ceremony, and the
 integration pass cost more than they save.
 
-The non-negotiable core, if you adopt nothing else: **a constitution that forbids
+The core that has repeatedly earned its keep, if you adopt nothing else: **a constitution that forbids
 subagent git-writes and protects shared files**, **context embedded in the spawn prompt
 rather than rediscovered**, **a refuter over consensus**, and **a lead-run validation gate
 before any agent's work is accepted**. Those four are what make a team of agents produce

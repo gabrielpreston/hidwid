@@ -9,6 +9,9 @@
   process that amends the agent's permissions, can never grant away.
 - Confine each unattended session with a **generated permission scope** — an allowlist plus
   an enumerated write-deny — so its file and shell tools can't reach past its own worktree.
+  The generated file is a **lower bound** on the grant: measured, the ambient permission
+  store and the ambient hooks both **merge in** rather than being replaced, which is why the
+  enumerated deny is the load-bearing half.
 - Under autonomy a **refuter replaces the missing human review**: every unattended diff is
   disproved by an independent read-only critic before it lands.
 - Supervise by **liveness signal, not by watching**: a process check plus transcript
@@ -190,6 +193,43 @@ Two properties of the runtime make this tighter than it looks:
   contract-ratification (scan the text), not in runtime env-scrubbing wrappers. Knowing which
   threats are structurally impossible keeps you from building guards against ghosts.
 
+#### The generated scope is a floor on the grant, not a ceiling — measure the merge
+
+The paragraphs above describe what the generated settings file *grants*. What actually
+confines the run is that file **composed with whatever the harness already had**, and the
+composition rule is the thing to measure rather than assume. Two findings, both measured,
+both of which widen the sandbox beyond what the generated file reads like:
+
+- **A child inherits the ambient allow store.** The permissions in the operator's own
+  global and project settings merge into the child's. So the generated allowlist is a
+  *lower bound* on the grant, not the grant — and a permission the operator added for
+  their own interactive convenience silently becomes a permission every unattended child
+  holds.
+- **Hooks supplied at spawn MERGE; they do not replace.** A supervisor handing a child a
+  settings file with its own hook set gets the **union** with the ambient hooks, not a
+  substitution. If you are generating a child configuration on the assumption that it
+  *replaces* the operator's, that assumption is worth one probe before you rely on it —
+  the failure is silent and reads as a working sandbox.
+
+The practical consequence is not "abandon the generated scope" — it remains the right
+mechanism. It is that **the enumerated deny is the load-bearing half**, because a deny
+survives a merge in a way an allowlist does not. Express confinement as *what is denied
+everywhere except here*, and treat the allowlist as convenience.
+
+#### Authorize on the in-process argument, never on an ambient channel
+
+A related design rule, and it holds even where the ambient channel is not currently
+reachable. When one component authorizes another — a supervisor telling a promotion step
+*this child is cleared to land* — pass that authorization as an **in-process argument**,
+never through an environment variable or a file the authorized party can also write.
+
+The reasoning is not that the forgery is reachable today; it is that reachability is a
+property of the *current* harness and the design outlives it. An argument passed in-process
+cannot be forged by the callee no matter how the surrounding runtime changes, so it needs
+no re-verification when the harness does. This is the cheap version of the
+[perishable-claims](perishable-claims-doctrine.md) problem: prefer a design whose safety
+does not depend on a measurement that can go stale.
+
 ### Under autonomy, a refuter is the floor under quality
 
 The floor keeps an unattended session *safe*; it does nothing for whether the work is *good*.
@@ -353,8 +393,9 @@ grant goes live — is built and wired but has **not** been exercised against a 
 And the loop is not, today, the dominant cost of running the fleet: that remains the merge
 ceiling from idea #9, where completed work waits for a human. Treat this section as a design you
 can adopt and a direction that is proven *safe by construction* (the floor and the asymmetry
-hold structurally), while its *loosening half remains exercised-but-early*. Do not cite it as
-settled the way the floor and the supervision model are.
+hold structurally), while its *loosening half remains exercised-but-early*. Lean on it less than on the
+floor and the supervision model — those are far more heavily exercised, though, like everything
+here, still a snapshot open to revision as new incidents land.
 
 ---
 
@@ -394,7 +435,8 @@ passes what you can hold by eye. Below that line, the present-lead
 floor, the permission scope, and the liveness taxonomy are overhead you don't need when you're
 sitting there.
 
-The non-negotiable core, if you adopt nothing else: **a constitutional floor no amendment can
+The core here is genuinely non-negotiable — the one place in this corpus where that word is
+literal, not emphasis. If you adopt nothing else: **a constitutional floor no amendment can
 breach** (with self-authorized merge and gate-skip inside it), **a per-session permission scope
 that confines file and shell tools to the worktree**, **a refuter on every unattended diff
 because self-confirmed green is not proof**, and **liveness measured as progress, not presence,

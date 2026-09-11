@@ -198,7 +198,7 @@ This doctrine is the *method*. The source project's *expression* is not portable
   register, or in batches large enough that a silent slop regression would embarrass
   you.
 
-The non-negotiable core, if you adopt nothing else: **name the structural failure
+The core that has repeatedly earned its keep, if you adopt nothing else: **name the structural failure
 modes and read every authored surface aloud before it ships.** The model will
 always pull toward the profound-sounding average, and the build gate will always be
 blind to whether a sentence means anything. The two habits counter exactly that:

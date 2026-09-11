@@ -39,6 +39,14 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 |---|---|---|
 | `«slot»` | Generic marker: any project-specific noun | all files |
 | `«gate»` | Your validate step (lint + typecheck + test), run before every commit | engineering · referenced everywhere |
+| `«doc-tool»` | Your authoritative lookup for library/API questions — a documentation MCP server, a vendored doc snapshot, or the vendor site | measurement |
+| `«divergent-model»` | The model tier you reach for at the front of the review funnel (discovery/coverage) | review-stances |
+| `«convergent-model»` | The model tier you reach for at the back of the funnel (verdict/disprove) — need not equal the divergent tier | review-stances |
+| `«promote-gate»` | The point in your work-item lifecycle where a proposal stops being cheap to change | review-stances · backlog |
+| `«ratify»` | Your gate verb — re-derives readiness from committed state and refuses anything short | curation |
+| `«mutex»` | Whatever prevents two curators working the same item at once | curation |
+| `«family»` | The thing whose version makes a claim perishable — your harness, model tier, or platform | perishable-claims |
+| `«version-probe»` | However you read the currently-running version of that family | perishable-claims |
 | `«BASE_BRANCH»` | The trunk branch to merge from / detect leaks against (e.g. `main`) | backlog · worktree · session |
 | `«ci»` | Your CI gate / workflow that backstops the local gate | engineering · harness |
 | `«vcs»` | Your version-control system (this corpus assumes git) | harness |
@@ -56,6 +64,7 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 | `«claim-next»` / `«branch-name»` / `«sync»` / `«ready-check»` / `«pause»` | Your concrete session verbs (pick-and-claim, branch derivation, merge-from-trunk, the ordered pre-work check, release-on-pause) | session |
 | `«router flows»` | Your session-entry classification set (resume / start / groom / ad-hoc) | session |
 | `«handoff note»` | Your durable cross-session handoff artifact | session |
+| `«chain-depth»` / `«chain-trigger»` | Auto-chain runaway guard (`depth-remaining` in the handoff note, decremented on each adopt) · the harness trigger that fires the successor session | session |
 
 ## Worktrees, claims & liveness
 
@@ -80,6 +89,7 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 | `«migration-list»` / `«version-field»` / `«backfill-check»` | Your save-migration array, version field, and the backfill-ban check | engineering |
 | `«namespace»` / `«storage-interface»` / `«swap-risk-marker»` | Per-tenant key namespace · the swappable storage adapter contract · the comment marker flagging swap-breaking decisions | engineering |
 | `«type-prefix»` | Your commit-message type prefixes (feat / fix / refactor / …) | harness · engineering |
+| `«shared-type-module»` / `«require-accessor»` | The lead-owned type module everything imports · an accessor helper (`requireX(state): X`) that localizes a nullability-widening change instead of touching every call site | engineering |
 
 ## Harness, hooks & cost
 
@@ -94,6 +104,7 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 | `«capture-script»` / `«cost-tool»` / `«session-ticket»` / `«captured-via»` | The single cost-capture point · cost CLI · ticket-attribution var · capture-source tag | cost |
 | `«compact»` / `«clear»` / `«rewind»` | Your context-management commands | cost |
 | `«path-scope»` | The rule-frontmatter mechanism that conditionally auto-loads a situational rule only when a matching file is read (a third mode between resident and read-on-demand) | cost |
+| `«value-signal»` / `«merge-timings-log»` / `«corpus-ceiling»` | Optional per-session critic-catch field (caught / noise / nothing) · the append-only per-merge timing log · the aggregate line-ceiling on the always-loaded rule corpus (prune trigger when exceeded) | cost |
 
 ## Multi-agent coordination
 
@@ -101,8 +112,9 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 |---|---|---|
 | `«constitution»` | Your always-loaded agent instructions (the project brief every agent inherits) | multi-agent |
 | `«team menu»` / `«team-cap»` | Your roster of named specialist + persona agents · the per-session agent cap | multi-agent |
-| `«layer-rules»` / `«isolation»` | The layer import boundaries agents respect · the worktree-isolation flag for committing agents | multi-agent |
+| `«layer-rules»` / `«isolation»` | The layer import boundaries agents respect · the worktree-isolation flag for shell-holding agents (necessary, not sufficient — isolated worktrees share one repository database) | multi-agent |
 | `«path»` | The worktree path embedded in a spawn prompt | multi-agent |
+| `«single-author-touches»` | The `touches:` frontmatter declaring the single-author surfaces a work item edits; drives the swarm batch selector | multi-agent |
 
 ## Bounded autonomy & fleet supervision
 
@@ -115,6 +127,16 @@ Fill `«gate»` once, mentally, and reuse it across all files.
 | `«safe line»` / `«merge-authorization»` | Stop-at-a-safe-line default (commit + pause) · the explicit, un-self-grantable permission to merge unattended | bounded-autonomy |
 | `«integration-branch»` / `«refuter»` | The non-trunk staging branch completed work assembles on · the adversarial gate that replaces the absent human's review | bounded-autonomy |
 | `«pause-signal»` / `«ratification-quorum»` | The event a stopped session emits so the supervisor wakes on signal · **frontier**: the body that may evolve the contract within the floor | bounded-autonomy |
+
+## Directing craft (the human seat)
+
+| Slot | What you fill it with | Defined in |
+|---|---|---|
+| `«report-register»` | The agreed shape of how the fleet reports *to you* (e.g. scannable per-item blocks: id + status tag + one-line attention, depth on tap) | directing-craft |
+| `«deep-dive-trigger»` / `«drawing-board-trigger»` | The verbal cue that unlocks exhaustive/teaching output · the cue that forces full rigor on load-bearing work | directing-craft |
+| `«lean-categories»` / `«rigor-categories»` | Work classes that default to lean/defer altitude (tooling, ceremony) · classes that default to the drawing board (invariants, safety, persistence, autonomy-authority, design) | directing-craft |
+| `«proven-in-anger»` / `«safe-default»` | The dated trust-graduation event that flips a mechanism from built→trusted · the conservative behavior that holds until it does | directing-craft |
+| `«commit-fence»` | The negative-scope clause on delegated work ("read-only; leave edits for the lead to commit") | directing-craft · multi-agent |
 
 ## Frontend anti-slop
 

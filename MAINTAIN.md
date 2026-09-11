@@ -124,6 +124,11 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    grep -rho "«[^»]*»" *.md | sort -u
    ```
 
+   The `stakeholder-persona-template.md` inline `«…»` placeholders are **authoring
+   prompts, not deployment config** — they are deliberately omitted from
+   [`PARAMETERIZATION.md`](PARAMETERIZATION.md) (see its opening note), so expect them in
+   this list and do not chase them as missing table rows.
+
 5. **Re-read the navigation table.** If you added, removed, or retitled a file,
    update the navigation table and the "read it when" column in the README.
 
@@ -134,6 +139,10 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    changes, the layers above it can silently go stale. For every chapter you edited:
    - Re-check its **`TL;DR — the mechanisms`** block still matches the body's actual
      mechanisms (a removed/added Part means a removed/added bullet).
+     **One deliberate variation, checked and kept:** [`directing-craft-doctrine.md`](directing-craft-doctrine.md)
+     heads its block `TL;DR — **the craft**`, because the chapter covers human craft rather
+     than mechanisms. That is intentional prose, not drift — do not homogenize it, and do
+     not let a literal header check re-flag it each refresh.
    - Re-check the **`In one line`** and **`Read this when`** lines still hold.
    - If the change touched one of the nine big ideas, re-check that idea's paragraph in
      `OVERVIEW.md`, the chapter's `Big ideas` / `Depends on` back-links, **and** the
@@ -149,9 +158,13 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    cross-links, and orphaned glossary terms. None of these should print anything:
 
    ```bash
-   # (a) every chapter has the three required header elements
+   # (a) every chapter has the four required header elements (the §6 set: In one line,
+   #     TL;DR, Read this when, Big ideas). The roster is the chapters only — OVERVIEW.md,
+   #     PARAMETERIZATION.md, and A-DAY-IN-THE-LIFE.md are sibling on-ramps (see §6), not
+   #     chapters: they carry the `> **In one line.**` lead but deliberately omit the
+   #     chapter header, so they are excluded here by design rather than flagged MISSING.
    for f in *-doctrine.md stakeholder-persona-guide.md stakeholder-persona-template.md; do
-     for needle in '> **In one line' '**Read this when' '**Big ideas:'; do
+     for needle in '> **In one line' '**TL;DR' '**Read this when' '**Big ideas:'; do
        grep -qF "$needle" "$f" || echo "MISSING [$needle] in $f"
      done
    done
@@ -167,11 +180,19 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    grep -rhoE '\]\(([a-zA-Z0-9_-]+\.md)\)' *.md | sed -E 's/.*\(([^)]+)\)/\1/' | sort -u \
      | while read -r m; do [ -f "$m" ] || echo "DEAD link target $m"; done
 
-   # (d) every bolded glossary term in OVERVIEW.md appears in some chapter body
-   chapters="$(ls *-doctrine.md) stakeholder-persona-guide.md stakeholder-persona-template.md"
-   grep -oE '^- \*\*[^*]+\*\*' OVERVIEW.md | sed -E 's/^- \*\*([^*]+)\*\*/\1/; s# /.*##' \
+   # (d) every bolded term in OVERVIEW.md's ## Glossary appears in some chapter body.
+   #     Scope extraction to the Glossary section (awk range) — a file-wide `- **…**`
+   #     match also catches the pitch/assumption bullets, which are not glossary terms.
+   #     Normalize a term by dropping any " / alternate-form" tail (e.g. "Trunk / base
+   #     branch" → "Trunk"). Pass the chapter set as a literal glob, not a variable, so it
+   #     word-splits under bash *and* zsh (an unquoted string var stays one word in zsh).
+   #     (The awk range assumes `## Glossary` is the LAST `## ` section in OVERVIEW.md; if
+   #     a later `## ` section is ever added, re-bound the range to that heading.)
+   awk '/^## Glossary/{g=1;next} /^## /{g=0} g' OVERVIEW.md \
+     | grep -oE '^- \*\*[^*]+\*\*' | sed -E 's/^- \*\*([^*]+)\*\*/\1/; s# */.*##' \
      | while read -r term; do
-       grep -rilqF "$term" $chapters || echo "ORPHAN glossary term: $term"
+       grep -rilqF "$term" *-doctrine.md stakeholder-persona-guide.md stakeholder-persona-template.md \
+         || echo "ORPHAN glossary term: $term"
      done
    ```
 

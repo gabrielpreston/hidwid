@@ -48,24 +48,65 @@
 
 ## The pitch
 
-Coding agents can now do most of the typing on a software project. That sounds like a
-productivity story, and it is, but it quietly creates a different problem: a single
-person can now set a dozen agents working at once, across a dozen copies of the same
-repository, and those agents will cheerfully overwrite each other's work, re-solve the
-same ticket twice, merge half-finished code, and agree with each other while being
-wrong.
+I build software on my own, and over the last year or two what one person can take on has
+changed. A coding agent does the typing, tracks down a bug, refactors across a whole
+codebase, and I can run more than one at a time — so I can carry a project that used to need
+a team. I build the project itself by feel, but I'm a systems thinker and an automation
+builder underneath — and most of what I actually do here is loop engineering, wrapping enough
+structure around the feel that I can trust what comes out.
 
-This corpus is the discipline that keeps that from happening. It was pulled out of one
-project where a single maintainer runs many concurrent agent sessions against one
-codebase, and it collects the parts that turned out to be load-bearing — how a session
-starts and ends, how work is claimed so two agents never grab the same thing, how
+What I kept running into is that the tools are good enough to hand real work to and too raw
+to leave unwatched. Run several agents at once, across several copies of the same project,
+and they will overwrite each other's work, re-solve the same thing twice, merge half-finished
+code, and agree with each other while being wrong. So the problem was never how capable the
+agents are. It was how to get work I could rely on out of a fleet I couldn't fully trust,
+without spending all the time back on watching them that I ran them to save.
+
+Watching did help, but not the way I expected. In the moment it caught the obvious misfires
+— a failed action, a detail misread. What actually moved things was slower, and it cut
+against the grain of the tools: left to themselves, agents add. They extend whatever is
+already there, agree with where you point them, and rarely stop to ask whether the frame
+itself is wrong — so fixes pile up while the real cause stays put.
+
+None of this was designed up front. I knew the shape I was after, not the rough edges —
+those turned up by running into them. The improvements that held came from noticing the same
+pain surface again and again, and forcing the work back to first principles instead of taking
+the next plausible patch. Most of what is in this corpus started there: a recurring pain,
+rethought from the whole problem down to its root, and closed off so it stops coming back.
+
+That is what this corpus is — a way to run a fleet of AI agents in parallel like a small
+studio, safe enough to walk away, honest enough to know it's working.
+
+Two ideas in it are worth handing to anyone doing this kind of work, and both come down to
+the same move: taking the trust off the individual agent and putting it into the structure
+around it.
+
+- **Safe-by-construction.** My instinct from years of security work is to design the
+  dangerous move out of the system rather than rely on catching it, and that is most of what
+  this turned out to be. Each session works in its own isolated copy of the repo; claiming a
+  piece of work is something exactly one session can win; the one step that must happen
+  one-at-a-time — the merge back to the shared branch — goes through a single lock. Nothing
+  an agent does mid-session can reach the trunk unchecked, so the safety lives in the shape
+  of the system rather than in how closely you watch it.
+- **Prune your own ceremony.** The defenses accrete — a gate, a review pass, a handoff
+  note, each one added the day something went wrong. The trap is losing track of which are
+  still earning their place and which you now run out of habit. So this one keeps a built-in
+  way to ask, of any given check, whether it is still catching anything — an honesty ledger
+  that records when a check fires and, just as plainly, when it runs and finds nothing. A
+  check that never catches anything is one you can retire, and the ledger is what lets you
+  tell the difference instead of guessing. It keeps the system honest with you about which
+  of its own defenses are still doing something.
+
+The rest of the corpus is the machinery those two ideas need to actually run — how a
+session starts and ends, how work is claimed so two agents never grab the same thing, how
 parallel copies of the repo merge back without corrupting each other, when to spawn a
 team of agents versus do it yourself, and how to keep the codebase correct when the
 "people" editing it are stateless and turn over every session.
 
-It is **prose to read and adapt**, not a tool to install. Each mechanism is written
-with its reasoning attached, so you can judge whether it fits your situation before you
-adopt it — and skip the ones that don't. Everything specific to the source project is
+It is **prose to read and adapt**, freely given — a record of hard-won experience, not a
+tool to install and not a product. Each mechanism is written with its reasoning and the
+incident that drove it attached, so you can judge whether it fits your situation before
+you adopt it, and skip the ones that don't. Everything specific to the source project is
 pulled out into a fill-in-the-blank **slot** (written `«like-this»`), so the doctrine
 around it lifts cleanly into a project of your own.
 
@@ -154,7 +195,9 @@ between an agent's confidence and the trunk.
 → realized across the [multi-agent coordination](multi-agent-coordination-doctrine.md)
 chapter (the always-loaded agent brief, model-tier routing), the
 [debugging discipline](debugging-discipline-doctrine.md) (an agent's guessed fix is
-never the last word on the cause), and the review idea below.
+never the last word on the cause), and the review idea below. The *how* of the
+judgement the human keeps — the register they're briefed in, the altitude they set, and
+the trust they grant — is its own craft, in [directing craft](directing-craft-doctrine.md).
 
 ### 2. Concurrency without collision
 
@@ -263,12 +306,17 @@ Each chapter realizes one or more of the big ideas above:
 |---|---|---|
 | [session-lifecycle](session-lifecycle-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [4](#4-durable-re-derivable-handoff) | The session spine: front door in, gate out, pause/resume |
 | [backlog-system](backlog-system-doctrine.md) | [2](#2-concurrency-without-collision) · [4](#4-durable-re-derivable-handoff) | File-per-item backlog; claims as git refs; the stage machine |
+| [work-item-curation](work-item-curation-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [5](#5-mechanical-enforcement-over-habit) | The procedure that earns the gate; abstaining is a success state |
 | [worktree-git-workflow](worktree-git-workflow-doctrine.md) | [2](#2-concurrency-without-collision) | Parallel worktrees on one repo without collision |
 | [multi-agent-coordination](multi-agent-coordination-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | When and how to spawn a team; integrate without corruption |
 | [bounded-autonomy](bounded-autonomy-doctrine.md) | [8](#8-bounded-autonomy-under-a-constitutional-floor) · [9](#9-observe-the-fleet-interrupt-on-signal) | Run agents unattended behind a floor; supervise a fleet by exception |
+| [directing-craft](directing-craft-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [6](#6-measured-attributed-cost) | The human craft under the machinery: the register you're briefed in, the altitude you set, the trust you grant |
 | [engineering-discipline](engineering-discipline-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) | Turn each habit into a gate, floor, boundary, or census |
 | [debugging-discipline](debugging-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Find the cause before you change anything; three failed fixes means stop |
+| [measurement-discipline](measurement-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Reach for the tool on stakes, not on doubt; distrust the number your own instrument printed |
+| [review-stances](review-stances-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | Name the stance before you spawn; concurrence is not refutation |
 | [rule-authoring](rule-authoring-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) · [7](#7-defend-the-experience-in-review) | Author rules that hold: evidence the failure, match the form, harden against the excuse |
+| [perishable-claims](perishable-claims-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Tag what you measured with its version; re-dating is not re-verifying |
 | [cost-hygiene](cost-hygiene-doctrine.md) | [6](#6-measured-attributed-cost) | Measure and attribute spend; budget the standing context |
 | [claude-code-harness](claude-code-harness-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Make a permission-aware harness pull its weight |
 | [frontend-anti-slop](frontend-anti-slop-doctrine.md) | [7](#7-defend-the-experience-in-review) | Break the model's default look; look before you change |
@@ -322,9 +370,9 @@ it's load-bearing; this is the quick reference.
 - **Unattended / autonomous session** — an agent session that takes a work item, builds,
   tests, and tries to land it with no human watching; confined by a permission scope and the
   floor.
-- **Liveness as progress** — the rule that a session is "alive" only if its transcript is
-  still advancing, not merely because its process runs or its claim is held — the signal that
-  distinguishes a working session from a hung one.
+- **Liveness is progress, not presence** — the rule that a session is "alive" only if its
+  transcript is still advancing, not merely because its process runs or its claim is held —
+  the signal that distinguishes a working session from a hung one.
 - **Stop at a safe line** — the default that an unattended session commits and pauses rather
   than merging to the shared trunk itself; reaching the trunk needs an explicit, un-self-
   grantable authorization.

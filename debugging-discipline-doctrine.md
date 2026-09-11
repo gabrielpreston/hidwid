@@ -175,7 +175,7 @@ unsupervised. The four phases cost a few minutes of investigation the reflex wan
 skip; they buy back the hours a stacked-guess session costs and the trust a
 masked-defect codebase loses.
 
-The non-negotiable core, if you adopt nothing else: **no fix before the cause is named,
+The core that has repeatedly earned its keep, if you adopt nothing else: **no fix before the cause is named,
 and three failed fixes means stop and question the structure.** The first kills the
 guess-and-see reflex at the front of the procedure; the second catches the case where
 the procedure runs correctly and the architecture, not the hypothesis, is what's wrong.

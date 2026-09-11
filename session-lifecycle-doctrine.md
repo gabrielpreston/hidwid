@@ -8,6 +8,8 @@
 - An ordered ready-check must pass before any code is touched.
 - A single close gate runs validation, then merges as an explicit commitment.
 - Pause/resume carries multi-session work across a dead window without losing the thread.
+- The land criterion is the **engineering gate alone** — the trunk is staging, so a half-state that merely looks unfinished is no reason to hold a branch back.
+- A follow-up becomes its own item before the parent ships, or the archive swallows it.
 
 **Read this when** you're designing how a session starts, hands off, and ends.
 **Big ideas:** [front door in / gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
@@ -203,6 +205,41 @@ lock's liveness) is the signal that "nobody is holding this," so a fresh session
 can adopt it cleanly (Part 1, resume). The durable note is the contract — anything
 uncommitted is lost on adopt, so commit before pausing.
 
+#### The land criterion is the engineering gate, not user-facing coherence
+
+The question *"is this finished enough to merge?"* has one answer, and it is narrower than
+instinct suggests: **the engineering gate passed.** That is the whole criterion.
+
+It works because the trunk is **staging, not release** — users see a separate branch, which
+a deliberate release ceremony advances. So a half-state on the trunk that merely *looks*
+unfinished costs nothing, and holding a branch back for it costs a great deal: the branch
+ages, its base drifts, and every day raises the chance of a conflict-heavy land. A change
+with no user-visible read does **not** need the read bundled in — slice the read as its own
+item and land the first half green.
+
+**Coherence is read at the release boundary, not at every merge.** Putting it at the merge
+means every session pays for a property only the release needs.
+
+The one genuine exception is a commit that is *destructive* on its own — not one that is
+merely incomplete. Hold that branch, and say so in the durable handoff note so the next
+session knows the hold is deliberate rather than forgotten.
+
+#### A follow-up becomes an item, or it is lost
+
+The unit of tracked work is a **backlog item**, never a section in a body. A
+`## Follow-ups` heading is provenance — it records what you noticed and why — and **nothing
+scans it once the parent ships**, because the archive's body-collapse removes exactly that
+kind of scaffolding.
+
+So a genuine follow-up must be filed as its **own item**, linked back and named by id in
+the bullet, **before the parent ships**. After the ship it is prose in an archive nobody
+queries.
+
+This is cheap to enforce mechanically: have the validator emit a non-blocking nudge on any
+follow-up bullet that names no filed id. Non-blocking is right — the bullet is often
+genuine provenance for something already filed, and a hard gate here would train people to
+stop writing the section at all, which loses the provenance too.
+
 ### Auto-chaining — pause, then fire the successor automatically
 
 For a review-attested multi-phase migration — a committed phase plan whose
@@ -331,7 +368,7 @@ team — and you need every session to start on a known baseline and end on one.
 a single throwaway script in a scratch repo it is overhead; the value is entirely
 in the *repeatability* across many sessions and many worktrees.
 
-The non-negotiable core, if you adopt nothing else: **a front door that classifies
+The core that has repeatedly earned its keep, if you adopt nothing else: **a front door that classifies
 intent before charging ceremony**, **a no-code-before-ready law on the open
 ceremony**, **one gate definition run at both baseline and close**, and
 **transitive failure ownership** so no red check is ever "not my problem." Those

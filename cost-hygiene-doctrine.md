@@ -10,9 +10,11 @@
 - Path-scoped rules auto-load only when a matching file is read — a third mode between resident and read-on-demand.
 - Mid-session levers — compact, clear, rewind — bound the context tax as you go.
 - Effort tiers match model spend to how hard the task actually is.
+- A parallel **value** ledger records what the spend *produced*, emitted when each ceremony concludes — with absence, zero and *deliberately-suppressed* as three distinct values, and a write-down path so the instrument cannot drift toward "everything ran."
 
 **Read this when** spend is unexplained and you want it measured, not guessed.
 **Big ideas:** [measured, attributed cost](OVERVIEW.md#6-measured-attributed-cost)
+**Depends on:** [review stances](review-stances-doctrine.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline-doctrine.md) (the denominator rules every ledger rate inherits)
 
 ---
 
@@ -216,6 +218,53 @@ rather than fabricating a value. A consumer querying the ledger can filter to
 records that carry the field and group by ceremony type — that is the analysis that
 answers "which disciplines pay for themselves?"
 
+#### Emit at the moment the ceremony concludes, not at close
+
+The field is captured **when the pass ends**, as a marker in the session's own output that
+a stop-hook persists — not reconstructed from memory during the close ceremony. Anything
+reconstructed at close is reconstructed by someone who has already decided the session went
+well.
+
+**The lead emits, not the reviewer.** This looks like plumbing and is not: fields like
+*findings that changed the design* or *did this flip the verdict* are defined as a
+**disposition taken after the reviewer exits**. The reviewer cannot know them. A subagent
+that self-reports its own impact is the self-graded metric problem in
+[review stances](review-stances-doctrine.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
+one layer down.
+
+#### Three values, because "didn't run" and "chose not to run" are different
+
+Absence means *did not run*. Zero means *ran, caught nothing* — the prune signal. A third
+value is worth the complexity: **`suppressed:<reason>`**, meaning *I deliberately did not
+run this, and here is why*.
+
+It pays for itself twice. It separates a legitimately trivial item from a skipped ceremony
+— which a bare absence cannot — and it lets you make disclosure the **cheaper** path:
+record a suppression and the absence-nag goes quiet; skip silently and it does not.
+**Disclose and you are not nagged** is a better incentive than any amount of exhortation,
+and it converts the skip rate from invisible into measured.
+
+Constrain the reason to a slug your parser accepts. A malformed suppression that coerces
+to absence recreates the exact silent cell the value was introduced to abolish.
+
+#### Give the ledger a write-down path
+
+An append-only instrument where a field can only ever be **added** drifts in one direction:
+toward *everything ran*. For an instrument whose whole job is deciding which ceremonies to
+**prune**, that bias points the wrong way — it systematically overstates the ceremony load
+it is meant to help you cut.
+
+So provide an explicit retraction that resolves to **absence**, not to a zero value, and
+make it cascade across all-or-none groups so a partial retraction cannot leave an invalid
+half-record. Bound it to before the first terminal capture; after that the row is banked and
+the log is append-only.
+
+No meta-retraction is needed, and the reason is worth internalising as a general principle
+for this class of tool: a spurious retraction reads a ceremony as *not-run*, which is the
+**safe** direction. When you cannot make an instrument perfectly accurate, make its
+failure mode point at "we may have done less than recorded" rather than "we definitely did
+all of this."
+
 ### Reading the data
 
 Keep the log as **append-only JSONL at a location that survives ephemeral
@@ -285,7 +334,7 @@ and give each a **budget**, measured in the unit the *writer feels at edit time*
 |---|---|---|
 | Standing instruction file(s) | lines | session-start warning when exceeded |
 | Each rule / policy file | lines | session-start warning when exceeded |
-| Memory / knowledge **index** | entries | cap-triggered shed at close |
+| Memory / knowledge **index** | **bytes** (entries only as an advisory signal) | session-start warning; **never an automatic shed** — see below |
 | Shared agent brief | lines | warning; cost is *multiplied* by team size |
 
 Pick the numbers off a **calibration datum** — the largest file that genuinely
@@ -294,6 +343,32 @@ fires on healthy files and trains everyone to ignore it; too loose and it never
 fires. The budget's job is to stay *meaningful*: a file over budget has probably
 absorbed content that belongs in a load-on-demand location, not in the
 always-loaded set.
+
+**Two corrections, both learned the hard way, both reversing an earlier version of this
+advice.**
+
+**The index budget is size, not entry count — and going over it drops the tail
+*silently*.** An auto-loaded index is read into context by the harness, and a harness that
+caps the surface it injects does not fail loudly when a file exceeds the cap: it loads
+*part* of the file. Every entry past the cutoff is simply absent, and nothing in the
+session says so. The reader — you, or an agent — sees a well-formed index and has no way
+to know it is truncated. So budget the unit the **loader** enforces (bytes or tokens), not
+the unit that is easiest to count. An entry count is still a useful *advisory* signal
+about shape, but it is not the governing budget, and treating it as one measures the wrong
+thing right up until the tail goes missing.
+
+**Do not let an over-budget index trigger an automatic shed.** The instinct — the index is
+too big, so evict the least-used entries — is the wrong repair, and it is dangerous in a
+specific way: the entries evicted first are by construction the ones *least recently
+useful*, which correlates with *hard-won and rarely needed* at least as strongly as it
+correlates with *obsolete*. An automatic shed quietly deletes the knowledge you paid the
+most for.
+
+The right repair is to shorten the **index lines** — one line per item, the hook only —
+and push detail into the linked file. That keeps every entry reachable while cutting the
+bytes. Make shedding a deliberate human act with the usage data in front of you, and have
+the tooling propose a **de-list** slate (keeps the file, removes the index line) rather
+than a delete.
 
 ### Aggregate corpus ceiling — per-file budgets times an unbounded file count is still unbounded
 
@@ -485,7 +560,7 @@ of sessions and any doctrine about how to run them. The context half pays off th
 moment **a standing surface is read into every session** and more than one person
 (or one model, over time) edits it.
 
-The non-negotiable core, if you adopt nothing else: **one shared capture point that
+The core that has repeatedly earned its keep, if you adopt nothing else: **one shared capture point that
 every exit routes through**, **attribution captured from the most authoritative
 source still alive at capture time**, **a lifecycle matrix that makes every
 capture gap explicit**, and on the context side **a budget per auto-loaded surface

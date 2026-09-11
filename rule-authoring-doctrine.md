@@ -251,8 +251,9 @@ borrowed binding:
   time because the first was ignored — that repetition is the signal to harden, not to
   restate.
 
-The non-negotiable core: **a rule prevents a named real failure, takes the form its failure
-responds to, and earns a rationalization table only once it has actually been skipped.**
+The core that has repeatedly earned its keep: **a rule prevents a named real failure, takes the
+form its failure responds to, and earns a rationalization table only once it has actually been
+skipped.**
 The unifying thread under all three is the tax — a rule is a standing per-turn cost, so
 each gate is a way of making sure that cost buys something: a real failure prevented, in a
 form that works, enforced only where enforcement is owed.

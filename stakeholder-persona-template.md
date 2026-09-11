@@ -3,6 +3,13 @@
 > **In one line.** A fill-in-the-slots scaffold for authoring one persona reviewer for any
 > project — the companion generator to the deployment guide.
 
+**TL;DR — the mechanisms**
+- Copy the Brief skeleton, fill every `«slot»`, and keep the ▸ lift-verbatim sections close to as-written.
+- Three anti-drift defenses are load-bearing: a specific *falsifiable* axiology, a vivid backstory, and the anti-craft-critique ban.
+- A small fixed frame carries a large swappable payload — voice, output structure, and the bans are fixed; the archetype, values, and backstory are filled.
+- One pass (the 5-section shape) by default; a two-pass shape only when the archetype genuinely lives at two distinct moments of the same journey.
+- Validate by re-deriving a persona you already trust from the filled template — if it can't reproduce one, a slot is missing.
+
 **How to use this.** Copy the template, fill each `«slot»` for one archetype, and you have
 a single ready-to-spawn persona. The [guide](stakeholder-persona-guide.md) covers when and
 how to deploy the personas you author here.
@@ -39,8 +46,8 @@ finite attention budget, prior expectations, a reason they showed up, and a
 specific moment at which they will give up. A thing can be flawless and still
 fail the person who never reaches the part where the craft lives.
 
-The pattern has exactly one failure mode, and the whole template is built to
-prevent it: **drift toward generic feedback.** A persona that says "the
+The failure mode that matters, the one the whole template is built to prevent,
+is **drift toward generic feedback.** A persona that says "the
 hierarchy is unclear" or "I value good UX" has collapsed back into a craft
 reviewer and is now noise. The three structural defenses against drift are
 load-bearing — do not skip them:
@@ -234,8 +241,8 @@ along the same user's journey the persona has travelled. ⟧
 ⟦ Assume the first pass did NOT make them quit; they came back / kept going.
 Now ask the question only time reveals — e.g. "what did this teach me early
 that didn't stick?" Return: ⟧
-1. «What I «learned and forgot / expected to persist and didn't»»
-2. ««Values / numbers / states» I still can't interpret after prolonged use»
+1. «what I learned and forgot / expected to persist and didn't»
+2. «the values / numbers / states I still can't interpret after prolonged use»
 3. «Where the artifact introduced something once and never reinforced it»
 4. «What I'd want *now* that the early moment couldn't have set up»
 
@@ -344,4 +351,5 @@ procedural sections — *Don't write* and *Starting point each session* — are
 identical boilerplate, omitted here for brevity), the same anti-drift defenses,
 and the same two-pass structure as the real brief it reconstructs — filled
 entirely from the template's slots, with zero nouns from the originating project.
-The generator reproduces the genuine article. ∎
+The generator reproduces the genuine article — for the one persona re-derived here.
+Re-run this check whenever a new persona doesn't fill the slots cleanly.

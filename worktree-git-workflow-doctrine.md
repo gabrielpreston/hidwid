@@ -6,6 +6,7 @@
 **TL;DR — the mechanisms**
 - Each session gets its own worktree; sync from trunk always lands as a merge commit.
 - One merge-lock serializes the close window so two merges never interleave.
+- Sync **in** with `--no-ff`, land **out** with `--ff-only` — the base takes the exact tree the gate graded, or the merge is refused.
 - A liveness probe distinguishes a dead session's claim from a live one's.
 - A reaper reclaims dead worktrees without losing their committed work.
 - An auditable bypass seam lets automated merges skip the per-commit gate.
@@ -177,6 +178,36 @@ which is reliable across NFS or separate hosts. Worktrees spread across machines
 different primitive (a real lock service); this doctrine assumes the common case of many
 worktrees on one disk.
 
+### The outbound merge is `--ff-only` — and the reason is the gate
+
+Note the direction asymmetry, because it looks like a contradiction and is not. Merging the
+base **into** your branch is always `--no-ff` (above) — you want a real merge commit to
+point at. Merging your branch **into** the base is the opposite: **`--ff-only`.**
+
+The reason is that *"gated before the merge"* needs one more property to mean anything. A
+gate verdict describes **the tree it ran against**. If the base moved while the gate was
+running — a parallel session landed — then an ordinary merge creates a *merge commit*, and
+the base now holds a combination **no gate ever graded**. Both parents were green
+independently; their combination was never tested. Measured on one project: **5 of 522
+landings** were in exactly this state.
+
+Under `--ff-only` the base either fast-forwards to the exact tree the gate graded, or the
+merge is **refused with the base ref byte-identical**. A stale base costs you a failed
+land, never an ungated one. Recovery is mechanical: release the lock, sync the base in,
+re-acquire, re-run.
+
+**Give it no bypass token.** The instinct to add one is wrong here for a pleasing reason:
+the states a bypass would unlock — an `-s ours` reconcile, a hand-resolved out-of-band
+merge — already make the base an *ancestor* of the branch, so they **already fast-forward
+and already pass**. The only state a bypass token unlocks is the defect itself.
+
+**And scope the claim honestly.** `--ff-only` guarantees the merge either fast-forwards or
+does not happen. It does **not** guarantee your base was fresh when the gate *started*, and
+holding the merge lock does **not** freeze the base — a lock that is steal-eligible on a
+timeout, plus any writer that bypasses the script, are both still live. A cheap ancestry
+check before the gate is **economy** (it saves you a multi-minute gate run on a base you
+already know is stale), not enforcement. Do not let it be described as the latter.
+
 ### Keyed on the worktree, not the branch — and why
 
 The lock file (`«LOCK_DIR»/.merge-lock`, a small JSON blob `{branch, worktree,
@@ -298,6 +329,44 @@ A worktree is removed only when **all** hold:
   "I am mid-merge" signal, so honor it directly.
 - **Not live and past grace**, per the liveness signal above.
 
+### The stash stack is shared — never pop what you did not push
+
+The guards above protect a worktree's **commits** and its **tree**. There is a third place
+work hides that they do not reach, and it is the one that bit us: `refs/stash` lives in the
+**common** repository database, so every worktree on one `.git` pushes onto and pops off the
+*same* stack. A session that parks recovery work with `git stash` in worktree A is parking it
+where an agent or a script in worktree B will find it at `stash@{0}`.
+
+Now combine that with git's own asymmetry: **`git stash` on a clean tree saves nothing and
+exits zero**, while `git stash pop` is unconditional. So the ubiquitous idiom
+
+```sh
+git stash && <do work> ; git stash pop
+```
+
+reaches for a stranger's entry *exactly* in the case its author assumed there was nothing to
+restore. RED, observed in anger: an agent ran this in a worktree with a clean tree and popped
+another ticket's parked recovery work. Twelve conflicted files — and the conflict is the only
+reason the entry survived, because a **clean** apply exits 0, prints `Dropped
+refs/stash@{0}`, and the work is gone with no commit and no branch reflog to recover it from.
+
+**The rule.** In a shared-`.git` setup, never run an unconditional `git stash pop`/`apply`/
+`drop`. In descending order of preference:
+
+1. **Commit to your own branch.** A branch ref is yours; the stash stack is everyone's.
+2. **Per-file diffs**, or a branchless `git commit-tree` capture against a temp index — you
+   get a real object you hold the hash of, and you touch no shared ref.
+3. If `git stash` is genuinely unavoidable: gate the `push` on a **non-empty** `git status
+   --porcelain`, and pop or apply by an **explicitly captured ref**, never bare `stash@{0}`.
+
+Note that no `git stash` variant is a safe substitute: `git stash create` silently drops
+untracked files, and `push`/`store` write the shared ref and race every sibling.
+
+**Prefer a mechanical deny.** We shipped this lesson as prose first; the incident above is
+its *recurrence*. If your harness can intercept tool calls, deny the bare form at that
+boundary — the exit being to name the entry, which forces the caller to look at `git stash
+list`. Prose asks people to remember; the deny does not.
+
 ### The daemon-PID caveat (why pass 3 may not work for you)
 
 Pass 3 assumes lock files name a **mortal** PID you can `kill -0` to test liveness.
@@ -383,7 +452,7 @@ parallel** and merge into a shared branch. For a single linear worktree it is mo
 machinery than `git pull --rebase` needs — though `sync`'s always-merge-commit habit
 and the reaper's data-loss guards are worth borrowing even solo.
 
-The non-negotiable core, if you adopt nothing else: **sync with a real merge commit so
+The core that has repeatedly earned its keep, if you adopt nothing else: **sync with a real merge commit so
 integrations are addressable**, **serialize the merge-back window on a shared lock
 keyed by worktree (not by a claim ref that points at the wrong commit)**, and **gate
 every reap behind unmerged-work / dirty-tree / holds-the-lock guards.** Those three are

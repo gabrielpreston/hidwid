@@ -328,7 +328,7 @@ it:
 - **Part 4 (verdict out of context)** the first time an agent session's cost is
   dominated by reading images to answer questions a string could answer.
 
-The non-negotiable core, if you adopt nothing else: **discover what your current
+The core that has repeatedly earned its keep, if you adopt nothing else: **discover what your current
 model defaults to and specify against it concretely, and never let a user-facing
 change ship without someone looking at the before and the after.** The model will
 always pull toward the on-distribution average, and the build gate will always be

@@ -582,7 +582,7 @@ arrives:
   well-made plugin or discipline library — before switching it on, not after the friction
   of two calibrations in the context has already cost you turns.
 
-The non-negotiable core, if you adopt nothing else: **shape the agent's actions to
+The core that has repeatedly earned its keep, if you adopt nothing else: **shape the agent's actions to
 the permission matcher's grain (§1), make local hooks self-healing and back them
 with a non-bypassable CI re-run of a shared validator (§3–4), and never trust an
 agent's unverified "done" where a stop-hook completion gate can hold it (§5).**

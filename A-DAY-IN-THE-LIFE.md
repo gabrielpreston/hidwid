@@ -1,8 +1,10 @@
 # A day in the life: one slice, three depths
 
-> **What this is.** [`OVERVIEW.md`](OVERVIEW.md) names the parts one at a time. This page
-> shows them working at once — several concurrent sessions on one disk, across a single
-> slice of one day. Read OVERVIEW first for the names; read this to watch them run.
+> **What this is.** OVERVIEW names the parts one at a time; I wrote this one to show them
+> working at once — several concurrent sessions on one disk, across a single slice of one
+> day on my own setup. The afternoon below is told in the third person because the point is
+> to watch the *sessions* catch each other, not to follow me. Read [`OVERVIEW.md`](OVERVIEW.md)
+> first for the names; read this to watch them run.
 
 > **How to read it.** One work item, start to finish, told three times. The first telling
 > looks effortless. The second replays the same slice with the other worktrees visible,

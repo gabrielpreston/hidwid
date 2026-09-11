@@ -7,6 +7,7 @@
 **TL;DR — the mechanisms**
 - Transitive ownership: a failure you see is yours, whoever caused it — and a success you claim needs fresh evidence, not confidence.
 - A pre-commit gate (lint + typecheck + test) every commit must pass.
+- A gate that goes **inert** reports nothing, which reads exactly like a gate finding nothing — so a stale suppression and a lint rule disarmed by a stricter compiler both leave you enforcing less than you think.
 - Layered import boundaries enforced by lint, not by convention.
 - Coverage floors that act as regression floors, set just below current.
 - Forward-migrate, never wipe: old saves migrate up; a coverage census proves it.
@@ -208,6 +209,38 @@ irreducible test-mock case, **always with a comment stating why**, and **never**
 file-wide. A suppression without a reason is itself a violation the reviewer
 rejects. The standing rules a suppression may *never* dodge are the structural
 ones — a layer-boundary violation (§3) is fixed by restructuring, not silenced.
+
+#### Two ways a rule you believe is enforced is not
+
+Both of these end with a project confidently describing a gate that no longer fires, and
+neither produces any visible symptom — a rule that has gone inert reports nothing, which is
+indistinguishable from a rule finding nothing.
+
+**A stale suppression silently arms the next violation.** A `«disable-directive»` whose
+underlying problem was fixed does not become harmless; it sits there suppressing whatever
+lands at that site *next*. Linters can report unused directives — but the common default is
+**warn-level with a zero exit code**, so a project that believes it enforces this does not.
+Set it to error explicitly, and when it fires, **delete the directive** rather than relaxing
+the option. Observed: exactly this class recurred after a full cleanup pass, because the
+cleanup removed the instances while the default quietly let the next ones accumulate.
+
+**Tightening the compiler can disarm the lint rule that was covering the same ground.** When
+a compiler flag promotes some pattern to a type error, a lint rule written to catch that
+same pattern may detect the flag and **go inert across the whole project** — correct
+behaviour on the linter's part, and it converts a *gated* obligation into a *human* one with
+nothing in the diff to show for it.
+
+Observed with a strict optional-property flag. The flag makes "present but undefined"
+illegal, which is the point; but the one-token widening that defeats it — declaring the
+property as *optional-or-undefined* — is exactly what the now-inert rule existed to flag. So
+the widening became review-only. The correct fix is at the call site (conditional spread,
+omit the key, or destructure the key away), and **not all of those fixes are semantically
+neutral** — dropping a key can silently re-inherit a default. Both the type checker and the
+linter are blind to that difference, which puts it back on a human a second time.
+
+The general rule: **after tightening any gate, verify the adjacent gates still fire.** Add a
+known-positive probe — a deliberately bad line that the rule must reject — and keep it, so
+the rule's silence is evidence rather than an assumption.
 
 ### Landing a new strict rule on an already-dirty codebase
 
@@ -644,7 +677,7 @@ arrives rather than all at once:
   one-session scope into an unplanned multi-session refactor — after which the gate
   becomes a standing discipline on every planned type widening.
 
-The non-negotiable core, if you adopt nothing else: **a single pre-commit gate
+The core that has repeatedly earned its keep, if you adopt nothing else: **a single pre-commit gate
 that every change passes and that CI re-runs un-bypassably**, and the posture that
 **every failure you see is yours to fix, capture, or escalate — and no success is
 claimed without fresh evidence.** The gate is where

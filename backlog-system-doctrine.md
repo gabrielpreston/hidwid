@@ -10,9 +10,12 @@
 - A stage machine with a decomposition gate stops an over-large item from starting.
 - Typed parent items (tracker / umbrella / record) model the work-about-work.
 - Tooling parses committed frontmatter across branches; a raw grep is not the read path.
+- **One** relation field carries ordering; the soft arc link carries no direction — measured, not assumed.
+- The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at ship is a revival hazard.
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
+**Depends on:** [work-item curation](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
 
 ---
 
@@ -90,7 +93,10 @@ triage → designing → ready → in-progress → (terminal)
 The ladder is deliberately short. The load-bearing transition is
 **designing → ready**, because that is where the *decomposition gate* fires (below).
 Everything upstream of `ready` is invisible to the work picker, so an
-under-specified item cannot be handed out as work.
+under-specified item cannot be handed out as work. This shape is not the first — the
+ladder and its stages were reshaped more than once as real collisions surfaced (the
+`parentKind` migration below is one such reshape); treat it as what converged, not a
+design fixed up front.
 
 Stage transitions are made by the tool's `promote` verb, which runs the gate for
 the *current* stage before advancing. A human can also hand-edit the field; the
@@ -152,6 +158,30 @@ one-line "shipped on `<branch>`" stamp. Any working section you want gone post-s
 must be an explicit member of that strip set.
 
 Terminal files are **never deleted.** The archive is the project's durable memory.
+
+**Terminal is terminal — but revival is real, and it needs its own verb.** Moving an
+archived item back into the live backlog is a legitimate, recurring operation. Do it by
+hand and you import the archive's state into a fresh design cycle, which is a specific and
+non-obvious hazard:
+
+> **Every field you make durable at ship becomes a revival hazard.** The moment you widen
+> the terminal whitelist to keep a gate-attendance marker — *this item's review pass
+> fired*, *this item was granted an override* — you have created a path by which a revived
+> item arrives carrying a **fired-pass claim and a bypass token it never re-earned**. Before
+> the widening, ship erased them and revival was self-cleaning.
+
+So a `revive` verb must re-arm the gates on **both** channels, and the second is easy to
+miss:
+
+- the **frontmatter** strip set (the attendance markers, plus `shipped-on` and `terminal`), and
+- the stale **body stanza** — a committed review block that the promote gate reads for
+  presence. In the reference implementation this is the **larger** channel by roughly
+  20×, precisely because body-collapse-on-ship was never designed to drop it.
+
+Land a revived item at the *first* stage, unconditionally. A revived item has no priority,
+and a **deferred** one carries an explicit "don't work this yet" verdict — so restoring it
+straight to a claimable stage is a trap. And have the validator warn on a live item still
+carrying `shipped-on`/`terminal`, which catches the hand-edited door.
 
 ---
 
@@ -258,6 +288,19 @@ Three relationship fields, three distinct meanings:
   when the item is a typed **parent** (below), where the `informs:` list *is* the
   parent↔child wiring the parent's gate keys on.
 
+> **`requires:` is the ONLY ordering channel, and `informs:` carries no direction at
+> all.** This is worth stating as a prohibition because the opposite reading is the
+> natural one and it is wrong. Measured over 211 live `informs` edges in a mature
+> backlog: parent→child 17, child→parent 21, **neither 173 (82%)**, plus 12 reciprocal
+> pairs. It cannot bear ordering semantics in either direction — and a single sweep that
+> assumed it could produced 21 "inversions" to fix, **every one of them false.**
+>
+> When you split a child off a parent, the two edges go in *opposite* directions and both
+> are correct: **provenance on the parent** (`parent informs child`), **ordering on the
+> child** (`child requires parent`, or the reverse if the child must land first). The
+> reflex to record provenance on the *child* is backwards and silently inverts the
+> intended order.
+
 The validator enforces the graph's integrity:
 - **No dangling requires** — every required id must exist (in backlog or archive).
 - **No cycles** — `requires` edges are checked for cycles via a depth-first
@@ -316,7 +359,10 @@ rejects a spec that is too big to be one claimable unit:
 - The `«SPEC_SECTION»` (e.g. `## Spec`) must exist.
 - It must have **≤ 4 top-level bullets**.
 - It must contain **no sequenced-pass keywords** (`Pass N`, `Step N`, `Phase N`,
-  "first/second pass" …). These signal multi-session work masquerading as one item.
+  "first/second pass" …) **leading a top-level item or a sub-heading**. These signal
+  multi-session work masquerading as one item. The scan is position-anchored: a keyword in
+  ordinary prose — overwhelmingly a *citation* of some other procedure's numbering — is
+  exempt. Measured over 187 Specs before anchoring, 5 of 6 hits were such citations.
 - **Override:** a `single-session-justified: <reason>` frontmatter field bypasses
   the gate, for the rare genuinely-atomic-but-wordy spec.
 
@@ -548,7 +594,7 @@ fill these for your project.
 | `«SHIPPED_DIR»` | Terminal archive directory | file-top constant in the tool |
 | `«BASE_BRANCH»` | The trunk to merge from / detect leaks on | merge + trunk-leak checks |
 | `«SPEC_SECTION»` / `«INTENT_SECTION»` | The section-name pair the promotion gates fire against | `canPromote` |
-| Decomposition keywords | The sequenced-pass keyword blocklist | the designing→ready gate |
+| Decomposition keywords | The sequenced-pass keyword blocklist, anchored to item/heading-leading position | the designing→ready gate |
 | `«RESUME_SECTION»` | The multi-session handoff block heading | the resume-block warning (opt-in) |
 | `«CAP»` | Priority ceiling (e.g. 99) | priority validation |
 | `«SESSION_UUID»` source | Env var the harness exports per session (reference: a Claude-Code-style session-id var) | claim reflog stamp + liveness |
@@ -614,7 +660,7 @@ multiple sessions and needs durable, re-derivable handoff. For a solo, single-st
 backlog it is more machinery than a flat list needs — though the decomposition gate
 and the terminal archive are worth borrowing even then.
 
-The non-negotiable core, if you adopt nothing else: **one file per item**, **state
+The core that has repeatedly earned its keep, if you adopt nothing else: **one file per item**, **state
 in frontmatter**, **claims as exclusive-create git refs**, and **one pure
 eligibility predicate**. Those four are what make it concurrent-safe; the rest is
 ergonomics on top.
