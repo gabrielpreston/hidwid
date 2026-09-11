@@ -206,6 +206,24 @@ so there is no ancestry to walk and exactly one commit lands per sync.
    this "push" is the clean tree-export `commit-tree` recipe — see
    [Transport](#transport-vendoring-via-a-clean-tree-export); never `git subtree push`.)*
 
+## Publishing a refresh
+
+Once the checklist above is clean:
+
+1. **Push the snapshot** with the sync script — one commit per sync, parented on the
+   remote tip, carrying the corpus tree directly. Never `git subtree push`: it rewalks
+   the consumer's full ancestry (and silently ignores `--squash` on push), which is how
+   thousands of unrelated commits once landed in the published repo.
+2. **Cut a dated tag** — `vYYYY-MM` on the commit the push created. This is the
+   consumer-pin contract stated in the [README](README.md): readers pin to a tag, not to
+   `main`. Write the tag message as the release note — what changed, and which chapters
+   are new — because for a snapshot corpus the tag *is* the changelog.
+3. **Note any corrections separately from additions** in that message. A reader who
+   already adopted a chapter needs to know that something they were told is now retracted;
+   that is a different obligation from "there is more to read."
+
+Tags are never rewritten. A correction ships as the next tag.
+
 ## What never gets ported
 
 - **Runnable tool internals** (CLI argument parsing, file-path constants, framework

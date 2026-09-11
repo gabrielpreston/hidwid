@@ -119,6 +119,12 @@ This corpus is a **snapshot**, refreshed on demand before each publish — not a
 continuously-synced mirror of its source rules. See [`MAINTAIN.md`](MAINTAIN.md)
 for the refresh-before-publish checklist.
 
+**Pin to a tag, not to `main`.** Each refresh is published as a dated tag
+(`vYYYY-MM`, e.g. `v2026-09`). Because this is a snapshot rather than a live
+mirror, `main` moves in jumps — a tag is the unit to cite, return to, and diff
+against when you next update. Tags are never rewritten; a correction ships as the
+next tag.
+
 The source of truth is the `doctrine/` directory in the project this was extracted
 from. Updates flow from there; this published copy is downstream. If you find a gap
 or a slot that doesn't generalize, that's expected drift — fold it back at the
