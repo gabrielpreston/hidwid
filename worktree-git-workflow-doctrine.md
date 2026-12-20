@@ -132,6 +132,9 @@ against compounding a half-finished state.
 
 ### Sync must re-assert branch-local state the merge can clobber
 
+This hazard belongs to the companion backlog's in-tree home. On a shared board an item's
+stage is one shared fact, not a field a merge can carry, so there is nothing to re-assert.
+
 A subtle interaction with the companion backlog system: the item's flip to
 **in-progress lives only on the feature branch** (the trunk deliberately never
 carries it — see that doctrine's *trunk-leak caveat*). So if the item was re-groomed
@@ -194,7 +197,10 @@ landings** were in exactly this state.
 Under `--ff-only` the base either fast-forwards to the exact tree the gate graded, or the
 merge is **refused with the base ref byte-identical**. A stale base costs you a failed
 land, never an ungated one. Recovery is mechanical: release the lock, sync the base in,
-re-acquire, re-run.
+re-acquire, re-run. A stronger land also moves the grading off the session: a trusted
+runner builds its own checkout of the exact commit and runs the checks the base declares,
+with the tools release the base pins, so the verdict never comes from the session's own
+tree or its own copy of the checks.
 
 **Give it no bypass token.** The instinct to add one is wrong here for a pleasing reason:
 the states a bypass would unlock — an `-s ours` reconcile, a hand-resolved out-of-band
@@ -219,9 +225,9 @@ shared root, not a dedicated directory; both `.merge-lock` and an `flock` sentin
 (below) sit in it. The identity that matters is **the worktree path (`pwd`), not the
 branch.** The branch in the lock is a human-readable label only.
 
-> **Dependency:** the lock scripts use `jq` to read and write the JSON blob, and every
-> read is `jq … 2>/dev/null || echo ""` — so on a machine *without* `jq` the lock
-> degrades silently (every field reads empty), not loudly. Treat `jq` as a hard
+> **Dependency:** the lock scripts need a JSON reader to read and write the blob. If a
+> failed read is swallowed as an empty value, a machine *without* that reader degrades
+> the lock silently (every field reads empty), not loudly. Treat the reader as a hard
 > dependency of this layer, not an optional nicety.
 
 This matters because the obvious liveness token — *"is the holder's claim ref still
@@ -252,7 +258,7 @@ Two safety properties guard against stealing a *live* lock:
 
 ### The rest of the surface
 
-- **`acquire [branch]`** retries 3× (1 s apart) before giving up, and reports the
+- **`acquire [branch]`** retries a few times, briefly, before giving up, and reports the
   current holder on failure ("another session is merging — retry when done").
 - **`release`** is idempotent and **refuses to release a lock owned by a different
   worktree** — so a script run from the wrong checkout can't unlock someone else's
@@ -262,8 +268,9 @@ Two safety properties guard against stealing a *live* lock:
 - A second, OS-level `flock` (on its own `.merge-lock-flock` sentinel beside the lock
   file) wraps the read-modify-write of `.merge-lock` itself, so the check-then-write is
   atomic even under simultaneous `acquire` calls — bounded-retry, not a blocking wait
-  (3× then exit). The merge-lock (backlog state's sibling) and this flock (file-write
-  atomicity) are **two different locks at two different layers** — don't collapse them.
+  (a few tries, then exit). The merge-lock (backlog state's sibling) and this flock
+  (file-write atomicity) are **two different locks at two different layers** — don't
+  collapse them.
 
 > **Claim ref vs. merge lock — keep them separate.** The claim ref (companion doctrine)
 > is *acquire-time backlog state*: who owns this item across its whole life. The merge
@@ -426,7 +433,7 @@ directory and the liveness callback, to the same agent pass its prompt describes
 The claim namespace, `refs/claims/<id>`, is already generic: the companion backlog
 doctrine owns it, and it needs no change.
 
-Runtime dependencies of this layer: `bash`, `git`, and `jq` (the lock blob is read/written with `jq`).
+Runtime dependencies of this layer: `bash`, `git`, and a JSON reader for the lock blob.
 
 The claim model itself — how the liveness callback finds an owner, how claims are
 acquired with exclusive-create git refs — is **not redefined here.** See *the claim* in
@@ -443,9 +450,10 @@ The two genuinely concurrent mechanisms — the exclusive-create claim and the m
 lock — are verified with a portable bash technique worth lifting on its own: spin up a
 **throwaway git repo in a temp dir**, put **PATH-stubbed fake CLIs** ahead of the real
 ones to force a specific interleaving (e.g. two `acquire` calls racing), and assert
-exactly one wins. It needs no test framework and runs anywhere `bash`, `git`, and `jq`
-do. The race conditions these scripts exist to prevent are the ones a unit test in a
-single process cannot reach, so the test harness reproduces the concurrency directly.
+exactly one wins. It needs no test framework and runs anywhere `bash`, `git` and the
+JSON reader do. The race conditions these scripts exist to prevent are the ones a unit
+test in a single process cannot reach, so the test harness reproduces the concurrency
+directly.
 
 ---
 
