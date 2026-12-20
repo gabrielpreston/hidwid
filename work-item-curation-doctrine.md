@@ -54,7 +54,7 @@ can a tired human at the end of a long session. Crucially: if your tooling also 
 put the curator's hand on the handle; only the hand moved.
 
 **It stores nothing new.** Every artifact the procedure produces — the spec, the two
-review stanzas, the declared scope, the priority band — is ordinary committed state that
+review stanzas, the declared scope, the priority bucket — is ordinary committed state that
 already had a reader. No new stage, no new marker, no parallel bookkeeping to drift out of
 sync with the board. This is what makes the procedure auditable months later by a command
 rather than by reading prose.
@@ -122,8 +122,10 @@ and visibly non-punitive, or it will never be taken.
    **abstain rather than guess**. A scope declaration is a blast-radius estimate for
    concurrency safety, not a promise about the design.
 
-8. **Set the priority band.** A wrong band is cheap and gets re-ranked; an **absent** one
-   blocks readiness and strands the item invisibly.
+8. **Set the priority bucket.** A wrong bucket is cheap and gets re-ranked. An
+   **absent** one is cheap too: the item ranks at the default bucket. Choosing is still
+   better than defaulting, but do not build a readiness gate on the field's presence: a
+   gate that refuses an unchosen item pressures a fake value picked only to clear it.
 
 9. **Verify readiness, then ratify.** Emit the checklist, invoke the verb, release the
    mutex. **If ratify refuses, that is the answer** — abstain. Do not force it.
