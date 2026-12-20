@@ -165,7 +165,7 @@ the same checks. The start and the land are the two places the lifecycle is enfo
 
 Two steps bracket a session. Before it, refinement turns a one-line item into one ready
 to build: an intent and a spec, a review by an agent that did not write the spec, then
-the step that marks it ready; a claim refuses an item that has not been marked ready.
+the step that marks it ready; a claim refuses an item that is not at ready.
 At its end, the land review has an agent that did not write the change read the diff and
 try to disprove it; that review is a promise, not a mechanism.
 → realized in [the session lifecycle](../practice/session-lifecycle-doctrine.md) and

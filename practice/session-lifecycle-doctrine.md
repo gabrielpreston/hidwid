@@ -292,7 +292,7 @@ Run only on the *ship* branch:
 
 1. **Land review.** Before the merge, an agent that did not write the change reads the
    diff against the spec, told to disprove it, and its verdict is recorded on the item.
-   It is a promise, not a mechanism: nothing records or checks that it ran. A separate
+   It is a promise, not a mechanism: nothing checks that it ran. A separate
    pass on how the code is factored, sized to the diff, stays optional and advisory; if
    it changes the tree, the checks run again.
 2. **Record what shipped** — release notes for users if anything is user-visible

@@ -82,7 +82,8 @@ Every page is impersonal except [the overview's pitch](start/overview.md#the-pit
 is the author speaking. The four pages in `principles/` are the model, and each chapter
 follows their shape: the idea, why it holds, what it gives up, and when it does not apply.
 
-- **Person.** No "I" or "we" outside the pitch, and "you" only inside a quoted prompt.
+- **Person.** No "I" or "we" outside the pitch, and "you" only in the pitch or inside a
+  quoted prompt.
 - **One idea to a sentence.** The failure comes first, then the rule, then what the rule
   costs.
 - **Tense.** Past tense for what happened, present tense for what is done now. A passage
@@ -97,8 +98,8 @@ follows their shape: the idea, why it holds, what it gives up, and when it does 
 - **No stock moves.** No maxim to close a paragraph, and no "not X but Y" unless someone
   claimed X. None of "the single most", "genuinely", "worth internalizing" or "load-bearing".
   No opening or closing paragraph pasted from another page.
-- **Grades and tools.** A rule's grade, mechanism, tripwire or promise as
-  [promises versus mechanisms](principles/promises-and-mechanisms.md) defines them, is said
+- **Grades and tools.** A rule's grade (mechanism, tripwire or promise, as
+  [promises versus mechanisms](principles/promises-and-mechanisms.md) defines them) is said
   once. A chapter names a tool only to point at [`implementations.md`](implementations.md),
   and carries no command line, field name or path of that tool.
 - **Once, and dated.** A chapter states each rule once in its body; its summary may repeat
