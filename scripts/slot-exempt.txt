@@ -14,7 +14,6 @@ debugging-discipline-doctrine.md
 directing-craft-doctrine.md
 frontend-anti-slop-doctrine.md
 measurement-discipline-doctrine.md
-multi-agent-coordination-doctrine.md
 perishable-claims-doctrine.md
 prose-anti-slop-doctrine.md
 review-stances-doctrine.md
