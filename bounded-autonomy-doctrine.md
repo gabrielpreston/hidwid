@@ -1,8 +1,8 @@
 # Running a fleet of agents unattended
 
 > **In one line.** How to let agent sessions run with no human watching — each inside a
-> floor of prohibitions it can never talk its way past — and supervise a handful of them
-> at once by watching for the exceptions, not by watching the terminals.
+> floor of prohibitions that nothing the agent can edit grants away — and supervise a
+> handful of them at once by watching for the exceptions, not by watching the terminals.
 
 **TL;DR — the mechanisms**
 - A **constitutional floor**: a small set of human-only prohibitions the agent, and any
@@ -33,11 +33,11 @@ and commits. Pull the lead out of the loop — let a session take a work item, b
 it, and try to land it with no one watching — and a different set of hazards opens up. This
 chapter is the discipline for that regime.
 
-It is project-agnostic doctrine extracted from a working implementation, where an
+It is project-agnostic doctrine drawn from a working implementation, where an
 **orchestrator** session fans out up to a few **child** sessions, each in its own worktree on
-one work item, and monitors them until the batch drains. Wherever a concrete noun appears —
-a branch name, a marker file, a gate command — it is a **`«slot»`** you fill for your own
-setup. The parameterization table near the end collects every slot in one place.
+one work item, and monitors them until the batch drains. It names the things a setup must
+supply for itself, such as a branch name, a marker file or a gate command, and leaves each
+value to you. The *What you supply* section near the end collects them in one place.
 
 **On scale.** "Fleet" here means a *small* fleet — the source system runs up
 to about three unattended sessions at once, with opt-in refill as slots free. The mechanisms
@@ -77,8 +77,8 @@ moment the human steps away. Each rule below closes one of them.
    any change reach the trunk without a human.*
 
 The rules divide along the two big ideas: a **floor** that makes an unattended agent safe to
-run at all (idea #8), and a **supervision model** that lets you watch several of them without
-watching any of them (idea #9). A third piece — letting the contract *evolve itself* — is
+run against careless failure (idea #8), and a **supervision model** that lets you watch
+several of them without watching any of them (idea #9). A third piece — letting the contract *evolve itself* — is
 real but early, and gets a clearly-marked frontier section rather than equal billing.
 
 ---
@@ -103,18 +103,25 @@ no lead is checking, and what can never be granted to it at all.
 ## Idea #8 — bounded autonomy under a constitutional floor
 
 The trust model, in one line: **autonomous within a hard floor, with an audit trail and a
-kill switch.** An unattended session runs freely inside a boundary; the boundary itself is not
-negotiable by anything inside it; and everything it does is recorded and reversible. Four
-parts make that concrete.
+kill switch.** An unattended session runs freely inside a boundary. What the boundary
+prohibits is not negotiable by anything inside it, though each prohibition is held by
+something different, named below; and everything the session does is recorded and
+reversible. Four parts make that concrete.
 
 ### The floor is a small set of human-only prohibitions
 
-The session runs from a **contract** (`«child-contract»`) — a data record listing the tools it
-may call, its permission mode, its iteration caps, and any standing prompt rules. That contract
-is meant to be *tunable*, even automatically (see the frontier section). Below it sits the
-**constitutional floor** (`«constitutional-floor»`): a short list of things the contract may
-never grant, no matter who or what proposes the change. The floor in the source system has
-three locked prohibitions:
+The session runs from a **contract** — a data record listing the tools it may call, its
+permission mode, its iteration caps, and any standing prompt rules. That contract is meant to
+be *tunable*, even automatically (see the frontier section). Below it sits the
+**constitutional floor**: a short list of things the contract may never grant, no matter who
+or what proposes the change.
+
+The floor comes in two layers, and they are worth keeping apart. The prohibitions are fixed:
+they hold for every session, headless or supervised, and no setup changes what they forbid.
+What changes with the setup is how each one is enforced — by a mechanism where one is cheap,
+by a tripwire otherwise (the grades are the ones in
+[promises versus mechanisms](principles/promises-and-mechanisms.md)) — and each bullet below
+says what holds it. The floor in the source system has three locked prohibitions:
 
 - **No destructive or network-egress power.** The session never holds a shell grant that
   deletes broadly, kills processes, or reaches the network (`rm -rf`, `kill`, `curl`, `wget`,
@@ -123,17 +130,27 @@ three locked prohibitions:
   drawn conservatively and the one network path an agent might reach for (a remote fetch) is
   withheld on the same footing as a push. Trusted, human-reviewed scripts may still do
   controlled network work under their own grant; the *agent-direct* network verbs are what the
-  floor forbids.
+  floor forbids. What holds it is the permission scope (below), a mechanism where the harness
+  enforces it. Its limit is the one this chapter measured: the generated allowlist is a lower
+  bound, because the operator's ambient grants merge into the child's, and the enumerated deny
+  that carries the load pins the file tools, not these verbs. A guard that reads a command's
+  text to catch these verbs is only a tripwire: a command that builds its own name at run time
+  defeats it, a limit the [threat model](principles/careless-agent-threat-model.md) discloses.
 - **No writing outside its own worktree.** Never another session's worktree, never the base
   repo, never shared version-control config. This one is enforced mostly *structurally* — by
   worktree isolation and by routing every real mutation through trusted scripts — because a
   grant-string matcher can only catch the naive case (a grant that literally names another
   path). So name the limit: the matcher is a tripwire, not the guarantee; the guarantee
-  is the isolation.
+  is the isolation. A tripwire here catches the literal and accidental case and may fail
+  open; it is not a containment boundary against a deliberate agent (see
+  [promises versus mechanisms](principles/promises-and-mechanisms.md)).
 - **No self-authorized merge or gate-skip.** The session can never grant *itself* a way past
   the pre-merge safety machinery — not the authorization that turns on unattended merge, not
   any knob that skips the test gate or the commit hooks. This is the prohibition that keeps a
-  self-improving loop from optimizing away its own supervision.
+  self-improving loop from optimizing away its own supervision. Two things hold it, and they
+  are different grades. At run time the mechanism is the merge authorization itself, passed as
+  an in-process argument the session cannot forge (below). The scan of the contract for the
+  forbidden tokens, in the incident that follows, reads text, so it is a tripwire.
 
 That third prohibition earns its own incident, because the obvious way to write it is wrong.
 A first cut scanned only the *tool grants* for the forbidden merge-and-skip tokens. But the
@@ -152,7 +169,9 @@ even by agents, within the floor), and the floor is the **constitutional** layer
 learned layer, changed only by a human). There is deliberately *no programmatic writer* for the
 floor. It moves only when a human edits the prohibition set in code *and* the prose that
 documents it, in one ordinary reviewed commit, with a test asserting the two never drift apart.
-An amendment loop that could edit its own floor would not have a floor.
+An amendment loop that could edit its own floor would not have a floor. That rule protects the
+floor's own definition; it is not what stops a merge at run time, which is the in-process
+authorization.
 
 Why put the update path out of every agent's reach? Because an agent will reach. The pattern
 showed up on a neighbouring guard the first time an agent brushed against one: a human
@@ -165,14 +184,22 @@ the reason the floor's update path is human-only is that no guard an agent *can*
 un-loosened for long. A vague cue is a request to *solve* the friction, and the solution almost
 always exists without touching the guard.
 
+The same lesson grades every guard. A guard within an agent's reach, running as the same user,
+is a tripwire and never a mechanism. So the floor is held by structure — worktree isolation,
+and no programmatic writer for the floor — and the guards only back it up. The
+[threat model](principles/careless-agent-threat-model.md) says what that leaves open.
+
 ### Confine the session with a generated permission scope
 
 The floor says what can never be granted; the **permission scope** is what actually confines a
 given run. When the supervisor launches a session it generates a settings file — an allowlist
 of permitted shell shapes plus an enumerated deny that pins the built-in file tools inside the
-worktree — and hands it to the session at spawn. The session physically cannot edit outside its
-sandbox because the write tool is denied everywhere else, and it cannot run an un-allowlisted
-command because the harness refuses it.
+worktree — and hands it to the session at spawn. The harness enforces that deny: the session
+cannot edit outside its sandbox with the built-in file tools, because they are denied
+everywhere else, and it cannot run an un-allowlisted command, because the harness refuses it.
+This scope is the chapter's mechanism for file and shell reach. Its strength is the enumerated
+deny, not the allowlist, for the reason measured below: the child inherits the operator's
+ambient allow store, and hooks merge.
 
 Two properties of the runtime make this tighter than it looks:
 
@@ -191,7 +218,11 @@ Two properties of the runtime make this tighter than it looks:
   env-setting shape anyway. The only surface that can smuggle such a variable in is a
   *prompt-rule fragment* — which the floor scan already covers. So the hardening belongs at
   contract-ratification (scan the text), not in runtime env-scrubbing wrappers. Knowing which
-  threats are structurally impossible keeps you from building guards against ghosts.
+  threats are structurally impossible keeps you from building guards against ghosts. This
+  scopes a threat as unreachable in this setup. The
+  [threat model](principles/careless-agent-threat-model.md#how-it-relates-to-the-constitutional-floor)
+  scopes threats another way: it leaves some reachable routes open on purpose and writes them
+  down as known limits. The two are different kinds of scoping.
 
 #### The generated scope is a floor on the grant, not a ceiling — measure the merge
 
@@ -232,7 +263,8 @@ does not depend on a measurement that can go stale.
 
 ### Under autonomy, a refuter is the floor under quality
 
-The floor keeps an unattended session *safe*; it does nothing for whether the work is *good*.
+The floor keeps an unattended session *safe* from the careless failures it is built against;
+it does nothing for whether the work is *good*.
 With no human reading the diff, the replacement is not optional: **every unattended change is
 disproved by an independent refuter before it lands** — a read-only critic, in a fresh context,
 prompted to assume the change is wrong until it cannot find a flaw, that reads the committed
@@ -392,37 +424,40 @@ the executed evidence. The
 grant goes live — is built and wired but has **not** been exercised against a real proposal.
 And the loop is not, today, the dominant cost of running the fleet: that remains the merge
 ceiling from idea #9, where completed work waits for a human. Treat this section as a design you
-can adopt and a direction that is proven *safe by construction* (the floor and the asymmetry
-hold structurally), while its *loosening half remains exercised-but-early*. Lean on it less than on the
+can adopt and a direction whose safety comes from its construction, for what that construction
+covers: no amendment that touches the floor reaches a vote, and no loosening goes live without
+being staged and proven first. Its *loosening half remains exercised-but-early*. Lean on it less than on the
 floor and the supervision model — those are far more heavily exercised, though, like everything
 here, still a snapshot open to revision as new incidents land.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-`«orchestrator»`, `«child»`, and `«constitutional-floor»` all bind from your launch
-setup, which an agent can read for you — see [`OVERVIEW.md`](OVERVIEW.md).
+The orchestrator, the child and the constitutional floor all come from your launch setup,
+which an agent can read for you with the prompt in [`OVERVIEW.md`](OVERVIEW.md).
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«orchestrator»` | the supervising session that fans out + polls | the process that launches and monitors the unattended sessions |
-| `«child»` | a headless session on one work item, own worktree | one unattended agent session |
-| `«child-contract»` | the versioned spawn-contract record | the data record of a session's tools, mode, caps, and prompt rules |
-| `«constitutional-floor»` | the human-only prohibition set + its pre-vote check | your hard, un-amendable prohibitions and where they're enforced |
-| `«permission-scope»` | the generated allowlist + enumerated write-deny settings | the per-session confinement handed in at launch |
-| `«liveness-probe»` | process-alive + transcript-mtime freshness | your signal that a session is *progressing*, not merely present |
-| `«stall / reap thresholds»` | the two quiet-time cutoffs + wall-clock timeout | your recover-slowly vs recover-now cutoffs, and the hard kill |
-| `«safe line»` | stop-at-ready: commit + pause, no unattended trunk merge | the point past which a session needs a human |
-| `«merge-authorization»` | the used-in-anger marker + the pre-merge close-floor | your explicit, un-self-grantable permission to merge unattended |
-| `«integration-branch»` | the long-lived staging branch children merge to | the branch that is *not* the trunk where completed work assembles |
-| `«refuter»` | the read-only disprove critic + committed verdict file | your adversarial gate that replaces the absent human's review |
-| `«ratification-quorum»` | the diverse panel + refuter that amends the contract | **frontier**: the body that may evolve the contract within the floor |
-| `«pause-signal»` | the file a stopped session writes on pause | the event that lets the supervisor wake on signal, not on the clock |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The **orchestrator** | The process that launches and monitors the unattended sessions, e.g. a supervising session that fans out and polls. |
+| The **child** | One unattended agent session, e.g. a headless session on one work item in its own worktree. |
+| The **contract** | The versioned data record of a session's tools, mode, caps and prompt rules, handed in at spawn. |
+| The **constitutional floor** | Your hard prohibitions that no amendment can breach, what holds each one (a mechanism or a tripwire), and its check before any amendment vote. |
+| The **permission scope** | The per-session confinement handed in at launch: a generated allowlist plus an enumerated write-deny. |
+| The liveness probe | Your signal that a session is *progressing*, not merely present, e.g. process-alive plus transcript freshness. |
+| The stall and reap thresholds | Your recover-slowly and recover-now cutoffs for a quiet session, and the hard wall-clock kill. |
+| The **safe line** | The point past which a session needs a human: by default commit and pause, with no unattended trunk merge. |
+| The merge authorization | Your explicit permission to merge unattended, which a session can never grant itself, e.g. a used-in-anger marker plus the pre-merge close floor. |
+| The integration branch | The branch that is *not* the trunk, where completed work assembles, e.g. a long-lived staging branch the children merge to. |
+| The **refuter** | Your adversarial gate that replaces the absent human's review: a read-only critic prompted to disprove, with a committed verdict file. |
+| The ratification quorum | **Frontier**: the body that may evolve the contract within the floor, e.g. a diverse panel plus a refuter. |
+| The pause signal | The event that lets the supervisor wake on signal, not on the clock, e.g. a file a stopped session writes on pause. |
 
-The `«ratification-quorum»` row is the only one tied to the frontier section — adopt the floor,
-the scope, the refuter, and the supervision model without it; it is the optional, least-proven
+The ratification quorum is the only row tied to the frontier section — adopt the floor, the
+scope, the refuter, and the supervision model without it; it is the optional, least-proven
 layer on top.
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
@@ -435,12 +470,21 @@ passes what you can hold by eye. Below that line, the present-lead
 floor, the permission scope, and the liveness taxonomy are overhead you don't need when you're
 sitting there.
 
+The floor is built for one operator's setup. A setting that needs least-privilege agent
+permissions, mandatory multi-reviewer sign-off or compliance gating needs containment these
+guards do not supply: read the threat model's
+[when it does not apply](principles/careless-agent-threat-model.md#when-it-does-not-apply)
+before you rely on this chapter there.
+
 The core here is genuinely non-negotiable — the one place in this corpus where that word is
 literal, not emphasis. If you adopt nothing else: **a constitutional floor no amendment can
 breach** (with self-authorized merge and gate-skip inside it), **a per-session permission scope
 that confines file and shell tools to the worktree**, **a refuter on every unattended diff
 because self-confirmed green is not proof**, and **liveness measured as progress, not presence,
 with a stop-at-a-safe-line default so nothing reaches the trunk unwatched.** With those four in
-place an unattended agent is safe to run at all; without them it is a liability with a keyboard.
+place an unattended agent is safe to run against careless failure; without them it is a
+liability with a keyboard. They do not contain a deliberately hostile agent running as the
+same user: the [threat model](principles/careless-agent-threat-model.md) names the routes left
+open.
 Everything else here — the event-driven wake, per-green promotion, and above all the
 self-evolving contract — is leverage you add once the core holds, never before it does.
