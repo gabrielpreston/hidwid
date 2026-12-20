@@ -30,9 +30,9 @@ them can tell you a sentence performs insight without carrying any. Prose qualit
 has no green checkmark — it has a disciplined reading-loop instead, the same way
 visual quality has a looking-loop.
 
-Wherever a concrete noun appears — a voice name, a surface, a banned word — it is a
-**`«slot»`** you fill for your own project; the
-[parameterization table](#parameterization-seams) collects every slot, and the
+This chapter names the things a project must supply for itself, such as its voice
+names and its banned words, and leaves each value to you. The
+[*What you supply*](#what-you-supply) section collects them in one place, and the
 [what-to-strip](#what-to-strip) section lists the source project's expression so
 you don't inherit it by accident.
 
@@ -71,7 +71,7 @@ one-line definition, a BAD exemplar, a FIXED exemplar, and the curing lever. Sco
 each **binary — pass or fail** per mode; severity tiers are over-engineering for a
 rubric whose first mode is near-always a cut.
 
-The `«failure-modes»` set that has proven durable:
+The set of failure modes that has proven durable:
 
 - **Empty aphorism / false profundity** — a clause that performs insight with no
   concrete referent. *The signature tell.* Lever: swap the abstraction for the
@@ -105,8 +105,8 @@ are allies — both push toward a specific, owned noun.
 
 A wordlist still earns a place — as an **appendix, explicitly marked
 re-audit-each-tier**, never as the contract. Keep here the current model's actual
-lexical tells: overused words (`«banned-words»`), punctuation habits
-(`«banned-tics»` — e.g. a particular model's em-dash or triple-colon reflex), and
+lexical tells: overused words (the banned words), punctuation habits
+(the banned tics — e.g. a particular model's em-dash or triple-colon reflex), and
 opener/closer formulas. Date the list. When the model tier changes, re-audit it
 the same way you re-audit a visual anti-slop block: a stale list is worse than no
 list, because text that passes it *feels* checked.
@@ -134,7 +134,7 @@ a dedicated file would be ritual with no mechanism behind it.
 
 ## Part 4 — calibrate per voice, and review the substantive batches
 
-One rubric, but applied through a per-voice lens. For each `«voice»` you ship
+One rubric, but applied through a per-voice lens. For each voice you ship
 (a terse status register, an expansive narrative register, an instructional
 register), state which failure modes are in force and which are the *correct*
 register — so a reviewer never "fixes" a flat status line into florid prose, and
@@ -149,19 +149,21 @@ both, because the reader's immersion is exactly what the critic must suspend.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-Naming `«voice»` and `«authoring-agent»` for your project is exactly the kind
-of slot-filling [`OVERVIEW.md`](OVERVIEW.md)'s agent pass handles.
+Naming your voices and the agent that authors your prose is exactly the kind of
+work [`OVERVIEW.md`](OVERVIEW.md)'s agent pass handles.
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«failure-modes»` | the six structural modes (empty aphorism, strained diction, false antithesis/triad, decorative metaphor, flat cadence, abstract-for-concrete) | your durable structural rubric — the shapes generated text fails in, model-version-independent |
-| `«banned-words»` / `«banned-tics»` | the current model's overused words + punctuation reflexes | your perishable lexical appendix, dated and re-audited each model tier |
-| `«voice»` | the project's distinct registers (terse status / narrative / instructional) | the voices you ship, each with its own in-force / relaxed failure modes |
-| `«reader-seat»` / `«critic-seat»` | a persona reader + an authoring-agent critic in the review wave | your two review stances — immersion check vs. adversarial slop-hunt |
-| `«authoring-agent»` | the prose-owning agent that cites the rubric by path | whichever agent owns player-facing prose and inherits the rubric as ownership |
-| `«gen-tier»` / `«critic-tier»` | cheap model for generation, one step up for the rubric-check pass | your model-tier split: routine generation vs. analytical slop-hunt |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The failure modes | Your durable structural rubric: the shapes generated text fails in, independent of model version (Part 1's six are a starting set). |
+| The banned words and tics | Your perishable lexical appendix of the current model's overused words and punctuation reflexes, dated and re-audited each model tier. |
+| The voices | The registers you ship (e.g. terse status, narrative, instructional), each with its own in-force and relaxed failure modes. |
+| The reader and critic seats | Your two review stances, an immersion check and an adversarial slop-hunt, such as a persona reader beside a critic in the review wave. |
+| The authoring agent | Whichever agent owns user-facing prose and inherits the rubric as part of that ownership, citing it by path. |
+| The generation and critic tiers | Your model-tier split: a cheap tier for routine generation, one step up for the rubric-check pass. |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
