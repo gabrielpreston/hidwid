@@ -34,15 +34,16 @@ and commits. Pull the lead out of the loop — let a session take a work item, b
 it, and try to land it with no one watching — and a different set of hazards opens up. This
 chapter is the discipline for that regime.
 
-It is project-agnostic doctrine drawn from a working implementation, where an
-**orchestrator** session fans out up to a few **child** sessions, each in its own worktree on
-one work item, and monitors them until the batch drains. It names the things a setup must
+It is drawn from a system that ran this way and has since retired its orchestrator: an
+orchestrator session fanned out up to a few child sessions, each in its own worktree on one
+work item, and monitored them until the batch drained. The chapter records what that system
+taught. It names the things a setup must
 supply for itself, such as a branch name, a marker file or a gate command, and leaves each
 value to you. The *What you supply* section near the end collects them in one place.
 
-**On scale.** "Fleet" here means a *small* fleet — the source system runs up
-to about three unattended sessions at once, with opt-in refill as slots free. The mechanisms
-below don't assume that number, but they have been exercised at single digits, not hundreds.
+**On scale.** "Fleet" here means a small fleet: the source system ran up to about three
+unattended sessions at once, with opt-in refill as slots freed. The mechanisms below do not
+assume that number, but they were exercised at single digits, not hundreds.
 Read "fleet" as "more than you can watch by eye," which is already two or three.
 
 ---
@@ -88,16 +89,16 @@ real but early, and gets a clearly-marked frontier section rather than equal bil
 
 | | Present lead (companion chapter) | Unattended fleet (this chapter) |
 |---|---|---|
-| Who reads the diff | the lead, every time | a refuter; the human only for exceptions |
-| Who commits | the lead | the session commits its own work |
-| Who merges to trunk | the lead, at close | no one unattended — stop at a safe line |
+| Who reads the diff | the declared checks, then an agent that did not write the change; the human for design | a refuter; the human only for exceptions |
+| Who commits | the lane, on its own branch | the session commits its own work |
+| Who merges to trunk | the lead, under the merge-lock | no one unattended — stop at a safe line |
 | A stuck agent | the lead notices and takes over | a liveness probe classifies it; supervisor reaps + resumes |
 | Trust boundary | the lead's judgement | a constitutional floor + a permission scope |
 
-The companion chapter's constitution (no subagent git-writes, protected files, context in the
-spawn prompt) still holds — an unattended session spawns its own subagents and inherits all of
-it. This chapter adds the layer *below* that constitution: what the session itself may do when
-no lead is checking, and what can never be granted to it at all.
+The companion chapter's constitution (git writes on an agent's own branch only, protected
+files, context in the spawn prompt) still holds: an unattended session spawns its own
+subagents and inherits all of it. This chapter adds the layer *below* that constitution:
+what the session itself may do when no lead is checking, and what can never be granted to it at all.
 
 ---
 
@@ -206,11 +207,13 @@ ambient allow store, and hooks merge.
 
 Two properties of the runtime make this tighter than it looks:
 
-- **An un-allowlisted call should deny-and-continue, not hang — verify that it does.** A command
-  outside the allowlist ought to fail fast and let the session carry on, and in the shipped
-  system it does: a headless session's un-allowlisted call is auto-denied and execution
-  continues. That property is worth *checking on your own harness*, though, because an earlier
-  spawn transport in the same project silently dropped the permission mode that enforced it, and
+- **An un-allowlisted call should deny and continue, not hang; verify that it does.** A
+  command outside the allowlist ought to fail fast and let the session carry on. In the
+  system this was measured on (Claude Code 2.1.220), it did: a headless session's
+  un-allowlisted call was auto-denied and execution continued. That system's headless runs
+  are retired, so the property is one to measure again on the harness in use, the more so
+  because an earlier spawn transport in the same project silently dropped the permission
+  mode that enforced it, and
   un-allowlisted calls hung on an unanswerable prompt until a timeout killed them. And a
   wall-clock timeout on every session earns its place regardless — it is the only cover for the
   one locus the permission layer never sees: a blocking *hook* on an otherwise-allowed tool,

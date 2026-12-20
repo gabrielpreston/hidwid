@@ -290,11 +290,11 @@ chain runs unsupervised.
 
 Run only on the *ship* branch:
 
-1. **Optional quality-review pass**, risk-tiered by the diff's blast radius
-   (skip on docs/data-only; a cheap inline pass on a small diff; a delegated
-   factoring review on a multi-layer or shared-primitive diff). It is the
-   *factoring* backstop the behavioral gate cannot see — **advisory, never
-   blocking**; if it changes the tree, **re-run the gate**.
+1. **Land review.** Before the merge, an agent that did not write the change reads the
+   diff against the spec, told to disprove it, and its verdict is recorded on the item.
+   It is a promise, not a mechanism: nothing records or checks that it ran. A separate
+   pass on how the code is factored, sized to the diff, stays optional and advisory; if
+   it changes the tree, the checks run again.
 2. **Record what shipped** — release notes for users if anything is user-visible
    (let the rubric decide, don't pre-judge); a one-line changelog entry regardless.
 3. **Shed-paired memory / doctrine capture** — if the session produced a durable
@@ -304,12 +304,16 @@ Run only on the *ship* branch:
    capture, compaction checkpoints — is a separable concern owned by the
    [cost-hygiene companion](./cost-hygiene-doctrine.md); this doctrine only notes
    that those steps live in the tail.)
-4. **Serialize the merge under a lock**, then close-the-item → sync base → merge →
-   push → release the lock. The lock and merge mechanics are the
-   [worktree companion](./worktree-git-workflow-doctrine.md); the item-transition
-   (move to terminal, collapse the body, delete the claim) is the
-   [backlog companion](./backlog-system-doctrine.md). **Acquire the lock before the
-   item-transition**, and hold it across the whole window — a lock dropped mid-merge
+4. **Close the item on the branch, then land under the lock.** The item-transition
+   (move to terminal, collapse the body, delete the claim; the
+   [backlog companion](./backlog-system-doctrine.md)) is committed on the branch first,
+   so the trunk does not receive an item still in progress. Then the session takes the
+   lock, lands and releases the lock; the lock and merge mechanics are the
+   [worktree companion](./worktree-git-workflow-doctrine.md). The land grades the branch
+   with the checks the trunk declares, moves the trunk or refuses, and publishes the
+   trunk itself, so a session does not push the trunk by hand. That last rule is a
+   promise against a careless push: a session's credential can still push the trunk
+   directly. The lock is held across the whole land; a lock dropped mid-merge
    reintroduces the race it exists to prevent.
 
 The merge to the base branch is **the commitment**. Before it, a failure is "the

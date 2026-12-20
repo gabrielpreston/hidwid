@@ -109,9 +109,12 @@ ladder and its stages were reshaped more than once as real collisions surfaced (
 `parentKind` migration below is one such reshape); treat it as what converged, not a
 design fixed up front.
 
-Stage transitions are made by the tool's `promote` verb, which runs the gate for
-the *current* stage before advancing. A human can also hand-edit the field; the
-tool's validation pass will still hold the invariants at check time.
+Stage transitions go through the tool, which runs the check for the current stage
+before advancing. The step to ready has a verb of its own, which re-derives every
+readiness condition and refuses on any failure (see
+[work-item refinement](work-item-curation-doctrine.md)). A stage edited by hand skips
+those checks, so the stage is not edited by hand. That rule is a promise; a guard that
+refuses raw writes to the items can back it as a tripwire against a careless edit.
 
 ---
 

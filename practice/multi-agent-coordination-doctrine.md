@@ -71,11 +71,11 @@ Every subagent, regardless of role, inherits one shared rule file (call it the
 conflicts with the constitution, **the brief wins** (the specific overrides the
 general). The constitution's portable invariants:
 
-- **No git writes.** No `git commit`, no `git add`, no git write command of any kind —
-  subagents leave files modified on disk and the **lead** commits after validating. A
-  subagent that commits on a shared branch corrupts it (see *Worktree isolation* for the
-  exception). This is the single most important invariant — it keeps the lead the sole
-  author of history.
+- **Git writes on the agent's own branch only.** A build agent commits only to its own
+  branch, in its own worktree. It writes no shared ref and does not land; the lead lands,
+  after the review. A subagent that commits on a shared branch corrupts it (see *Worktree
+  isolation*). The rule is a promise the agent's brief carries, which worktree isolation
+  and the guards back only in part.
 - **Protected files are off-limits.** A small set of shared, high-blast-radius files
   (the protected files — e.g. the central type contract, the top-level wiring file) may
   not be edited by any subagent. Need a change there? Stop and report it up; the lead
