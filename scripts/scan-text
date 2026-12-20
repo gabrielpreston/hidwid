@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Scan stdin against the pre-push denylist and print only "hit" (exit 1) or "clean" (exit 0);
+# exit 2, with no verdict, when the denylist is missing or empty. Never prints the term.
+# For text that never passes through the hook, such as a pull request's title and body:
+#
+#   printf '%s\n%s\n' "$title" "$body" | scripts/scan-text
+exec "$(dirname "$0")/pre-push" --scan-text

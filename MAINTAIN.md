@@ -21,10 +21,14 @@ way replaces those steps.
 
 `scripts/check.sh` is the consistency check of step 7 below, as code: links and anchors
 across directories, backticked filenames, glossary terms, chapter headers, and slot markers.
-CI runs it, with its controls, on every pull request and every push to `main`. Before you
-push from a clone, install the personal-content scan once, from the clone's root:
-`ln -s ../../scripts/pre-push .git/hooks/pre-push` (its denylist lives outside the
-repository; the script's header says where).
+CI runs it, with its controls, on every pull request and every push to `main`; on a pull
+request it also runs `--against` the base branch, so the slot-exempt list only shrinks.
+
+Every fresh clone must install the personal-content scan before its first push, from the
+clone's root: `scripts/install-hook`. Nothing installs it automatically, and a clone without
+it pushes unscanned. Its denylist lives outside the repository; `scripts/pre-push`'s header
+says where. A pull request's title and body never pass through the hook, so pipe each through
+`scripts/scan-text` (it prints only `hit` or `clean`) before creating the pull request.
 
 ## Why on-demand, not continuous
 

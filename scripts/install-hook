@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Install the pre-push personal-content scan in this clone. Run it once in every fresh clone,
+# before the first push: nothing installs it automatically, and a clone without it pushes
+# unscanned.
+#
+# It writes .git/hooks/pre-push (the shared hooks directory, so every worktree of the clone gets
+# it): a wrapper that runs the checked-out tree's scripts/pre-push and refuses the push when that
+# script is missing. It refuses to replace a different hook, and refuses when core.hooksPath is
+# set, since git would then not run the hook it writes.
+
+set -u
+
+git rev-parse --show-toplevel >/dev/null || exit 1
+hp=$(git config --get core.hooksPath)
+if [ -n "$hp" ]; then
+	echo "install-hook: core.hooksPath is set ($hp), so git would not run .git/hooks/pre-push; unset it first" >&2
+	exit 1
+fi
+dir=$(git rev-parse --path-format=absolute --git-common-dir)/hooks || exit 1
+hook=$dir/pre-push
+
+wrapper=$(cat <<'EOF'
+#!/usr/bin/env bash
+# Runs the checked-out tree's scripts/pre-push (the personal-content scan).
+# Fails closed: a checkout without the scan cannot push.
+top=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -x "$top/scripts/pre-push" ]; then
+  echo "pre-push: $top/scripts/pre-push is missing; refusing the push (hidwid's personal-content scan)." >&2
+  exit 1
+fi
+exec "$top/scripts/pre-push" "$@"
+EOF
+)
+
+if [ -e "$hook" ] || [ -L "$hook" ]; then
+	if [ ! -L "$hook" ] && [ "$(cat "$hook")" = "$wrapper" ] && [ -x "$hook" ]; then
+		echo "install-hook: already installed at $hook"
+		exit 0
+	fi
+	echo "install-hook: $hook exists and is not this wrapper; move it aside, then run this again" >&2
+	exit 1
+fi
+mkdir -p "$dir" || exit 1
+printf '%s\n' "$wrapper" >"$hook" || exit 1
+chmod +x "$hook" || exit 1
+echo "install-hook: installed $hook"

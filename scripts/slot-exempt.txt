@@ -1,9 +1,11 @@
 # Files still allowed to carry slot markers, one path per line from the repository root.
 #
 # scripts/check.sh fails on a slot marker in any file not listed here, and on any entry here
-# that names a missing file or a file with no marker left. So the list can only shrink: the
-# prose rewrite removes each file's markers and its line in the same change, and when the
-# list is empty the check refuses every slot marker everywhere. Never add a line.
+# that names a missing file or a file with no marker left. On every pull request CI also runs
+# it with --against the base branch, which fails on a line the base's copy lacks and on an
+# exempt file holding more markers than at the base. So the list only shrinks: the prose
+# rewrite removes each file's markers and its line in the same change, and when the list is
+# empty the check refuses every slot marker everywhere.
 A-DAY-IN-THE-LIFE.md
 MAINTAIN.md
 OVERVIEW.md
