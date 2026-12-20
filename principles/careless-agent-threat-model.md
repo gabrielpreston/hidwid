@@ -50,10 +50,10 @@ boundary the agent cannot reach as the same user, and these guards do not supply
 
 [Running a fleet of agents unattended](../bounded-autonomy-doctrine.md) sets a
 **constitutional floor**: prohibitions an unattended agent, and any process that amends its
-permissions, can never grant away. Read side by side, the two conflict: that chapter's floor
-is something no agent can get past, while this model leaves deliberate routes past the guards
-open. The method's position reconciles them in layers: a fixed floor, with graded
-enforcement.
+permissions, can never grant away. Read side by side, the two can look as if they conflict:
+that chapter's floor is a set of prohibitions nothing the agent can edit grants away, while
+this model leaves deliberate routes past the guards open. The method's position reconciles
+them in layers: a fixed floor, with graded enforcement.
 
 - **The floor is fixed.** What an agent must never do is absolute, on this page as on that
   one, and it holds for every agent session, headless or supervised. The threat model
