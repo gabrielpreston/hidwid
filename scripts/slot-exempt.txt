@@ -21,7 +21,6 @@ perishable-claims-doctrine.md
 prose-anti-slop-doctrine.md
 review-stances-doctrine.md
 rule-authoring-doctrine.md
-session-lifecycle-doctrine.md
 stakeholder-persona-guide.md
 stakeholder-persona-template.md
 work-item-curation-doctrine.md

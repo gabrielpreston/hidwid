@@ -24,10 +24,10 @@ heavy open/close ceremony attaches to exactly the work that needs it, every
 session leaves the shared trunk in a known-good state, and nothing a session
 touched merges without passing the same gate.
 
-This is project-agnostic doctrine extracted from a working implementation. Wherever
-a concrete noun appears (a CLI verb, a branch-naming rule, a gate command), it is
-called out as a **`«slot»`** you fill for your own project. The parameterization
-table near the end collects every slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names the
+things a project must supply for itself, such as its gate command, its branch-naming
+rule and its CLI verbs, and leaves each value to you. The *What you supply* section
+near the end collects them in one place.
 
 It assumes a host where many sessions run concurrently against one repo (each in
 its own worktree), and it leans on three companions for the machinery it does not
@@ -139,17 +139,20 @@ The steps, abstracted:
 1. **Get into an isolated workspace.** If the session is in the shared base repo,
    mint a worktree and continue there. (Worktree mechanics:
    [companion](./worktree-git-workflow-doctrine.md).)
-2. **Sync from the base branch** (`«sync»`) *before* picking work — so the picker
-   reads current state and does not hand you an already-claimed item.
+2. **Sync from the base branch** (the worktree companion's **sync**) *before* picking
+   work — so the picker reads current state and does not hand you an already-claimed
+   item.
 3. **Orient, then pick-and-claim atomically.** Read what parallel sessions are
    doing (context for the conflict-risk assessment in step 7), then **atomically**
-   pick the highest-priority eligible item and claim it in one step (`«claim-next»`).
-   A two-step "pick, then claim" leaves a race window; fuse them. State the choice;
-   do not ask for confirmation — priority order is almost never overridden.
-4. **Name the branch deterministically** from the claimed item (`«branch-name»`) —
-   never hand-spelled, never left as the base-branch name. A deterministic rule
-   means a branch's item is always recoverable from its name.
-5. **Baseline-check** — run the gate (`«gate»`) plus any cheap static checks.
+   pick the highest-priority eligible item and claim it in one step, with a single
+   next-and-claim verb. A two-step "pick, then claim" leaves a race window; fuse
+   them. State the choice; do not ask for confirmation — priority order is almost
+   never overridden.
+4. **Name the branch deterministically** from the claimed item, by a fixed
+   item-to-branch-name rule — never hand-spelled, never left as the base-branch
+   name. A deterministic rule means a branch's item is always recoverable from its
+   name.
+5. **Baseline-check** — run **the gate** plus any cheap static checks.
    Whatever fails here is **pre-existing**, and *seeing it transfers ownership*
    (see *Failure ownership* below): for each failure pick fix-inline / capture as a
    tracked item / escalate. "Carry forward unaddressed" is not a legitimate
@@ -179,10 +182,10 @@ is doctrine: **validate before you do anything else**, because every later step
 
 ### The gate runs first
 
-Run `«gate»` (e.g. lint → typecheck → full test suite → backlog-integrity check),
+Run **the gate** (e.g. lint → typecheck → full test suite → backlog-integrity check),
 fastest-feedback-first. All must pass. The
-[engineering-discipline companion](./engineering-discipline-doctrine.md) fills this
-slot — what the gate checks, the standing invariants it defends, and the transitive
+[engineering-discipline companion](./engineering-discipline-doctrine.md) defines
+it — what the gate checks, the standing invariants it defends, and the transitive
 ownership posture below. **Failure ownership is transitive** (see below): any
 failure here — even one the session did not cause — gets fix / capture / escalate
 before the merge, never "ships with a known red."
@@ -252,7 +255,7 @@ handoff note) and never sees the predecessor's context window.
 
 Four guardrails make the chain trustworthy:
 
-1. **Gate before fire.** The validation suite (`«gate»`) must pass before the
+1. **Gate before fire.** The validation suite (**the gate**) must pass before the
    trigger fires. This is a cold-start-safety requirement, not a deploy concern:
    the successor builds on a baseline it cannot inspect, so a red baseline propagates
    silently across phases. A failed gate stops the chain and notifies a human.
@@ -261,10 +264,10 @@ Four guardrails make the chain trustworthy:
    rather than running forever. This is the in-band runaway guard — the only one
    that works without external state.
 3. **Envelope stop.** If the phase-boundary diff touches the reviewed envelope
-   (the shared type contract, the top-level wiring file — `«protected-files»`), the
-   chain stops for human re-review before firing. The plan earned its "trust the
-   plan" status from its reviewed scope; a change that crosses the envelope exits
-   that scope.
+   (the shared type contract, the top-level wiring file — whichever files your
+   project protects), the chain stops for human re-review before firing. The plan
+   earned its "trust the plan" status from its reviewed scope; a change that crosses
+   the envelope exits that scope.
 4. **Adopt-on-claim-absence.** The pause drops the claim; the successor adopts on
    claim-absence, not on a lock-liveness probe. This is the same signal the manual
    resume flow uses — the chain fires the same adopt path, making it the automatic
@@ -290,7 +293,7 @@ Run only on the *ship* branch:
    factoring review on a multi-layer or shared-primitive diff). It is the
    *factoring* backstop the behavioral gate cannot see — **advisory, never
    blocking**; if it changes the tree, **re-run the gate**.
-2. **Record what shipped** — player-facing notes if anything is user-visible
+2. **Record what shipped** — release notes for users if anything is user-visible
    (let the rubric decide, don't pre-judge); a one-line changelog entry regardless.
 3. **Shed-paired memory / doctrine capture** — if the session produced a durable
    fact, a reusable procedure, or a "do it this way" rule, write it now; pair any
@@ -318,7 +321,7 @@ session inherits it. That asymmetry is why the gate guards the merge specificall
 Two principles bind the gate-runs at both ends together:
 
 - **One gate definition, two roles.** Define the validation suite once
-  (`«gate»` — fastest-feedback-first so a cheap failure fails the run before an
+  (**the gate** — fastest-feedback-first so a cheap failure fails the run before an
   expensive one runs). It is the *baseline check* at open and the *merge gate* at
   close. A standalone "just run the gate" verb is useful mid-session, but the
   authority is the same suite each time.
@@ -335,29 +338,33 @@ Two principles bind the gate-runs at both ends together:
 
 ---
 
-## Parameterization seams
+## What you supply
 
-`«router flows»` through `«branch-name»` are five slots an agent can fill
-from your own front door, per [`OVERVIEW.md`](OVERVIEW.md).
+The first five rows, from the router flows to the branch-name rule, are ones a coding
+agent can work out from your own front door, with the prompt in
+[`OVERVIEW.md`](OVERVIEW.md).
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«router flows»` | the four-flow session front door | your set of entry intents + their routes (start / resume / meta-work / one-off / ad-hoc, ≥ the start+close pair) |
-| `«gate»` | lint → typecheck → test → backlog-check | your validation suite, fastest-feedback-first; same definition at open and close |
-| `«sync»` | the merge-from-base script | how a worktree pulls the base branch before picking work and before the final merge |
-| `«claim-next»` | the atomic next-and-claim verb | your pick-highest-eligible-and-claim-in-one-step operation (companion backlog) |
-| `«branch-name»` | the item-derived branch rename | your deterministic item → branch-name rule |
-| `«ready-check»` | the step-7 readiness block | the printed proof (item / deliverable / baseline / conflict-risk / team / open-decisions) that gates first code |
-| `«pause»` | release-on-pause (drop claim, keep branch) | your hold-unfinished-multi-session-work shape |
-| `«handoff note»` | the in-branch Resume block | your durable, in-repo done/next/in-flight note for a paused item |
-| `«merge-lock»` | the serialized main-merge window | your mechanism for one-merge-at-a-time into the base (companion worktree) |
-| `«chain-depth»` | `depth-remaining` in the handoff note | the runaway-loop guard for auto-chained phases; decremented by each successor on adopt |
-| `«chain-trigger»` | a harness trigger that spawns a fresh session | your mechanism for firing the successor session from inside the predecessor (auto-chain) |
-| quality-review module | the risk-tiered factoring pass | **opt-in**: a post-gate, advisory, blast-radius-tiered factoring review |
-| instrumentation module | cost capture + compaction checkpoints | **opt-in**: the close-tail steps owned by the [cost-hygiene companion](./cost-hygiene-doctrine.md) |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The router flows | Your set of entry intents and their routes (start / resume / meta-work / one-off / ad-hoc); at least the start and close pair. |
+| **The gate** | Your validation suite, fastest-feedback-first (e.g. lint → typecheck → test → backlog check); the same definition at open and close. |
+| **Sync** | How a worktree pulls the base branch before picking work and before the final merge (the worktree companion). |
+| The next-and-claim verb | Your pick-highest-eligible-and-claim-in-one-step operation (the backlog companion). |
+| The branch-name rule | Your deterministic item → branch-name rule. |
+| The **ready-check** | The printed proof that gates first code: item, deliverable, baseline, conflict risk, team, open decisions (step 7 of the open ceremony). |
+| The pause shape | How you hold unfinished multi-session work; here, **release-on-pause** (drop the claim, keep the branch). |
+| The handoff note | Your durable, in-repo done / next / in-flight note for a paused item, such as the backlog companion's resume block. |
+| The **merge-lock** | Your mechanism for one merge at a time into the base branch (the worktree companion). |
+| The chain depth | The runaway-loop guard for auto-chained phases, such as a `depth-remaining` field in the handoff note, decremented by each successor on adopt. |
+| The chain trigger | Your mechanism for firing the successor session from inside the predecessor, such as a harness trigger that spawns a fresh session. |
+| The quality-review module | **Opt-in**: a post-gate, advisory, blast-radius-tiered factoring review. |
+| The instrumentation module | **Opt-in**: the close-tail steps (cost capture, compaction checkpoints) owned by the [cost-hygiene companion](./cost-hygiene-doctrine.md). |
 
-The two `opt-in` modules are separable: the lifecycle works without them, and a
+The two opt-in modules are separable: the lifecycle works without them, and a
 project with no cost instrumentation or no factoring pass drops them cleanly.
+
+Every chapter's list, gathered in one place, is in
+[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
 
 ---
 
