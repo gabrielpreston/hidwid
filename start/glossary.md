@@ -26,7 +26,7 @@ it's load-bearing; this is the quick reference.
   condition from the item as committed, then moves it to *ready* or refuses and names what
   is missing.
 - **Ready**: the stage at which an item may be claimed. A claim refuses an item at any
-  earlier stage, so no build starts on an item that was not refined.
+  earlier stage, so a build that starts from a claim starts on a refined item.
 - **Epic** — a parent item that groups child tickets under one outcome. It is never claimed
   or worked itself. Once every child ticket is closed, a delivered epic closes as done
   through its close check, and one that delivered nothing is retired instead. Defined in

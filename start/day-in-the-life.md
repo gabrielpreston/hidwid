@@ -101,7 +101,7 @@ shared ledgers are append-only, so concurrent appends merge instead of fighting.
 saw two features land cleanly, and never learned how close they came.
 
 The effortlessness was real. It was also earned. A claim only one session can win, a
-ready step no build skips, an isolation boundary, a review by an agent that did not write
+ready step every claim checks, an isolation boundary, a review by an agent that did not write
 the change, and a lock on the one step that cannot be concurrent: each holds up one of the
 five plain moments in the first telling.
 
