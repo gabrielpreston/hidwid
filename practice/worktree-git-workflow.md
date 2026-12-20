@@ -13,7 +13,7 @@
 
 **Read this when** multiple worktrees share one `.git` and must not collide.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision)
-**Depends on:** [backlog system](backlog-system-doctrine.md) (claims it keeps live)
+**Depends on:** [backlog system](backlog-system.md) (claims it keeps live)
 
 ---
 
@@ -21,7 +21,7 @@ How to let **many concurrent worktrees on one repo** sync from a shared base bra
 and merge back into it without corrupting each other — using nothing but git, a few
 small shell scripts, and one lock file. No server, no CI gate, no merge queue.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as its base branch, its worktree
 directory and the name of its bypass env var, and leaves each value to you. The *What
 you supply* section near the end collects them in one place.
@@ -30,9 +30,9 @@ What hidwid-tools, one implementation of this method, does for this chapter is m
 [`implementations.md`](../implementations.md).
 
 It is the operational companion to [a file-per-work-item backlog
-system](./backlog-system-doctrine.md). That doctrine owns **who is working on what**
+system](./backlog-system.md). That chapter owns **who is working on what**
 (the git-ref *claim model*, the cross-branch *index*, the eligibility *picker*). This
-doctrine owns **how their branches converge**: the merge ceremony, the serialization
+chapter owns **how their branches converge**: the merge ceremony, the serialization
 lock, and the reaper that cleans up after them. Where this doc needs the claim model
 — and it does, in two places — it **points at** the claim-model section of that
 companion rather than re-deriving it.
@@ -140,7 +140,7 @@ stage is one shared fact, not a field a merge can carry, so there is nothing to 
 
 A subtle interaction with the companion backlog system: the item's flip to
 **in-progress lives only on the feature branch** (the trunk deliberately never
-carries it — see that doctrine's *trunk-leak caveat*). So if the item was re-groomed
+carries it — see that chapter's *trunk-leak caveat*). So if the item was re-groomed
 on the trunk while you worked — its stage edited back, or any sibling's merge carried
 a stale copy onto the trunk — then **merging the trunk *in* can overwrite your
 branch-local in-progress flip with the trunk's copy.** The symptom is nasty:
@@ -181,7 +181,7 @@ are in that window simultaneously, they race. The merge lock makes the window
 single-occupant across every worktree on the machine. This is a **single-machine,
 single-filesystem** guarantee: the lock is a shared file plus an OS `flock`, neither of
 which is reliable across NFS or separate hosts. Worktrees spread across machines need a
-different primitive (a real lock service); this doctrine assumes the common case of many
+different primitive (a real lock service); this chapter assumes the common case of many
 worktrees on one disk.
 
 ### The outbound merge is `--ff-only` — and the reason is the gate
@@ -276,7 +276,7 @@ Two safety properties guard against stealing a *live* lock:
   (file-write atomicity) are **two different locks at two different layers** — don't
   collapse them.
 
-> **Claim ref vs. merge lock — keep them separate.** The claim ref (companion doctrine)
+> **Claim ref vs. merge lock — keep them separate.** The claim ref (companion chapter)
 > is *acquire-time backlog state*: who owns this item across its whole life. The merge
 > lock is *close-time operational state*: who is inside the merge window right now.
 > Same machine, different lifetimes, different keys. Conflating them is what produced
@@ -438,13 +438,13 @@ directory and the liveness callback, to the same agent pass its prompt describes
 | The process-kill hook | Optional. An injected hook that kills a session's stray subprocesses, such as a dev server; supply your server's killer, or omit it. |
 
 The claim namespace, `refs/claims/<id>`, is already generic: the companion backlog
-doctrine owns it, and it needs no change.
+chapter owns it, and it needs no change.
 
 Runtime dependencies of this layer: `bash`, `git`, and a JSON reader for the lock blob.
 
 The claim model itself — how the liveness callback finds an owner, how claims are
 acquired with exclusive-create git refs — is **not redefined here.** See *the claim* in
-the [backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
+the [backlog-system chapter](./backlog-system.md); this workflow consumes it
 through the liveness callback and otherwise treats it as a black box.
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).

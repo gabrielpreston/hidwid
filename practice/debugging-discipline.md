@@ -13,7 +13,7 @@
 **Read this when** an agent (or you) is about to change code to chase a bug whose
 cause isn't yet named with certainty.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (failure ownership, the regression-test-on-fix rule) · [working with the harness](claude-code-harness-doctrine.md) (the run-until-verifiable loop is the mechanical cousin of phase 4)
+**Depends on:** [engineering discipline](engineering-discipline.md) (failure ownership, the regression-test-on-fix rule) · [working with the harness](claude-code-harness.md) (the run-until-verifiable loop is the mechanical cousin of phase 4)
 
 ---
 
@@ -26,10 +26,10 @@ plausible edit aimed at a symptom masks the real defect, often while breeding a 
 one. The cost of a wrong fix is not just the wasted turn; it is a codebase that now has
 two problems wearing one set of clothes.
 
-This is project-agnostic doctrine drawn from a working discipline (itself adapted
+This is project-agnostic method drawn from a working discipline (itself adapted
 from a published debugging skill). It introduces almost no project nouns: the one thing
 it asks you to supply is the merge gate (your validate step — lint + typecheck + test, defined
-in the [engineering doctrine](./engineering-discipline-doctrine.md)). Where your project has a
+in the [engineering chapter](./engineering-discipline.md)). Where your project has a
 *runtime-specific* debugging checklist — a browser/e2e harness with its own state-
 interrogation steps — treat this as the **general** discipline behind it: reach for the
 runtime checklist first for that class of failure, and fall back to the four phases here
@@ -52,7 +52,7 @@ for three compounding reasons:
    no longer the original bug.
 3. **The agent declares victory on green.** A model under pressure to pass will accept
    the first green it sees — including a green it reached by weakening the check rather
-   than fixing the code (see the engineering doctrine's silent-pass blind spots).
+   than fixing the code (see the engineering chapter's silent-pass blind spots).
 
 The defense is to make the *investigation* mandatory and *ordered*, so that a fix is
 the **last** step, taken once, against a cause that has been named and confirmed — and
@@ -97,13 +97,13 @@ rather than papering the gap with a confident-sounding edit.
 
 **Phase 4 — fix.** Write a failing test that reproduces the bug *first* — every bug fix
 earns a regression test that proves the fix holds and fails without it (the engineering
-doctrine's "when a test is owed"). Make **one** change addressing the root cause: no
+chapter's "when a test is owed"). Make **one** change addressing the root cause: no
 "while I'm here" refactor, no bundled cleanup, nothing the cause didn't demand. Then
 verify with **fresh evidence** before claiming it fixed — run the covering checks, read
 the output, confirm the symptom is gone *and* nothing adjacent broke. A remembered
 green from two edits ago is not evidence; confidence is not evidence. (This is the
-debugging-time face of the corpus-wide rule that a completion claim needs proof, not
-assertion — the engineering doctrine carries the general posture, the harness doctrine
+debugging-time face of the method-wide rule that a completion claim needs proof, not
+assertion — the engineering chapter carries the general posture, the harness chapter
 its mechanical enforcement.)
 
 ---
@@ -121,7 +121,7 @@ about its local cause and wrong about the structure that keeps generating local 
 So the question changes. It is no longer "what is the fix"; it is "is this structure
 sound, or are we continuing through inertia?" — and that is a judgement call to hand
 back to the human, not one for the agent to settle by attempting fix four. This is the
-same escalation posture as a failing test you can't explain (the engineering doctrine's
+same escalation posture as a failing test you can't explain (the engineering chapter's
 *surface-it* response): stop, state what the three attempts were and what each one
 broke, and let the one judgement-holder decide whether to keep patching or rethink the
 structure. The three-fix rule is what keeps a debugging session from quietly turning
@@ -154,12 +154,12 @@ configured. Even its one value, the gate, is one the adapt prompt in
 
 | What you supply | What it is, and how to choose it |
 |---|---|
-| **The gate** | The validate step phase 4 runs to confirm the fix with fresh evidence (e.g. lint → typecheck → test; defined in the engineering doctrine). |
+| **The gate** | The validate step phase 4 runs to confirm the fix with fresh evidence (e.g. lint → typecheck → test; defined in the engineering chapter). |
 
 Two **companions** rather than values to supply: a *runtime-specific* debugging checklist (a
 browser/e2e harness's state-interrogation steps), used first for its class of failure
 with these four phases behind it; and the *failure-ownership* posture from the
-engineering doctrine, which decides what to do with a failing test that isn't the one
+engineering chapter, which decides what to do with a failing test that isn't the one
 you came to fix (fix / capture / surface — the three-fix rule routes to *surface*).
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).

@@ -15,7 +15,7 @@
 **Read this when** you are about to assert a fact that will steer a decision, or about
 to quote a rate, coverage figure or benchmark your own tooling produced.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [debugging discipline](debugging-discipline-doctrine.md) (the same refusal to act before the cause is named) · [engineering discipline](engineering-discipline-doctrine.md) (silent-pass blind spots — the gate that goes green while measuring nothing)
+**Depends on:** [debugging discipline](debugging-discipline.md) (the same refusal to act before the cause is named) · [engineering discipline](engineering-discipline.md) (silent-pass blind spots — the gate that goes green while measuring nothing)
 
 ---
 

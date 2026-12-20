@@ -13,7 +13,7 @@
 
 **Read this when** you're designing how a session starts, hands off, and ends.
 **Big ideas:** [front door in / gate out](../start/overview.md#3-one-front-door-in-one-gate-out) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
-**Depends on:** [backlog system](backlog-system-doctrine.md) · [worktree workflow](worktree-git-workflow-doctrine.md)
+**Depends on:** [backlog system](backlog-system.md) · [worktree workflow](worktree-git-workflow.md)
 
 ---
 
@@ -24,19 +24,19 @@ heavy open/close ceremony attaches to exactly the work that needs it, every
 session leaves the shared trunk in a known-good state, and nothing a session
 touched merges without passing the same gate.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as a gate command, its branch-naming
 rule and its CLI verbs, and leaves each value to you. The *What you supply* section
 near the end collects them in one place.
 
 It assumes a host where many sessions run concurrently against one repo (each in
 its own worktree), and it leans on three companions for the machinery it does not
-re-derive: the [file-per-work-item backlog system](./backlog-system-doctrine.md)
+re-derive: the [file-per-work-item backlog system](./backlog-system.md)
 owns **who is working on what** (the claim model, the eligibility picker); the
-[parallel-worktree git workflow](./worktree-git-workflow-doctrine.md) owns **how
+[parallel-worktree git workflow](./worktree-git-workflow.md) owns **how
 branches converge** (sync, the merge-lock, the reaper); and
-[coordinating a team of subagents](./multi-agent-coordination-doctrine.md) owns
-**how a session that fans out delegates work**. This doctrine owns only the
+[coordinating a team of subagents](./multi-agent-coordination.md) owns
+**how a session that fans out delegates work**. This chapter owns only the
 *temporal envelope*: how a session opens, what it must establish before touching
 code, and how it closes.
 
@@ -111,8 +111,8 @@ Three rules make the router pay off:
   board the item has one copy, and the read takes the note from there.) From a fresh
   context you **adopt** the branch (free it from its old worktree, check it out here,
   re-acquire the claim) rather than returning to the original local state. The claim model and adopt mechanics belong to the
-  [backlog](./backlog-system-doctrine.md) and
-  [worktree](./worktree-git-workflow-doctrine.md) companions.
+  [backlog](./backlog-system.md) and
+  [worktree](./worktree-git-workflow.md) companions.
 - **Ad-hoc** is unplanned work named on the spot. It does **not** pull from the
   groomed queue, but it is **not** an excuse to skip the work-item: branch first,
   and **before the first commit**, once the change clearly warrants shipping, file
@@ -139,7 +139,7 @@ The steps, abstracted:
 
 1. **Get into an isolated workspace.** If the session is in the shared base repo,
    mint a worktree and continue there. (Worktree mechanics:
-   [companion](./worktree-git-workflow-doctrine.md).)
+   [companion](./worktree-git-workflow.md).)
 2. **Sync from the base branch** (the worktree companion's **sync**) *before* picking
    work — so the picker reads current state and does not hand you an already-claimed
    item.
@@ -160,7 +160,7 @@ The steps, abstracted:
    response.
 6. **Classify and declare the team.** Identify the layers the work touches. If it
    clears the fan-out bar, name the subagents and their write scopes
-   ([coordination companion](./multi-agent-coordination-doctrine.md)); otherwise
+   ([coordination companion](./multi-agent-coordination.md)); otherwise
    declare "inline, single scope." The declaration *is* part of the ready-check.
 7. **Confirm ready.** State, as a single block: branch + item title; the primary
    deliverable; baseline status (clean, or each pre-existing failure with its
@@ -178,14 +178,14 @@ after code exists.
 ## Part 3 — the close ceremony (the *exit* gate)
 
 A session closes through one ceremony, and its first act is the gate. The ordering
-is doctrine: **validate before you do anything else**, because every later step
+is the rule: **validate before you do anything else**, because every later step
 (patch notes, merge, cleanup) assumes a green tree.
 
 ### The gate runs first
 
 Run **the gate** (e.g. lint → typecheck → full test suite → backlog-integrity check),
 fastest-feedback-first. All must pass. The
-[engineering-discipline companion](./engineering-discipline-doctrine.md) defines
+[engineering-discipline companion](./engineering-discipline.md) defines
 it — what the gate checks, the standing invariants it defends, and the transitive
 ownership posture below. **Failure ownership is transitive** (see below): any
 failure here — even one the session did not cause — gets fix / capture / escalate
@@ -297,19 +297,19 @@ Run only on the *ship* branch:
    it changes the tree, the checks run again.
 2. **Record what shipped** — release notes for users if anything is user-visible
    (let the rubric decide, don't pre-judge); a one-line changelog entry regardless.
-3. **Shed-paired memory / doctrine capture** — if the session produced a durable
+3. **Shed-paired memory / rule capture** — if the session produced a durable
    fact, a reusable procedure, or a "do it this way" rule, write it now; pair any
    memory *add* with a *shed* of a now-stale one so the curated set does not grow
    unbounded. (The instrumentation and context-discipline side of close — cost
    capture, compaction checkpoints — is a separable concern owned by the
-   [cost-hygiene companion](./cost-hygiene-doctrine.md); this doctrine only notes
+   [cost-hygiene companion](./cost-hygiene.md); this chapter only notes
    that those steps live in the tail.)
 4. **Close the item on the branch, then land under the lock.** The item-transition
    (move to terminal, collapse the body, delete the claim; the
-   [backlog companion](./backlog-system-doctrine.md)) is committed on the branch first,
+   [backlog companion](./backlog-system.md)) is committed on the branch first,
    so the trunk does not receive an item still in progress. Then the session takes the
    lock, lands and releases the lock; the lock and merge mechanics are the
-   [worktree companion](./worktree-git-workflow-doctrine.md). The land grades the branch
+   [worktree companion](./worktree-git-workflow.md). The land grades the branch
    with the checks the trunk declares, moves the trunk or refuses, and publishes the
    trunk itself, so a session does not push the trunk by hand. That last rule is a
    promise against a careless push: a session's credential can still push the trunk
@@ -339,7 +339,7 @@ Two principles bind the gate-runs at both ends together:
   The forbidden fourth option is noting it in passing and moving on — that is how a
   red baseline silently propagates into the trunk. (The full discipline — what
   belongs in a unit test vs. an end-to-end check, regression-test obligations — is a
-  companion engineering-discipline concern; this doctrine only fixes *that a seen
+  companion engineering-discipline concern; this chapter only fixes *that a seen
   failure is owned*.)
 
 ---
@@ -364,7 +364,7 @@ agent can work out from your own front door, with the prompt in
 | The chain depth | The runaway-loop guard for auto-chained phases, such as a `depth-remaining` field in the handoff note, decremented by each successor on adopt. |
 | The chain trigger | Your mechanism for firing the successor session from inside the predecessor, such as a harness trigger that spawns a fresh session. |
 | The quality-review module | **Opt-in**: a post-gate, advisory, blast-radius-tiered factoring review. |
-| The instrumentation module | **Opt-in**: the close-tail steps (cost capture, compaction checkpoints) owned by the [cost-hygiene companion](./cost-hygiene-doctrine.md). |
+| The instrumentation module | **Opt-in**: the close-tail steps (cost capture, compaction checkpoints) owned by the [cost-hygiene companion](./cost-hygiene.md). |
 
 The two opt-in modules are separable: the lifecycle works without them, and a
 project with no cost instrumentation or no factoring pass drops them cleanly.

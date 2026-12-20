@@ -15,7 +15,7 @@
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
-**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that makes an item ready for this machine to hand out)
+**Depends on:** [work-item refinement](work-item-curation.md) (the procedure that makes an item ready for this machine to hand out)
 
 ---
 
@@ -25,7 +25,7 @@ state lives in that file's **frontmatter**, and "who is working on it" lives in 
 grep-resistant-but-tool-readable, and **safe for many concurrent worktrees on one
 repo** without a server, a database, or a lock daemon.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as its id prefix, its directory names
 and its section headings, and leaves each value to you. The *What you supply* section
 near the end collects them in one place.
@@ -112,7 +112,7 @@ design fixed up front.
 Stage transitions go through the tool, which runs the check for the current stage
 before advancing. The step to ready has a verb of its own, which re-derives every
 readiness condition and refuses on any failure (see
-[work-item refinement](work-item-curation-doctrine.md)). A stage edited by hand skips
+[work-item refinement](work-item-curation.md)). A stage edited by hand skips
 those checks, so the stage is not edited by hand. That rule is a promise; a guard that
 refuses raw writes to the items can back it as a tripwire against a careless edit.
 
@@ -344,7 +344,7 @@ is a **parent**. There are two genuinely distinct parent shapes, and the
 load-bearing lesson is that **they differ in where they live, whether they are ever
 worked, and how they close** — so the kind must be a *typed field*
 (`parentKind`), not a memorized convention. Encoding it as one boolean
-(`coordinator: true`, the shape this doctrine originally carried) collapses the two
+(`coordinator: true`, the shape this chapter originally carried) collapses the two
 behaviors into one and silently mis-handles one of them; a typed enum lets the
 validator enforce the right rule per kind instead of leaving it to prose.
 
@@ -529,7 +529,7 @@ branch to close as usual.
 
 1. **Never grep the raw item files for state.** A `grep 'stage: ready' *.md`
    matches any field-shaped line — example blocks in a README, draft fragments,
-   this very doctrine — yielding *phantom items*. The tool is the read surface: it
+   this very chapter — yielding *phantom items*. The tool is the read surface: it
    parses frontmatter and skips non-item files. (Defensive belt-and-braces: write
    the schema *example* in your README with a reserved non-matching id and the
    `stage:` enum spelled as a union, so a stray grep can't mistake the example for
@@ -570,7 +570,7 @@ set and differ in cost and strictness:
 
 Beside errors and warnings, keep a third class: an **advisory**, printed by every tier
 and never changing the exit code, for a nudge such as a missing handoff block. Which
-check sits in which tier is a cost decision for your implementation, not doctrine;
+check sits in which tier is a cost decision for your implementation, not part of the method;
 the escalating fast → default → strict shape is the pattern to copy.
 
 `check` never throws on the first problem — it accumulates and reports all of them,
@@ -607,7 +607,7 @@ anything. Intent-named identifiers read on their own.
 ## What you supply
 
 Everything project-specific in this chapter is one of the things below. Lift the
-doctrine around them verbatim and supply your own value for each. You can work them
+method around them verbatim and supply your own value for each. You can work them
 out yourself, or let a coding agent read your repo and propose them —
 [`start/overview.md`](../start/overview.md) has a prompt for that.
 

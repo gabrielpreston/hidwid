@@ -21,26 +21,26 @@ The files below are Markdown in this repository; links are relative to the repos
 
 ## Practice: one chapter per mechanism
 
-- [Session lifecycle](practice/session-lifecycle-doctrine.md): one front door in, one gate out, pause and resume.
-- [Backlog system](practice/backlog-system-doctrine.md): one file per work item, claims as git refs, the stage machine.
-- [Work-item refinement](practice/work-item-curation-doctrine.md): the procedure that makes an item ready to be worked.
-- [Worktree and git workflow](practice/worktree-git-workflow-doctrine.md): parallel worktrees on one repository without collision.
-- [Multi-agent coordination](practice/multi-agent-coordination-doctrine.md): when and how to spawn a team, and integrate its work.
-- [Bounded autonomy](practice/bounded-autonomy-doctrine.md): running agents unattended behind a floor, and supervising a fleet.
-- [Directing craft](practice/directing-craft-doctrine.md): the human craft of directing the fleet.
-- [Engineering discipline](practice/engineering-discipline-doctrine.md): the invariants the codebase enforces mechanically.
-- [Debugging discipline](practice/debugging-discipline-doctrine.md): find the cause before changing anything.
-- [Measurement discipline](practice/measurement-discipline-doctrine.md): verify before asserting, and distrust your own instrument.
-- [Review stances](practice/review-stances-doctrine.md): name the stance before a review; concurrence is not refutation.
-- [Rule authoring](practice/rule-authoring-doctrine.md): write rules that change behaviour.
-- [Perishable claims](practice/perishable-claims-doctrine.md): date what you measured; re-dating is not re-verifying.
-- [Cost hygiene](practice/cost-hygiene-doctrine.md): measure and attribute spend.
-- [Claude Code harness](practice/claude-code-harness-doctrine.md): make a permission-aware harness pull its weight.
+- [Session lifecycle](practice/session-lifecycle.md): one front door in, one gate out, pause and resume.
+- [Backlog system](practice/backlog-system.md): one file per work item, claims as git refs, the stage machine.
+- [Work-item refinement](practice/work-item-curation.md): the procedure that makes an item ready to be worked.
+- [Worktree and git workflow](practice/worktree-git-workflow.md): parallel worktrees on one repository without collision.
+- [Multi-agent coordination](practice/multi-agent-coordination.md): when and how to spawn a team, and integrate its work.
+- [Bounded autonomy](practice/bounded-autonomy.md): running agents unattended behind a floor, and supervising a fleet.
+- [Directing craft](practice/directing-craft.md): the human craft of directing the fleet.
+- [Engineering discipline](practice/engineering-discipline.md): the invariants the codebase enforces mechanically.
+- [Debugging discipline](practice/debugging-discipline.md): find the cause before changing anything.
+- [Measurement discipline](practice/measurement-discipline.md): verify before asserting, and distrust your own instrument.
+- [Review stances](practice/review-stances.md): name the stance before a review; concurrence is not refutation.
+- [Rule authoring](practice/rule-authoring.md): write rules that change behaviour.
+- [Perishable claims](practice/perishable-claims.md): date what you measured; re-dating is not re-verifying.
+- [Cost hygiene](practice/cost-hygiene.md): measure and attribute spend.
+- [Claude Code harness](practice/claude-code-harness.md): make a permission-aware harness pull its weight.
 
 ## Domains: applied to one kind of output
 
-- [Frontend anti-slop](domains/frontend-anti-slop-doctrine.md): user-facing UI that does not look generated.
-- [Prose anti-slop](domains/prose-anti-slop-doctrine.md): user-facing prose that does not read as generated.
+- [Frontend anti-slop](domains/frontend-anti-slop.md): user-facing UI that does not look generated.
+- [Prose anti-slop](domains/prose-anti-slop.md): user-facing prose that does not read as generated.
 - [Stakeholder persona guide](domains/stakeholder-persona-guide.md): a roster of read-only persona reviewers.
 - [Stakeholder persona template](domains/stakeholder-persona-template.md): the scaffold for one persona.
 

@@ -68,7 +68,7 @@ question to the premise, and to the operator.
 
 - [The threat model is careless agents](careless-agent-threat-model.md): the triage rule for
   adversarial findings.
-- [Review stances](../practice/review-stances-doctrine.md): what to ask a reviewer once the round is
+- [Review stances](../practice/review-stances.md): what to ask a reviewer once the round is
   sized.
 - [One front door in, one gate out](../start/overview.md#3-one-front-door-in-one-gate-out): the
   overview's case for attaching heavy ceremony only to the work that needs it.

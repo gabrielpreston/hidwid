@@ -14,7 +14,7 @@
 
 **Read this when** spend is unexplained and you want it measured, not guessed.
 **Big ideas:** [measured, attributed cost](../start/overview.md#6-measured-attributed-cost)
-**Depends on:** [review stances](review-stances-doctrine.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline-doctrine.md) (the denominator rules every ledger rate inherits)
+**Depends on:** [review stances](review-stances.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline.md) (the denominator rules every ledger rate inherits)
 
 ---
 
@@ -31,13 +31,13 @@ The fix for each is the same shape — **instrument the thing, attribute it to t
 work that caused it, and shed structurally** rather than relying on good
 intentions.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as its cost tool and its hook names, and
 leaves each value to you. The *What you supply* section near the end collects them in
 one place.
 
 It is the **context/cost-discipline companion** to the
-[session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
+[session lifecycle chapter](./session-lifecycle.md): that doc owns the
 temporal envelope (open ceremony, close ceremony, the merge gate) and names two
 *opt-in modules* it deliberately does not specify — an **instrumentation module**
 (cost capture at session exit) and a **context-discipline** concern (budgets, the
@@ -48,12 +48,12 @@ lifecycle without them; this is what it adopts when it wants them.
 
 ## Why this shape
 
-### Cost: the measurement makes the doctrine falsifiable
+### Cost: the measurement makes the method falsifiable
 
-A team accumulates workflow doctrine — "use cheaper models for mechanical work,"
+A team accumulates workflow methods — "use cheaper models for mechanical work,"
 "fan out only when the task is parallel," "this kind of ticket is heavy." Every one
 of those claims is a *cost hypothesis*, and without per-session measurement none of
-them can be tested. You cannot tell whether a doctrine paid off, whether a category
+them can be tested. You cannot tell whether a method paid off, whether a category
 of work is structurally expensive, or whether a model-mix change helped — you can
 only assert. **The cost trace is what turns assertion into evidence.** The design
 follows from one requirement: *every* session must leave a record, attributed to
@@ -229,7 +229,7 @@ well.
 *findings that changed the design* or *did this flip the verdict* are defined as a
 **disposition taken after the reviewer exits**. The reviewer cannot know them. A subagent
 that self-reports its own impact is the self-graded metric problem in
-[review stances](review-stances-doctrine.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
+[review stances](review-stances.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
 one layer down.
 
 #### Three values, because "didn't run" and "chose not to run" are different
@@ -293,7 +293,7 @@ unexplained detachment from a known driver is.
 
 Session cost answers "what did that work spend?" A sibling question worth a
 separate log is "how long does the merge take?" The merge window is dominated by
-the pre-merge end-to-end gate (see the [engineering-discipline companion](./engineering-discipline-doctrine.md)),
+the pre-merge end-to-end gate (see the [engineering-discipline companion](./engineering-discipline.md)),
 and that gate grows with the test suite — so the curve is worth watching as a trend
 rather than treating as folklore.
 
@@ -480,7 +480,7 @@ session start** rather than toggling them mid-flight. (Per-agent overrides in
 the parent's cache, because they run in their own context; the rule is specifically
 about mutating the *lead* session's prefix.)
 
-There is also a time dimension worth a single sentence of doctrine: if the cache has
+There is also a time dimension worth a single sentence of method: if the cache has
 a fixed TTL, a deliberate *wait* that crosses it pays a full re-read on the next
 turn — so when a session must idle, idle either comfortably *inside* the window or
 commit to a long wait that amortizes the one re-read, never land just past the
@@ -501,7 +501,7 @@ to drop a bad turn rather than correcting on top of it.
 ### Match effort to the work
 
 If the harness exposes a tunable effort/reasoning level, treat it as a **cost lever
-with a floor, not a free dial**. The doctrine has two parts:
+with a floor, not a free dial**. The method has two parts:
 
 - **There is a floor for intelligence-sensitive work.** Multi-file, cross-layer,
   design, and planning work has a minimum effort rung below which the model
@@ -562,7 +562,7 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 
 The cost half pays off the moment **you want to test a workflow-cost claim with
 evidence instead of asserting it** — which is as soon as you have more than a couple
-of sessions and any doctrine about how to run them. The context half pays off the
+of sessions and any method about how to run them. The context half pays off the
 moment **a standing surface is read into every session** and more than one person
 (or one model, over time) edits it.
 

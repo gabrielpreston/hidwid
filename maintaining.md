@@ -44,11 +44,11 @@ no file, a glossary term no line uses, a chapter missing a header element, and a
 the double angle quotes of the notation the chapters once used. Its header lists every arm.
 Run it before a push; it needs no network.
 
-Every chapter (each `*-doctrine.md`, and the persona guide and template) carries four header
-elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
+Every chapter (each page under `practice/` or `domains/`, the persona guide and template
+included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
 (the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest. One
-variation is deliberate: [directing craft](practice/directing-craft-doctrine.md) heads its
+variation is deliberate: [directing craft](practice/directing-craft.md) heads its
 block "TL;DR — the craft", because it covers human craft rather than mechanisms.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small
@@ -94,7 +94,7 @@ follows their shape: the idea, why it holds, what it gives up, and when it does 
 - **One word for one thing.** A thing takes the word [the glossary](start/glossary.md) gives
   it, and only that word. A new word is glossed where it first appears and gets a glossary
   entry. The repository is a "method" made of "chapters", never a "doctrine", a "corpus" or a
-  "playbook"; the chapter file names predate this rule.
+  "playbook".
 - **No stock moves.** No maxim to close a paragraph, and no "not X but Y" unless someone
   claimed X. None of "the single most", "genuinely", "worth internalizing" or "load-bearing".
   No opening or closing paragraph pasted from another page.

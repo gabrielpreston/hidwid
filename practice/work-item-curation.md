@@ -15,7 +15,7 @@
 **Read this when** you have a one-line idea in a backlog and need a defensible decision
 about whether it is ready to be worked, by whom, and at what size.
 **Big ideas:** [one front door in, one gate out](../start/overview.md#3-one-front-door-in-one-gate-out) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [backlog system](backlog-system-doctrine.md) (the stage machine and the decomposition gate this procedure feeds) · [review stances](review-stances-doctrine.md) (steps 5 and 6 are the convergent and divergent passes)
+**Depends on:** [backlog system](backlog-system.md) (the stage machine and the decomposition gate this procedure feeds) · [review stances](review-stances.md) (steps 5 and 6 are the convergent and divergent passes)
 
 ---
 
@@ -30,7 +30,7 @@ wearing one title. The cost lands at the worst moment — after a branch exists.
 
 This chapter is that decision set, made explicit and repeatable: **refinement** (also
 called curation), the work that turns an intent into a claimable item. It complements the
-[decomposition gate](backlog-system-doctrine.md#decomposition-the-designing--ready-gate):
+[decomposition gate](backlog-system.md#decomposition-the-designing--ready-gate):
 the gate is a **mechanical check** on the output; this is the **procedure** that produces
 an output worth checking. A project can run the gate without the procedure — and most do,
 at first — which is how a board fills with specs that pass every structural check and

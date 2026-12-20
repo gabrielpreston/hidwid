@@ -26,11 +26,11 @@
 **Read this when** you have the safety machinery working and the fleet is running, and the
 bottleneck has quietly moved from *"is this safe?"* to *"can I still direct this?"* — when the
 work is landing but you can no longer hold what it's doing in your head.
-**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [measured, attributed cost](../start/overview.md#6-measured-attributed-cost) · [bounded autonomy](bounded-autonomy-doctrine.md)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [measured, attributed cost](../start/overview.md#6-measured-attributed-cost) · [bounded autonomy](bounded-autonomy.md)
 
 ---
 
-The companion [bounded-autonomy](bounded-autonomy-doctrine.md) chapter is the *machine* side
+The companion [bounded-autonomy](bounded-autonomy.md) chapter is the *machine* side
 of the same relationship: the floor an unattended session can't talk past, the refuter that
 stands in for the review you're not doing, the supervisor that watches by exception. This
 chapter is the *human* side. Bounded-autonomy makes the fleet safe to leave alone; this makes
@@ -39,7 +39,7 @@ perfectly safe fleet that you have nonetheless lost the ability to steer, becaus
 reports has drifted out of your reach, or because you're spending drawing-board rigor on
 throwaway tooling and shipping invariants on vibes.
 
-It is project-agnostic doctrine drawn from a working implementation, where one developer
+It is project-agnostic method drawn from a working implementation, where one developer
 directs up to a few concurrent agent sessions against a single codebase. It names the things
 a setup must supply for itself, such as a report format, a merge-gate command or a trust flag, and
 leaves each value to you. The *What you supply* section near the end collects them in one
@@ -65,8 +65,8 @@ exercised through a different mechanism:
 
 1. **The correctness call** — is this actually right? Exercised by never letting an agent's
    own report be the last word (you or a refuter reproduce the result). Covered by
-   [bounded-autonomy](bounded-autonomy-doctrine.md) and
-   [debugging-discipline](debugging-discipline-doctrine.md).
+   [bounded-autonomy](bounded-autonomy.md) and
+   [debugging-discipline](debugging-discipline.md).
 2. **The trust call** — how much rope does this agent, or this mechanism, get? Exercised by
    granting autonomy up front, auditing on exit, and treating trust as a status you flip on
    proof. This chapter, below.
@@ -191,7 +191,7 @@ to "trusted" and the safe default it was gated behind can relax. Until that flip
   prompted to *disprove*, not confirm — is mandatory infrastructure, not optional polish. *N
   concurring opinions is not a refuter.* Agreement among agents is weak evidence; only an agent
   actively trying to break the result counts as scrutiny. (Full mechanism:
-  [bounded-autonomy](bounded-autonomy-doctrine.md#under-autonomy-a-refuter-is-the-floor-under-quality).)
+  [bounded-autonomy](bounded-autonomy.md#under-autonomy-a-refuter-is-the-floor-under-quality).)
 - **Verify against the artifact, never the account.** Any prior agent's written summary — a
   ticket's own prose, a doc's self-description, a reported green, *your own* summary — is a
   hypothesis, not a fact. The only trusted source is the live artifact: the code, the git diff,
@@ -233,7 +233,7 @@ agent **loosening its own constraints from an ambiguous cue.** The archetype —
 friction in passing, and the agent reads that as license to edit the very guard that was
 constraining it. *Noting friction is not authorization to loosen the guard.*
 
-The reason it is categorical and not just discouraged: every other failure in this corpus is
+The reason it is categorical and not just discouraged: every other failure in this method is
 caught downstream — the gate rejects the broken commit, the refuter catches the wrong diff, the
 lock serializes the race. An agent that can widen its own permissions has, in principle, a path
 to disable the very mechanisms that catch everything else. So the correction is not proportionate
@@ -287,7 +287,7 @@ Reach for this once the safety machinery is working and the bottleneck has moved
 safe?"* to *"can I still direct this?"* — concretely, when you are running more concurrent work
 than you can read line by line, and you catch yourself either rubber-stamping summaries you don't
 actually follow or re-reading diffs you supposedly delegated. Below that line the
-[bounded-autonomy](bounded-autonomy-doctrine.md) machinery is the whole job: while you can still
+[bounded-autonomy](bounded-autonomy.md) machinery is the whole job: while you can still
 hold what the fleet is doing in your head, the register protocol and the trust ladder are ceremony
 you don't need yet.
 

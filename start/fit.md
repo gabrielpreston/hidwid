@@ -1,6 +1,6 @@
 # When this fits, and when it doesn't
 
-This corpus is one person's answer to "how do I run a fleet of coding agents without it
+This method is one person's answer to "how do I run a fleet of coding agents without it
 turning into chaos," written down so you can see the moving parts and take what works for
 you. It is not a standard to conform to. Before you adopt a mechanism, check it against
 the setup the whole thing assumes — because some of the defenses are welded to that setup
@@ -33,7 +33,7 @@ what still transfers, what doesn't, and why.
 - **One human in the loop.** Every design call, type-system lock, and integration
   decision routes to a single, continuously-available lead who is the last word. On a
   team, "ask the lead" turns into a bottleneck and "who owns the trunk" becomes a real
-  question this doctrine doesn't answer — the coordination model assumes exactly one
+  question this method doesn't answer — the coordination model assumes exactly one
   arbiter.
 - **Trust — broad local permissions, a layered merge.** Agents here run with wide local
   tool access. Each merge passes the declared checks and a review by an agent that did not
@@ -60,6 +60,6 @@ descend.
 One framing note, because the ground is moving: this is built for **local-machine-rooted**
 agents, and cloud-run agents are fast becoming the norm. Read the cloud cases above not as
 "fringe, ignore them" but as "the local-rooted mechanisms here will need cloud-native
-equivalents, and those aren't in this corpus yet." Worktree isolation, the merge-lock, and
+equivalents, and those aren't in this method yet." Worktree isolation, the merge-lock, and
 the liveness probe are the three that will need them first.
 

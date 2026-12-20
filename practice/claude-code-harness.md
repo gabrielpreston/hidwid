@@ -15,7 +15,7 @@
 
 **Read this when** you're tuning how agents act under a gated CLI and its hooks.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring-doctrine.md) (re-casting an imported gate into your own form, §7)
+**Depends on:** [engineering discipline](engineering-discipline.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring.md) (re-casting an imported gate into your own form, §7)
 
 ---
 
@@ -32,7 +32,7 @@ gate, a session-telemetry log — and that surface is either a source of constan
 low-grade friction or a set of leverage points, depending on whether your
 conventions are built *for* it.
 
-This is project-agnostic doctrine drawn from a working implementation, but it
+This is project-agnostic method drawn from a working implementation, but it
 is the most **platform-coupled** doc in this set: its audience is teams running an
 agentic coding harness with a string-matched permission allowlist, installable
 lifecycle/stop hooks, and a per-session usage log — Claude Code is the reference
@@ -47,11 +47,11 @@ What hidwid-tools, one implementation of this method, does for this chapter is m
 [`implementations.md`](../implementations.md).
 
 Two companions carry machinery this doc leans on rather than re-derives. The
-[engineering-discipline doctrine](./engineering-discipline-doctrine.md) owns the
+[engineering-discipline chapter](./engineering-discipline.md) owns the
 **pre-commit gate** (the lint/type/test triad) and the **transitive-ownership**
 posture; the goal loop of §5 and the validator of §4 are enforcement points
 *around* that gate, not replacements for it. The
-[session-lifecycle doctrine](./session-lifecycle-doctrine.md) owns the **temporal
+[session-lifecycle chapter](./session-lifecycle.md) owns the **temporal
 envelope** (open → work → close); the run-until-verifiable loop is a session-time
 tool that runs *inside* that envelope, and the hygiene sweep of §6 is a periodic
 out-of-band session of its own.
@@ -91,10 +91,10 @@ answer:
 - **The harness's extension ecosystem ships disciplines wrapped in their author's
   calibration.** A well-made plugin still encodes stakes that may contradict yours, and
   enabling its whole frame forces the agent to suppress the conflicting gates every turn.
-  So external tooling is evaluated against your own doctrine and adopted by *vendoring*
+  So external tooling is evaluated against your own method and adopted by *vendoring*
   the parts that fit, not by importing the frame (§7).
 
-The unifying move is the same one the engineering-discipline doctrine makes for
+The unifying move is the same one the engineering-discipline chapter makes for
 correctness, applied to the *harness relationship*: find the place where you are
 relying on the agent (or yourself) to remember a convention, and make the host
 remember it instead — in how commands are shaped, in how hooks reinstall, in what
@@ -204,7 +204,7 @@ paths, version strings, magic numbers) where there is no symbol to anchor.
 *What you supply:* the structured editor (your safe edit tool and its prior-read /
 uniqueness contract), the batch substitute (the raw tool you allowlist for bulk
 edits), symbol navigation (your language-server reference/rename capability, if any),
-and the gate (the validate step — see the engineering doctrine). The portable
+and the gate (the validate step — see the engineering chapter). The portable
 invariant: **match the tool to the job's shape — structured editor for targeted
 edits, batch substitution for verifiably-unique mechanical sweeps, symbol-graph
 navigation for "who uses this" — and let an explicit project rule override a
@@ -307,7 +307,7 @@ when it is set. Three properties make this safe:
   backstop re-runs the same checks unconditionally and is the floor that holds when
   every softer layer is skipped.
 
-This is the §2-of-the-engineering-doctrine "two enforcement layers, only the local
+This is the §2-of-the-engineering-chapter "two enforcement layers, only the local
 one bypassable" rule, realized: the shared validator is the *what*, the sentinel is
 the *who may skip the local copy*, and CI is the *what can never be skipped*.
 
@@ -466,7 +466,7 @@ The failure mode is specific. A generic discipline library tends to ship its rul
 **fixed ceremony** — a mandatory brainstorming phase, a test-first iron law that deletes
 code written before its test, a blocking menu at the end of a branch. Enable the frame
 and every one of those becomes a standing instruction the agent reads each turn. Where
-one contradicts your own doctrine — a hard brainstorming gate against your *act when you
+one contradicts your own method — a hard brainstorming gate against your *act when you
 have enough information* stance, a delete-the-code TDD law against a coverage policy that
 exempts content and UI, a blocking finish-the-branch menu against an autonomous close —
 the model now has to **suppress the conflicting gate every turn**, which is both
@@ -477,18 +477,18 @@ Co-residency is not free; two calibrations in the context is one too many.
 
 The adoption is four steps, and the order matters:
 
-1. **Triage each discipline against your existing doctrine, not in the abstract.** For
+1. **Triage each discipline against your existing method, not in the abstract.** For
    every rule the library brings, ask two questions: does it fill a *real gap* you don't
    already cover, and does its *form* fit how you operate (stakes-calibrated vs
    fixed-ceremony)? A discipline can be correct and still be the wrong shape for you —
    note that and plan to re-author its form, not just its content (the
-   [rule-authoring doctrine](./rule-authoring-doctrine.md): a fixed-ceremony gate is a
+   [rule-authoring chapter](./rule-authoring.md): a fixed-ceremony gate is a
    prohibition that may need re-casting as a stakes-calibrated recipe).
 2. **Vendor the parts that earn a place.** Copy the discipline into your *own* rule or
    skill set, rewritten at your calibration and in your form, with its provenance noted.
    Vendoring decouples the good discipline from the conflicting ceremony around it — you
    get the part that's worth having without importing the frame that fights you. (The
-   same move the engineering doctrine makes for code: don't import across a boundary to
+   same move the engineering chapter makes for code: don't import across a boundary to
    borrow one thing; add the abstraction you actually need at the right layer.)
 3. **Disable the frame, but keep the cache.** Turn the plugin off so its ceremonies stop
    loading every turn; leave it installed so re-adoption is one line if the calibration
@@ -531,7 +531,7 @@ spelling them out — see [`start/overview.md`](../start/overview.md).
 | The **hook bypass** | The auditable flag automation sets to skip the *local* hook only (e.g. `BL_HOOK_BYPASS`). |
 | The CI | The non-bypassable server-side re-run of the same checks (e.g. a CI workflow). |
 | The stop hook | The programmable hook that fires when the agent tries to stop. |
-| **The gate** | The commands the completion grader runs: the lint/type/test triad (see the engineering doctrine). |
+| **The gate** | The commands the completion grader runs: the lint/type/test triad (see the engineering chapter). |
 | The goal source | Where the loop reads the goal it grades against (e.g. an explicit condition or a work item's spec section). |
 | The protected paths | The surfaces the loop may not edit unattended (e.g. UI and the lead-owned shared primitives). |
 | The telemetry log | Where the harness records each session's tool calls and rejections (e.g. a per-session tool-use JSONL log). |
