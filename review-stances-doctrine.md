@@ -38,10 +38,10 @@ nothing in the pipeline has ever been asked *what did we fail to consider?* — 
 a disprove-stanced reviewer will not volunteer, because it has been handed a thing to
 attack and attacking it is a full job.
 
-The slots are `«divergent-model»` and `«convergent-model»` (the model tier you reach for
-at each end — they need not be the same, and there is a case below for making them
-different), and `«promote-gate»` (the point in your work-item lifecycle where a proposal
-stops being cheap to change).
+What you supply is the divergent model and the convergent model (the model tier you
+reach for at each end — they need not be the same, and there is a case below for making
+them different), and the promote gate (the point in your work-item lifecycle where a
+proposal stops being cheap to change).
 
 ---
 
@@ -95,7 +95,7 @@ distinct step rather than "one more reviewer."
 Four properties, all needed at spawn time. Getting any one wrong quietly degrades the pass
 into an ordinary review.
 
-**Trigger.** The `«promote-gate»` — the moment a proposal has a concrete shape but is not
+**Trigger.** The promote gate — the moment a proposal has a concrete shape but is not
 yet locked. Earlier and there is nothing to be blind about; later and the findings are
 expensive. It fires **once per work item**; record that it fired, so a second session does
 not re-run it and read the duplicate agreement as confirmation.
@@ -106,8 +106,8 @@ and inheriting the house prompt silently converts it into a redundant critic.
 
 **Model.** Reach for a tier you would not use for routine work. The front of the funnel is
 where a wrong call costs the most sessions, and it is a *different* skill from adjudication
-— there is a real case for `«divergent-model»` ≠ `«convergent-model»`, chosen for
-exploratory range rather than judgement.
+— there is a real case for a divergent model that differs from the convergent one,
+chosen for exploratory range rather than judgement.
 
 **Hygiene.** Read-only. Fresh spawn per work item, **never resident** — a reviewer carried
 across items accumulates the project's assumptions, which are the exact thing it exists to
