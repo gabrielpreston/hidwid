@@ -31,10 +31,10 @@ The fix for each is the same shape — **instrument the thing, attribute it to t
 work that caused it, and shed structurally** rather than relying on good
 intentions.
 
-This is project-agnostic doctrine extracted from a working implementation. Wherever
-a concrete noun appears (a CLI verb, a cost tool, a hook name), it is called out as
-a **`«slot»`** you fill for your own project; the parameterization table near the
-end collects every slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names the
+things a project must supply for itself, such as its cost tool and its hook names, and
+leaves each value to you. The *What you supply* section near the end collects them in
+one place.
 
 It is the **context/cost-discipline companion** to the
 [session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
@@ -81,7 +81,7 @@ intention.
 ### One capture point, many callers, deduped by session
 
 The load-bearing structural choice: cost capture lives in **exactly one place**
-(`«capture-script»`), and every session-exit path *routes through it* rather than
+(the **capture script**), and every session-exit path *routes through it* rather than
 re-implementing capture. This is what guarantees a new exit verb cannot silently
 skip instrumentation — there is one place to call, and forgetting to call it is
 visible in code review of the new verb.
@@ -90,18 +90,18 @@ A representative caller set (yours may differ in number, not in kind):
 
 | Caller | When it fires | Reliability |
 |---|---|---|
-| A **graceful-exit hook** (`«session-end-hook»`) | the harness emits a clean-shutdown event | fires only on *graceful* exit — a hard-killed process never reaches it |
+| A **graceful-exit hook** | the harness emits a clean-shutdown event | fires only on *graceful* exit — a hard-killed process never reaches it |
 | The **close ceremony** | a deliberate, run-to-completion user action | the **reliable** path — runs before the session can be torn down |
 | The **pause verb** | a multi-session sub-session ends without shipping | closes the hole where long-running work captured *zero* cost |
 
-Each caller **names itself** (`«captured-via»` — stamped into the record so you can
-see which path wrote it) and **attributes the work** (`«session-ticket»`, below).
+Each caller **names itself** (a self-naming label, stamped into the record so you can
+see which path wrote it) and **attributes the work** (the session ticket, below).
 
 **Dedup is by session id.** Before appending, the script checks whether this
 session is already logged (a fixed-string match on the log). Whichever caller fires
 first wins; any later one — another path, or a re-run — is a silent no-op. This is
 what makes it safe to wire *many* callers: they cannot double-count. The
-`«captured-via»` value set is therefore **open** — a new exit verb adds its own
+label's value set is therefore **open** — a new exit verb adds its own
 caller and its own label without changing the record shape.
 
 > **Why the reliable path is the close ceremony, not the graceful-exit hook.** A
@@ -128,7 +128,7 @@ every shipped session — exactly the sessions you most want to measure.
 
 The fix is a **precedence chain**, most-authoritative first:
 
-1. **An explicit hand-off variable** (`«session-ticket»`) the close ceremony sets
+1. **An explicit hand-off variable** (the session ticket) the close ceremony sets
    from the live claim *while it still exists*, before ship deletes it. This is the
    deterministic fix for the reliable path — independent of any ref that ship may
    have removed.
@@ -196,7 +196,7 @@ silently** — the table is a standing invariant, not a one-time pass.
 ### The value ledger — did the discipline pay off?
 
 Cost records tell you what a session *spent*; they do not tell you what that spend
-*produced*. A parallel optional field on each record (`«value-signal»`) captures
+*produced*. A parallel optional field on each record (the **value signal**) captures
 whether the session's review/critic/refuter pass caught anything — a simple
 categorical: *caught a high-severity issue* / *caught noise or minor findings* /
 *nothing*.
@@ -297,7 +297,7 @@ the pre-merge end-to-end gate (see the [engineering-discipline companion](./engi
 and that gate grows with the test suite — so the curve is worth watching as a trend
 rather than treating as folklore.
 
-Keep a **second append-only JSONL log** (`«merge-timings-log»`) at the same
+Keep a **second append-only JSONL log** (the merge-timings log) at the same
 location as the cost log (a location that survives worktree cleanup and aggregates
 across parallel sessions). One record per *merge event*, not per session — a pause
 or graceful-exit path never merges, which is why this is a dedicated ledger rather
@@ -375,7 +375,7 @@ than a delete.
 Per-file budgets control each file's size but leave the total auto-loaded surface
 uncapped: a team that adds a new rule file every few sessions still grows the
 session tax indefinitely, even if every individual file stays in budget. The fix is
-an **aggregate ceiling** (`«corpus-ceiling»`) on the total size of the always-loaded
+an **aggregate ceiling** (the corpus ceiling) on the total size of the always-loaded
 rule corpus — measured in the same unit (lines) for the same reason. Exceeding it is
 a **prune trigger**, not an automatic block:
 
@@ -396,7 +396,7 @@ The budget and the ceiling fight the always-loaded surface's *size*; a third lev
 attacks its *membership*. Not every rule needs to be resident every session. A rule
 that only applies when you touch a particular surface — a deploy rule when editing the
 deploy config, a migration rule when editing the persistence layer — can be
-**path-scoped** (`«path-scope»`): tagged with the file globs it governs and loaded
+**path-scoped**: tagged with the file globs it governs and loaded
 *automatically but conditionally*, only when the session (lead or subagent) reads a
 matching file, instead of always-on. It is a third mode between the two the rest of
 Part 2 assumes:
@@ -422,7 +422,7 @@ open?* If yes, it is resident; if it only governs a surface, path-scope it.
 
 Two enforcement points, deliberately different in force:
 
-- **A session-start warning** (`«budget-check-hook»`) measures every surface and
+- **A session-start warning** (the budget check) measures every surface and
   prints a visible, **non-blocking** notice when any is over budget. Non-blocking is
   the point: a blocking budget check invites workarounds, whereas a visible signal
   *at the moment the operator is orienting* creates the right incentive without
@@ -443,7 +443,7 @@ someone is adding — but together the surface stays bounded.
 If you keep a load-on-demand **full catalog** alongside the curated index, note that
 it has its own silent-drift failure mode: nothing forces it to stay complete, so it
 diverges from the actual file set over time. A second non-blocking session-start
-check (`«catalog-check-hook»`) that diffs the catalog against the real files —
+check (the catalog check) that diffs the catalog against the real files —
 warning on both *missing* rows (a file with no entry) and *stale* rows (an entry
 whose file is gone) — catches this. Same posture as every check here: **warn, never
 gate**, and reconcile in the same session the warning fires.
@@ -484,7 +484,7 @@ boundary repeatedly.
 
 ### Compact at named gates, not just on a usage threshold
 
-Run the context-compaction verb (`«compact»`) **proactively at structural
+Run the context-compaction verb **proactively at structural
 boundaries** — after a design is locked and before implementation, after integration
 and before verification, after the tests pass and before the close phase — not only
 when usage crosses a high-water mark. Auto-compaction is a safety net, not a
@@ -528,27 +528,29 @@ longest-lived and most-cached. Two standing moves:
 
 ---
 
-## Parameterization seams
+## What you supply
 
-Binding `«capture-script»` and `«cost-tool»` to whatever you actually run is work
-an agent can do from your scripts — [`OVERVIEW.md`](OVERVIEW.md) has the prompt.
+Matching the capture script and the cost tool to whatever you actually run is work an
+agent can do from your scripts — [`OVERVIEW.md`](OVERVIEW.md) has the prompt.
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«capture-script»` | the single ccusage-backed capture script | your one shared cost-capture entry point that every exit verb routes through |
-| `«session-end-hook»` | the graceful `SessionEnd` hook | your harness's clean-shutdown event, if it has one (fallback caller, not primary) |
-| `«captured-via»` | the `capturedVia` record field | a self-naming label each caller stamps so a record names the path that wrote it |
-| `«session-ticket»` | the `IF_SESSION_TICKET` hand-off var | the explicit work-item id the close ceremony sets from the live claim before ship deletes it |
-| `«cost-tool»` | a CLI that aggregates per-session cost from the local session transcripts | whatever reports per-session cost offline; match sessions by a stable id |
-| `«budget-check-hook»` | the session-start doc-budget check | your non-blocking start-of-session budget warning over auto-loaded surfaces |
-| `«catalog-check-hook»` | the memory-catalog completeness check | your non-blocking start-of-session check that a load-on-demand catalog matches the real file set |
-| `«value-signal»` | the optional per-session critic-catch field | the categorical (caught/noise/nothing) that powers the ceremony-value ledger |
-| `«merge-timings-log»` | the append-only JSONL at the base repo root | your per-merge-event timing log (e2e gate seconds + lock-held seconds), separate from the session cost log |
-| `«corpus-ceiling»` | the total-lines cap on the always-loaded rule corpus | your aggregate ceiling over all auto-loaded rule files; prune trigger when exceeded |
-| `«path-scope»` | the `paths:` rule-file frontmatter that conditionally auto-loads | your mechanism for loading a situational rule only when a matching file is read (lead + subagent), measured against the resident set, not always-on |
-| `«compact»` / `«clear»` / `«rewind»` | the context-management verbs | your harness's compact / reset / drop-last-turn operations |
-| effort lever | the `/effort` rungs | your harness's reasoning/effort dial, if it has one — a cost lever with an intelligence floor |
-| escalation trigger | the ~$N/session live-monitor threshold | your measured trigger for graduating from a flat log to live monitoring |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The **capture script** | Your one shared cost-capture entry point that every exit verb routes through. |
+| The graceful-exit hook | Your harness's clean-shutdown event, if it has one: a fallback caller, not the primary one. |
+| The self-naming label | A label each caller stamps into the record, so a record names the path that wrote it. |
+| The **session-ticket** hand-off variable | The explicit work-item id the close ceremony sets from the live claim before ship deletes it. |
+| The cost tool | Whatever reports per-session cost offline (e.g. a CLI that aggregates per-session cost from the local session transcripts); match sessions by a stable id. |
+| The budget check | Your non-blocking start-of-session budget warning over the auto-loaded surfaces. |
+| The catalog check | Your non-blocking start-of-session check that a load-on-demand catalog matches the real file set. |
+| The value signal | The optional per-session categorical (caught / noise / nothing) that powers the ceremony-value ledger. |
+| The merge-timings log | Your append-only per-merge-event timing log (e2e gate seconds + lock-held seconds), kept beside the session cost log and separate from it. |
+| The corpus ceiling | Your aggregate cap, in lines, over all auto-loaded rule files; a prune trigger when exceeded. |
+| The path scope | Your mechanism for loading a situational rule only when a matching file is read, by the lead or a subagent (e.g. a `paths:` field in a rule file's frontmatter); measured against the resident set, not always-on. |
+| The context-management verbs | Your harness's compact, reset and drop-last-turn operations. |
+| The effort lever | Your harness's reasoning or effort dial, if it has one: a cost lever with an intelligence floor. |
+| The escalation trigger | Your measured per-session cost threshold for graduating from a flat log to live monitoring. |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
