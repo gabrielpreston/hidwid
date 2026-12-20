@@ -409,8 +409,10 @@ can be autonomous at all:
 - The **constitutional floor is checked before the panel even votes** — a floor-touching
   amendment is rejected pre-vote, fail-closed. That check reads the amendment's text, so it is
   a tripwire: it catches the literal floor-touching amendment. The quorum evolves the contract
-  *within* the floor; what keeps it from voting the floor open is that the floor has no
-  programmatic writer, not the check.
+  *within* the floor. It cannot rewrite the floor itself, because the floor has no programmatic
+  writer. An amendment that grants what the floor forbids meets this check first, and past it
+  the loosening path these bullets describe: the unanimous panel, the refuter's veto, staging
+  until proven in anger, and the human's veto afterwards.
 - Every amendment is recorded with its provenance, and any of them can be **vetoed or rolled
   back in one step** — the deadman switch. The human is *informed* of a staged loosening (with
   the diff and the incidents behind it) and can veto; they are not asked in advance. Post-hoc
