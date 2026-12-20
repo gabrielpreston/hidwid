@@ -8,7 +8,6 @@
 # empty the check refuses every slot marker everywhere.
 MAINTAIN.md
 PARAMETERIZATION.md
-claude-code-harness-doctrine.md
 cost-hygiene-doctrine.md
 debugging-discipline-doctrine.md
 directing-craft-doctrine.md

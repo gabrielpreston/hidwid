@@ -32,16 +32,16 @@ gate, a session-telemetry log — and that surface is either a source of constan
 low-grade friction or a set of leverage points, depending on whether your
 conventions are built *for* it.
 
-This is project-agnostic doctrine extracted from a working implementation, but it
+This is project-agnostic doctrine drawn from a working implementation, but it
 is the most **platform-coupled** doc in this set: its audience is teams running an
 agentic coding harness with a string-matched permission allowlist, installable
 lifecycle/stop hooks, and a per-session usage log — Claude Code is the reference
-host, and several patterns assume primitives in that shape. Where a concrete noun
-appears — a gate command, a bypass sentinel, a directory layout — it is called out
-as a **`«slot»`** you fill for your own project; the
-[parameterization table](#parameterization-seams) near the end collects every slot
-in one place. Patterns that bind tightly to a specific harness primitive are
-flagged inline so you can tell the portable principle from the host-specific wiring.
+host, and several patterns assume primitives in that shape. It names the things a
+project must supply for itself, such as its gate command, its bypass sentinel and
+its hook directory, and leaves each value to you; the
+[*What you supply*](#what-you-supply) section near the end collects them in one
+place. Patterns that bind tightly to a specific harness primitive are flagged
+inline so you can tell the portable principle from the host-specific wiring.
 
 Two companions carry machinery this doc leans on rather than re-derives. The
 [engineering-discipline doctrine](./engineering-discipline-doctrine.md) owns the
@@ -105,7 +105,7 @@ the stop gate refuses to let pass, in what the telemetry sweep surfaces.
 
 **Each shell action the agent takes is one command, matched as one string against
 the allowlist.** A permission allowlist matches *patterns against the entire
-command string*. An allow rule like `«tool»(git branch*)` matches `git branch -m
+command string*. An allow rule like `<tool>(git branch*)` matches `git branch -m
 feat-x`, but it does **not** match `git branch -m feat-x && git merge main` — the
 `&&` makes the whole string a different, unmatched thing, so a chain of two
 individually-approved commands prompts anyway. For an agent that cannot dismiss a
@@ -123,7 +123,7 @@ Two cases are *not* workflow chains and stay as one call:
 
 - **A pipe into a formatter** (`… | head`, `| jq`, `| grep`) is one logical
   operation — a single command whose output is shaped — not two steps. It stays.
-- **The atomic stage-and-commit** (`«vcs» add <paths> && «vcs» commit -m "…"`) is
+- **The atomic stage-and-commit** (`git add <paths> && git commit -m "…"`) is
   one indivisible operation: splitting it risks a half-staged tree if the second
   step is skipped. The `&&` here joins one commit operation, not a workflow, so it
   stays as a single call.
@@ -134,8 +134,8 @@ is fine.
 
 ### Adapt this
 
-*Slots to fill:* `«tool»` (your permission-rule syntax for shell commands), the set
-of formatters your pipe-exception covers. The portable invariant: **shape each
+*What you supply:* your permission-rule syntax for shell commands, and the set of
+formatters your pipe-exception covers. The portable invariant: **shape each
 agent action to match the permission matcher's unit — one logically-atomic command
 per call — so pre-approved work never stalls on a spurious prompt.** This pays off
 the instant you maintain an allowlist; without it, the allowlist's value leaks away
@@ -198,10 +198,10 @@ paths, version strings, magic numbers) where there is no symbol to anchor.
 
 ### Adapt this
 
-*Slots to fill:* `«structured-editor»` (your safe edit tool and its prior-read /
-uniqueness contract), `«batch-substitute»` (the raw tool you allowlist for bulk
-edits), `«symbol-nav»` (your language-server reference/rename capability, if any),
-`«gate»` (the validate step — see the engineering doctrine). The portable
+*What you supply:* the structured editor (your safe edit tool and its prior-read /
+uniqueness contract), the batch substitute (the raw tool you allowlist for bulk
+edits), symbol navigation (your language-server reference/rename capability, if any),
+and the gate (the validate step — see the engineering doctrine). The portable
 invariant: **match the tool to the job's shape — structured editor for targeted
 edits, batch substitution for verifiably-unique mechanical sweeps, symbol-graph
 navigation for "who uses this" — and let an explicit project rule override a
@@ -259,10 +259,10 @@ silent breakage.
 
 ### Adapt this
 
-*Slots to fill:* `«hooks-dir»` (the tracked hook directory), `«hookspath-config»`
-(the VCS setting that points at it), `«install-vector»` (the lifecycle script that
-runs the repair), the editor/host that causes the drift in your environment. The
-portable invariant: **make hook installation idempotent and self-repairing on a
+*What you supply:* the hooks directory (the tracked hook directory), the hooks-path
+config (the VCS setting that points at it), the install vector (the lifecycle script
+that runs the repair), and the editor/host that causes the drift in your
+environment. The portable invariant: **make hook installation idempotent and self-repairing on a
 non-racing vector, warn-only on a shared-state vector, and never let a disabled hook
 masquerade as an installed one.** The corollary: a local hook is necessary but never
 sufficient — the non-bypassable layer is §4's CI backstop.
@@ -276,7 +276,7 @@ sufficient — the non-bypassable layer is §4's CI backstop.
 **A check that must hold at both the local commit and the server-side merge is
 written once and called from both places.** The reference case is a commit-message
 prefix validator — a single zero-dependency script (a regex over the allowed
-`«type-prefix»` grammar) that is the *single source of truth* for two callers: the
+commit-type prefix grammar) that is the *single source of truth* for two callers: the
 local commit-message hook (fast feedback, bypassable) and the CI job on pull
 requests (the non-bypassable backstop). Writing it once means the grammar cannot
 drift between the local gate and CI; a zero-dependency script means no toolchain to
@@ -292,8 +292,8 @@ commits) rather than failing them.
 
 Re-enabling local hooks must not block the automated lifecycle flows (claim, ship,
 the close-session merge) that predate the hooks and rely on them staying inert.
-Those flows set an explicit **bypass sentinel** — an environment variable
-(`«hook-bypass»`) — on their *own* commit invocations, and the local hooks early-exit
+Those flows set an explicit **bypass sentinel** — an environment variable, the hook
+bypass — on their *own* commit invocations, and the local hooks early-exit
 when it is set. Three properties make this safe:
 
 - **It is an explicit sentinel, not TTY detection.** Commits issued through tooling
@@ -310,9 +310,9 @@ the *who may skip the local copy*, and CI is the *what can never be skipped*.
 
 ### Adapt this
 
-*Slots to fill:* `«type-prefix»` (your commit-message grammar), `«hook-bypass»` (the
-env sentinel automated commits set for the local layer only), `«ci»` (the
-non-bypassable re-run), the automation subjects your grammar must admit. The
+*What you supply:* the commit-type prefixes (your commit-message grammar), the hook
+bypass (the env sentinel automated commits set for the local layer only), the CI (the
+non-bypassable re-run), and the automation subjects your grammar must admit. The
 portable invariant: **one validator, called from the local hook and from CI;
 automation may bypass the local hook via an explicit auditable sentinel; CI honors
 no bypass.**
@@ -376,10 +376,10 @@ cheating** — "run until verifiably done" instead of "run until the agent says 
 
 ### Adapt this
 
-*Slots to fill:* `«stop-hook»` (the harness's end-of-turn hook), `«gate»` (the
-commands the grader runs — your lint/type/test triad), `«goal-source»` (where the
+*What you supply:* the stop hook (the harness's end-of-turn hook), the gate (the
+commands the grader runs — your lint/type/test triad), the goal source (where the
 goal statement comes from — an explicit condition or a work-item's spec section),
-`«protected-paths»` (the surfaces the loop may not edit unattended), the
+the protected paths (the surfaces the loop may not edit unattended), and the
 warn-vs-block policy for your interactive and unattended entry points. The portable
 invariant: **separate the pure decision core from injected IO; gate turn-completion
 on a green, integrity-checked rubric; guarantee termination with a clamped budget;
@@ -437,9 +437,9 @@ into either noise-chasing or over-eager deletion.
 
 ### Adapt this
 
-*Slots to fill:* `«telemetry-log»` (where the harness writes per-session tool-use
-records), `«usage-insight»` (the soft-friction signal source, if your host has one),
-`«settings»` (the permission/deny config a mechanical fix edits), the auto-loaded
+*What you supply:* the telemetry log (where the harness writes per-session tool-use
+records), the usage insight (the soft-friction signal source, if your host has one),
+the settings (the permission/deny config a mechanical fix edits), and the auto-loaded
 surfaces whose staleness you scan. The portable invariant: **mine the harness
 telemetry on a cadence; promote only pattern-backed friction to a mechanical fix;
 treat staleness as an advisory nomination a human confirms by reading — never an
@@ -454,7 +454,7 @@ auto-delete.**
 **An external discipline library is adopted by vendoring the parts that earn a place
 into your own rules, in your own form — never by enabling the whole frame it ships
 as.** A mature agentic harness has an extension ecosystem: plugins, skill packs, and
-discipline libraries you can switch on in one line (`«plugin-config»`). The good ones
+discipline libraries you can switch on in one line of plugin config. The good ones
 are genuinely well-made, and that is the trap — a well-made library still encodes *its
 author's* stakes calibration, baked into fixed ceremonies and hard gates, and that
 calibration may directly contradict yours.
@@ -498,41 +498,45 @@ The adoption is four steps, and the order matters:
 
 ### Adapt this
 
-*Slots to fill:* `«plugin-config»` (your harness's plugin/extension enable setting). The
-portable invariant: **an external tool's defaults encode its author's stakes, not yours;
-adopt the disciplines, not the ceremony; vendor the parts that earn a place into your own
-form rather than enabling the frame that carries them; and record the calibration verdict
-so it survives.** This is the §2 tool-fit move one level up — there, an explicit override
-corrects a harness default tuned for a different case; here, a deliberate vendor-and-disable
-corrects a *whole library* calibrated for different stakes.
+*What you supply:* the plugin config (your harness's plugin/extension enable setting).
+The portable invariant: **an external tool's defaults encode its author's stakes, not
+yours; adopt the disciplines, not the ceremony; vendor the parts that earn a place into
+your own form rather than enabling the frame that carries them; and record the
+calibration verdict so it survives.** This is the §2 tool-fit move one level up — there,
+an explicit override corrects a harness default tuned for a different case; here, a
+deliberate vendor-and-disable corrects a *whole library* calibrated for different
+stakes.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-An agent that has read your harness can instantiate `«symbol-nav»` and
-`«hooks-dir»` without you spelling them out — see [`OVERVIEW.md`](OVERVIEW.md).
+Every project-specific noun in this chapter, in one place. An agent that has read your
+harness can work out the symbol navigation and the hooks directory without you
+spelling them out — see [`OVERVIEW.md`](OVERVIEW.md).
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«tool»` | the shell-command permission-rule syntax | your allowlist's pattern for matching shell commands |
-| `«structured-editor»` | the safe string-replace edit tool | your editor with a prior-read + match-uniqueness contract |
-| `«batch-substitute»` | `sed -i` (allowlisted for bulk edits) | the raw substitution tool you allow for verifiably-unique sweeps |
-| `«symbol-nav»` | the language-server reference/rename capability | your AST navigation for "who uses this symbol" and AST-safe rename |
-| `«hooks-dir»` | the tracked hook directory | where your version-controlled hooks live |
-| `«hookspath-config»` | the VCS hooks-path setting | the config that points the VCS at your tracked hooks |
-| `«install-vector»` | the post-install `prepare` script | the lifecycle script that runs the idempotent hook repair |
-| `«type-prefix»` | the commit-message prefix grammar | your allowed commit-subject grammar, admitting automation subjects |
-| `«hook-bypass»` | the `BL_HOOK_BYPASS` env sentinel | the auditable flag automation sets to skip the *local* hook only |
-| `«ci»` | the CI workflow | the non-bypassable server-side re-run of the same checks |
-| `«stop-hook»` | the harness end-of-turn hook | the programmable hook that fires when the agent tries to stop |
-| `«gate»` | the lint/type/test triad | the commands the completion grader runs (see engineering doctrine) |
-| `«goal-source»` | an explicit condition or a work-item `## Spec` | where the loop reads the goal it grades against |
-| `«protected-paths»` | UI + the lead-owned shared primitives | the surfaces the loop may not edit unattended |
-| `«telemetry-log»` | the per-session tool-use JSONL | where the harness records each session's tool calls and rejections |
-| `«usage-insight»` | the soft-friction insight signal | the host signal for accepted-but-wasteful patterns, if any |
-| `«settings»` | the user/project permission config | the config a pattern-backed mechanical fix edits |
-| `«plugin-config»` | the harness's plugin/extension enable setting | where you switch an external discipline library on or off |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The permission-rule syntax | Your allowlist's pattern for matching shell commands. |
+| The structured editor | Your safe string-replace edit tool, with a prior-read and match-uniqueness contract. |
+| The batch substitute | The raw substitution tool you allow for verifiably-unique sweeps (e.g. `sed -i`, allowlisted for bulk edits). |
+| Symbol navigation | Your AST navigation for "who uses this symbol" and AST-safe rename (e.g. a language-server reference/rename capability). |
+| The hooks directory | Where your version-controlled hooks live. |
+| The hooks-path config | The VCS setting that points the VCS at your tracked hooks. |
+| The install vector | The lifecycle script that runs the idempotent hook repair (e.g. a post-install `prepare` script). |
+| The commit-type prefixes | Your allowed commit-subject grammar, admitting automation subjects. |
+| The **hook bypass** | The auditable flag automation sets to skip the *local* hook only (e.g. `BL_HOOK_BYPASS`). |
+| The CI | The non-bypassable server-side re-run of the same checks (e.g. a CI workflow). |
+| The stop hook | The programmable hook that fires when the agent tries to stop. |
+| **The gate** | The commands the completion grader runs: the lint/type/test triad (see the engineering doctrine). |
+| The goal source | Where the loop reads the goal it grades against (e.g. an explicit condition or a work item's spec section). |
+| The protected paths | The surfaces the loop may not edit unattended (e.g. UI and the lead-owned shared primitives). |
+| The telemetry log | Where the harness records each session's tool calls and rejections (e.g. a per-session tool-use JSONL log). |
+| The usage insight | The host signal for accepted-but-wasteful patterns, if any. |
+| The settings | The user or project permission config a pattern-backed mechanical fix edits. |
+| The plugin config | Where you switch an external discipline library on or off. |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
