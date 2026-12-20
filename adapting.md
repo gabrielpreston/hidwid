@@ -69,7 +69,7 @@ borrows the prose chapter's failure-mode rubric and otherwise is judgement, not 
 ## The backlog and the session lifecycle
 
 The [backlog system](backlog-system-doctrine.md),
-[work-item curation](work-item-curation-doctrine.md) and the
+[work-item refinement](work-item-curation-doctrine.md) and the
 [session lifecycle](session-lifecycle-doctrine.md) explain these.
 
 **Ids and where items live.** Decide the id prefix registry (the set of id domains that
@@ -79,7 +79,7 @@ directory an item moves to once, at ship. The id prefix is not the commit-type p
 
 **The section names.** Decide the spec and intent section headings the promotion gates fire
 against, the resume section that holds a multi-session handoff, and the decomposition
-keywords the designing-to-ready gate scans for. Curation carries the same spec and intent
+keywords the designing-to-ready gate scans for. Refinement carries the same spec and intent
 pair over from the backlog chapter.
 
 **The priority buckets.** Decide the few ordered values an item's priority may take, and
@@ -102,9 +102,9 @@ successor and the depth guard that stops a runaway chain.
 close-tail instrumentation. The session chapter says they are separable: the lifecycle works
 without them, and a project with neither drops them cleanly.
 
-**Curation's own two.** Decide the ratify verb (your gate verb: it re-derives readiness from
-committed state and refuses anything short) and the mutex that stops two curators taking
-one item at once.
+**Refinement's own two.** Decide the mark-ready verb (your gate verb: it re-derives readiness
+from committed state and refuses anything short) and the mutex that stops two refiners
+taking one item at once.
 
 ## Worktrees, claims and liveness
 

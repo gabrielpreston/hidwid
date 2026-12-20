@@ -15,7 +15,7 @@
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
-**Depends on:** [work-item curation](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
+**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
 
 ---
 
