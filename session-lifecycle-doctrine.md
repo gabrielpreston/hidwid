@@ -107,9 +107,10 @@ Three rules make the router pay off:
   *Ship or pause* in Part 3). The resume read is **read-only**: it reports the
   item, its branch, the branch's worktree, commits-ahead-of-base, and the durable
   handoff note — read **from the branch**, which is authoritative; the trunk's copy
-  is stale-by-design. From a fresh context you **adopt** the branch (free it from
-  its old worktree, check it out here, re-acquire the claim) rather than returning
-  to the original local state. The claim model and adopt mechanics belong to the
+  is stale-by-design. (That holds where items live in the project tree; on a shared
+  board the item has one copy, and the read takes the note from there.) From a fresh
+  context you **adopt** the branch (free it from its old worktree, check it out here,
+  re-acquire the claim) rather than returning to the original local state. The claim model and adopt mechanics belong to the
   [backlog](./backlog-system-doctrine.md) and
   [worktree](./worktree-git-workflow-doctrine.md) companions.
 - **Ad-hoc** is unplanned work named on the spot. It does **not** pull from the
