@@ -8,5 +8,4 @@
 # empty the check refuses every slot marker everywhere.
 MAINTAIN.md
 PARAMETERIZATION.md
-stakeholder-persona-guide.md
 stakeholder-persona-template.md
