@@ -15,7 +15,7 @@
 
 **Read this when** you are about to put a design, plan or diff in front of a reviewer —
 human or agent — and have not yet decided what you are asking them to do.
-**Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 **Depends on:** [multi-agent coordination](multi-agent-coordination-doctrine.md) (who can nest a reviewer, and the depth-one norm) · [measurement discipline](measurement-discipline-doctrine.md) (a reviewer's own claims are measurements, and inherit every trap there)
 
 ---

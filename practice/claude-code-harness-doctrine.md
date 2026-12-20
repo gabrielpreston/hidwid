@@ -14,7 +14,7 @@
 - Vendor an external library's worthwhile disciplines; don't enable a frame calibrated for other stakes.
 
 **Read this when** you're tuning how agents act under a gated CLI and its hooks.
-**Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](OVERVIEW.md#5-mechanical-enforcement-over-habit)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
 **Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring-doctrine.md) (re-casting an imported gate into your own form, §7)
 
 ---
@@ -513,7 +513,7 @@ stakes.
 
 Every project-specific noun in this chapter, in one place. An agent that has read your
 harness can work out the symbol navigation and the hooks directory without you
-spelling them out — see [`OVERVIEW.md`](OVERVIEW.md).
+spelling them out — see [`start/overview.md`](../start/overview.md).
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -536,7 +536,7 @@ spelling them out — see [`OVERVIEW.md`](OVERVIEW.md).
 | The settings | The user or project permission config a pattern-backed mechanical fix edits. |
 | The plugin config | Where you switch an external discipline library on or off. |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

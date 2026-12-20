@@ -12,7 +12,7 @@
 
 **Read this when** an agent (or you) is about to change code to chase a bug whose
 cause isn't yet named with certainty.
-**Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](OVERVIEW.md#5-mechanical-enforcement-over-habit)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
 **Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (failure ownership, the regression-test-on-fix rule) · [working with the harness](claude-code-harness-doctrine.md) (the run-until-verifiable loop is the mechanical cousin of phase 4)
 
 ---
@@ -150,7 +150,7 @@ the intervention:
 
 This chapter asks for almost nothing by design — the discipline is cognitive, not
 configured. Even its one value, the gate, is one the adapt prompt in
-[`OVERVIEW.md`](OVERVIEW.md) can work out for you.
+[`start/overview.md`](../start/overview.md) can work out for you.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -162,7 +162,7 @@ with these four phases behind it; and the *failure-ownership* posture from the
 engineering doctrine, which decides what to do with a failing test that isn't the one
 you came to fix (fix / capture / surface — the three-fix rule routes to *surface*).
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

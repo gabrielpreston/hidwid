@@ -14,7 +14,7 @@
 - The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at close is a revival hazard.
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
-**Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
+**Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
 **Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
 
 ---
@@ -603,7 +603,7 @@ anything. Intent-named identifiers read on their own.
 Everything project-specific in this chapter is one of the things below. Lift the
 doctrine around them verbatim and supply your own value for each. You can work them
 out yourself, or let a coding agent read your repo and propose them —
-[`OVERVIEW.md`](OVERVIEW.md) has a prompt for that.
+[`start/overview.md`](../start/overview.md) has a prompt for that.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -628,7 +628,7 @@ per-session artifact whose mtime proves a claim is live) is coupled to the host
 harness. See *Claim liveness* — a consumer on a different harness must supply its
 own heartbeat artifact or fall back to claim-absence only.
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

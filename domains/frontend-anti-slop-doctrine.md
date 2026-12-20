@@ -1,5 +1,8 @@
 # Frontend anti-slop: look before you change, and know what your model defaults to
 
+> **From a game project.** This chapter came out of one game's work. The method carries
+> to any product with this kind of surface; read the examples as one case, not the rule.
+
 > **In one line.** Keep agent-produced UI from converging on the model's competent,
 > on-distribution default — by breaking that default and forcing every visible change to
 > be a looked-at one.
@@ -11,7 +14,7 @@
 - A throwaway verdict agent reviews the pixels so the lead never reads them.
 
 **Read this when** an agent is producing user-facing UI you don't want to look generated.
-**Big ideas:** [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 
 ---
 
@@ -32,7 +35,7 @@ place, and a [what-to-strip](#what-to-strip) section lists what to leave behind
 from any source project so you don't inherit its expression by accident.
 
 It is the **user-facing-surface companion** to the
-[engineering-discipline doctrine](./engineering-discipline-doctrine.md): that doc
+[engineering-discipline doctrine](../practice/engineering-discipline-doctrine.md): that doc
 converts correctness norms into build-enforced invariants (the lint/type/test
 merge gate, layer boundaries, coverage floors). This doc covers the one class of change
 that gate *cannot* catch — a UI that compiles, passes every test, and still looks
@@ -270,7 +273,7 @@ intermediate results stay out of the orchestrator; only conclusions flow upward.
 
 Your token source and your model's house default come from your actual design
 tokens and from what your model produces unprompted; an agent can read the first
-straight from your project, per [`OVERVIEW.md`](OVERVIEW.md).
+straight from your project, per [`start/overview.md`](../start/overview.md).
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -290,7 +293,7 @@ straight from your project, per [`OVERVIEW.md`](OVERVIEW.md).
 | The verdict subagent | Your disposable verification context that returns a string, not pixels. |
 | The stale-transform check | Your way to confirm the served bytes reflect disk when a change looks invisible (fetch the dev server's transformed source; restart it as the stopgap). |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

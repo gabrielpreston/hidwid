@@ -1,4 +1,4 @@
-## When this fits, and when it doesn't
+# When this fits, and when it doesn't
 
 This corpus is one person's answer to "how do I run a fleet of coding agents without it
 turning into chaos," written down so you can see the moving parts and take what works for
@@ -49,7 +49,7 @@ what still transfers, what doesn't, and why.
   habit but not enforced, it's an adaptation: keep the human-as-lead as the reviewer and
   add a PR step to the close gate.
 
-These limits also show up further down, at the mechanism level — the merge-lock chapter
+These limits also show up in the chapters, at the mechanism level — the merge-lock chapter
 notes its single-machine assumption, the claim-liveness section notes its single-
 filesystem one. This is the aggregated version: the place to decide go/no-go before you
 descend.

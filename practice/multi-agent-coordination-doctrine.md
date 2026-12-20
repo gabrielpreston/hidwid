@@ -14,7 +14,7 @@
 - Shell-holding agents run in isolated worktrees — necessary, and not sufficient: a fresh worktree still shares the repository database.
 
 **Read this when** you're dispatching a team and need it to coordinate, not collide.
-**Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 **Depends on:** [review stances](review-stances-doctrine.md) (what the adversarial seat is for, and who may nest one) · [perishable claims](perishable-claims-doctrine.md) (every claim here about what a harness delivers is version-perishable)
 
 ---
@@ -173,7 +173,7 @@ mapping:
 | **apex** (rare, lead-only) | a wrong call costs many sessions | adversarial plan review, architecture touching protected files |
 
 A reactive **review lens** (a fixed-archetype reviewer — see the companion
-[stakeholder-persona guide](./stakeholder-persona-guide.md)) sits at the *technical* tier:
+[stakeholder-persona guide](../domains/stakeholder-persona-guide.md)) sits at the *technical* tier:
 a cheap model holds a stable perspective well, and you upgrade selectively only if its
 output feels weak.
 
@@ -458,7 +458,7 @@ separates team-fit from workflow-fit.
 ## What you supply
 
 An agent that has read your repo can work out the team menu and the protected files on
-its own, the way [`OVERVIEW.md`](OVERVIEW.md)'s prompt asks.
+its own, the way [`start/overview.md`](../start/overview.md)'s prompt asks.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -478,7 +478,7 @@ The two opt-in modules are deliberately separable: the constitution works withou
 them, and a project with no UI or no LSP bridge drops them cleanly rather than carrying
 dead rules.
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

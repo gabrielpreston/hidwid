@@ -14,7 +14,7 @@
 
 **Read this when** you have a one-line idea in a backlog and need a defensible decision
 about whether it is ready to be worked, by whom, and at what size.
-**Big ideas:** [one front door in, one gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [mechanical enforcement over habit](OVERVIEW.md#5-mechanical-enforcement-over-habit)
+**Big ideas:** [one front door in, one gate out](../start/overview.md#3-one-front-door-in-one-gate-out) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
 **Depends on:** [backlog system](backlog-system-doctrine.md) (the stage machine and the decomposition gate this procedure feeds) · [review stances](review-stances-doctrine.md) (steps 5 and 6 are the convergent and divergent passes)
 
 ---

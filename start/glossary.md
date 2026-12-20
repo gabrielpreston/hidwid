@@ -1,4 +1,4 @@
-## Glossary
+# Glossary
 
 The shared vocabulary you'll meet across the chapters. Each term is defined fully where
 it's load-bearing; this is the quick reference.

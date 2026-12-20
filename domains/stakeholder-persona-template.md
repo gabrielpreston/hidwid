@@ -1,5 +1,8 @@
 # Stakeholder-Persona Reviewer — authoring template
 
+> **From a game project.** This chapter came out of one game's work. The method carries
+> to any product with this kind of surface; read the examples as one case, not the rule.
+
 > **In one line.** A fill-in-the-blanks scaffold for authoring one persona reviewer for any
 > project — the companion generator to the deployment guide.
 
@@ -15,7 +18,7 @@ a single ready-to-spawn persona. The [guide](stakeholder-persona-guide.md) cover
 how to deploy the personas you author here.
 
 **Read this when** you're writing one persona and need the blank-by-blank scaffold.
-**Big ideas:** [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 
 ---
 

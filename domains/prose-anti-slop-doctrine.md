@@ -1,5 +1,8 @@
 # Prose anti-slop: name the failure modes, read before you write
 
+> **From a game project.** This chapter came out of one game's work. The method carries
+> to any product with this kind of surface; read the examples as one case, not the rule.
+
 > **In one line.** Keep agent-produced prose from converging on the model's
 > competent, profound-sounding default — by naming the structural ways generated
 > text fails and forcing every authored surface to be a read-aloud one.
@@ -12,7 +15,7 @@
 
 **Read this when** an agent is producing user-facing prose you don't want to read
 as generated.
-**Big ideas:** [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 
 ---
 
@@ -152,7 +155,7 @@ both, because the reader's immersion is exactly what the critic must suspend.
 ## What you supply
 
 Naming your voices and the agent that authors your prose is exactly the kind of
-work [`OVERVIEW.md`](OVERVIEW.md)'s agent pass handles.
+work [`start/overview.md`](../start/overview.md)'s agent pass handles.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -163,7 +166,7 @@ work [`OVERVIEW.md`](OVERVIEW.md)'s agent pass handles.
 | The authoring agent | Whichever agent owns user-facing prose and inherits the rubric as part of that ownership, citing it by path. |
 | The generation and critic tiers | Your model-tier split: a cheap tier for routine generation, one step up for the rubric-check pass. |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 
