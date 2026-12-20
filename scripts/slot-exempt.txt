@@ -9,7 +9,6 @@
 MAINTAIN.md
 PARAMETERIZATION.md
 frontend-anti-slop-doctrine.md
-measurement-discipline-doctrine.md
 perishable-claims-doctrine.md
 prose-anti-slop-doctrine.md
 rule-authoring-doctrine.md
