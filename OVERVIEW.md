@@ -148,10 +148,11 @@ what still transfers, what doesn't, and why.
   team, "ask the lead" turns into a bottleneck and "who owns the trunk" becomes a real
   question this doctrine doesn't answer — the coordination model assumes exactly one
   arbiter.
-- **Trust — broad local permissions, one reviewer.** Agents here run with wide local tool
-  access, and the human is the only gate before a merge. Least-privilege agent
-  permissions, mandatory multi-reviewer sign-off, or compliance that gates every
-  AI-written change all break that assumption. The mechanics still run; the trust posture
+- **Trust — broad local permissions, a layered merge.** Agents here run with wide local
+  tool access. Each merge passes the declared checks and a review by an agent that did not
+  write the change, and the human rules on design. Least-privilege agent permissions,
+  mandatory multi-reviewer sign-off, or compliance that gates every AI-written change all
+  break that assumption. The mechanics still run; the trust posture
   is a solo-developer tradeoff, not a team-safe one.
 - **Cost — one wallet, one ledger.** The spend discipline assumes one person can see the
   bill and judge whether a session paid for itself. A shared key across a team, or spend
