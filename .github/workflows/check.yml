@@ -1,0 +1,62 @@
+name: check
+
+# The corpus's gate: scripts/check.sh on every pull request and every push to main. Branch
+# protection on main requires this job's check, named "check", with no bypass, and requires the
+# branch to be up to date with main first, so a PR checked against a stale base cannot merge.
+# The controls run first, so an arm that has gone vacuous fails here instead of passing every
+# page. On a pull request the check runs --against the base branch, so the slot-exempt and
+# external-names lists cannot grow and no exempt file can gain a slot marker. `edited` re-runs
+# the check when a PR is retargeted to another base.
+#
+# No secrets and a read-only token. The personal-content scan is not here: a pushed branch is
+# already public, so that scan is the local pre-push hook (scripts/pre-push). This job runs the
+# hook's own controls only, with synthetic terms.
+#
+# The action is pinned by commit SHA; bump it by hand, re-resolving the tag to its commit.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # The base branch reaches the script through the environment, never through ${{ }} in a
+      # script body.
+      - name: Fetch the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+
+      - name: The check's controls
+        run: scripts/check.sh --self-test
+
+      - name: The pre-push scan's controls
+        run: scripts/pre-push --self-test
+
+      - name: The check, against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: scripts/check.sh --against "origin/$BASE"
+
+      - name: The check
+        if: github.event_name != 'pull_request'
+        run: scripts/check.sh

@@ -1,5 +1,12 @@
 # Solo-with-agents engineering doctrine
 
+> **This is the snapshot of 2026-09-11, and it is being reworked.** The snapshot is tag
+> `v2026-09`. While the rework lands, `main` is half-migrated between that snapshot and the
+> next, so pin tag `v2026-09` until the next tag is cut. The corpus is for one person running
+> a software project with a team of AI coding agents ([who this is for](#who-this-is-for)).
+> This repository says how the method works and why; a separate tools repository implements
+> it, and that one is private for now.
+
 A portable corpus of doctrine for running a software project where **one person
 directs a team of AI coding agents** across many concurrent worktrees, under a
 permission-aware CLI harness. It is the distilled, project-agnostic form of a
@@ -104,8 +111,8 @@ This is the **doctrine**, not the implementation. Deliberately excluded:
 - **The runnable backlog tool (`bl`) and its scripts.** They are tightly coupled to
   the source project (its id prefixes, paths, and harness). The `backlog-system` and
   `worktree-git-workflow` files document the tool's *contract* and structure so you
-  can build or port one; the code itself is not the export target. If you want to
-  adapt a concrete implementation, see the source repo (below).
+  can build or port one; the code itself is not the export target. A concrete
+  implementation lives in a separate tools repository, which is private for now.
 - **Project-specific content** — game/domain nouns, design specifics, and any one
   product's surfaces. Where a worked example was unavoidable it's generic.
 
@@ -125,7 +132,6 @@ mirror, `main` moves in jumps — a tag is the unit to cite, return to, and diff
 against when you next update. Tags are never rewritten; a correction ships as the
 next tag.
 
-The source of truth is the `doctrine/` directory in the project this was extracted
-from. Updates flow from there; this published copy is downstream. If you find a gap
-or a slot that doesn't generalize, that's expected drift — fold it back at the
-source and re-snapshot.
+This corpus was extracted from the `doctrine/` directory of a working project. That
+source is retired: this repository is now where the method is written, and a separate
+tools repository is where it is implemented.

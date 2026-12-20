@@ -1,0 +1,5 @@
+# Backticked *.md names the prose uses for a file in the reader's own project, not a file in
+# this repository. scripts/check.sh does not resolve these. One name per line, exactly as the
+# prose writes it. A pull request cannot add a line: CI's --against run fails on any line the
+# base branch's copy lacks. Name any other file of the reader's without backticks.
+BACKLOG.md
