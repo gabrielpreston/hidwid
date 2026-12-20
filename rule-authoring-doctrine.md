@@ -29,8 +29,8 @@ right yet still skipped it must be *hardened* against the rationalization that s
 prohibitions, the anti-slop docs are recipes — as no accident.
 
 Where it points at a concrete rubric it borrows the [anti-slop](./prose-anti-slop-doctrine.md)
-slot (`«failure-modes»`); otherwise it is slot-free, because the doctrine is judgement,
-not configuration.
+chapter's failure-mode rubric; otherwise it asks you to supply nothing, because the
+doctrine is judgement, not configuration.
 
 ---
 
@@ -227,17 +227,18 @@ simulate ahead of time. Quality, not weight.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-Its one slot, `«failure-modes»`, chains to the prose doctrine below — an agent
-can trace that link during [`OVERVIEW.md`](OVERVIEW.md)'s compile pass.
+Almost nothing, by design — the doctrine is a set of judgements, not configuration. Its
+one borrowed value, the failure-mode rubric, chains to the prose doctrine below, and an
+agent can trace that link during the adapt pass that [`OVERVIEW.md`](OVERVIEW.md)
+describes.
 
-Near slot-free by design — the doctrine is a set of judgements, not configuration. Its one
-borrowed binding:
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The failure-mode rubric | Your shaping-failure recipe, defined in the [prose anti-slop doctrine](prose-anti-slop-doctrine.md): the recipe family Part 2 sends shaping failures to (e.g. an anti-slop structural rubric). |
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«failure-modes»` | the anti-slop structural rubric | your shaping-failure recipe (defined in the [prose anti-slop doctrine](prose-anti-slop-doctrine.md)); the recipe family Part 2 sends shaping failures to |
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
