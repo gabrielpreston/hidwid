@@ -499,7 +499,7 @@ branch's close. The steps are:
 1. **Commit the item in isolation** — not bundled with code — so it is
    cleanly cherry-pickable with no unintended diff.
 2. **Acquire the merge-lock**, cherry-pick that commit to the trunk, push, release
-   the lock. Because it is doc-only, no test gate is needed (or rather, any gate
+   the lock. Because it is doc-only, no merge gate run is needed (or rather, any gate
    that auto-skips doc-only changes will auto-skip it — the discipline is the same
    machinery, not a special bypass).
 3. **Leave the item on the current branch too.** At close, the branch-to-trunk merge

@@ -25,7 +25,7 @@ session leaves the shared trunk in a known-good state, and nothing a session
 touched merges without passing the same gate.
 
 This is project-agnostic doctrine drawn from a working implementation. It names the
-things a project must supply for itself, such as its gate command, its branch-naming
+things a project must supply for itself, such as a gate command, its branch-naming
 rule and its CLI verbs, and leaves each value to you. The *What you supply* section
 near the end collects them in one place.
 

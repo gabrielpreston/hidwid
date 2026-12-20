@@ -15,7 +15,7 @@
 
 **Read this when** you're tuning how agents act under a gated CLI and its hooks.
 **Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](OVERVIEW.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (the gate its hooks keep alive) · [rule-authoring](rule-authoring-doctrine.md) (re-casting an imported gate into your own form, §7)
+**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring-doctrine.md) (re-casting an imported gate into your own form, §7)
 
 ---
 
@@ -37,7 +37,7 @@ is the most **platform-coupled** doc in this set: its audience is teams running 
 agentic coding harness with a string-matched permission allowlist, installable
 lifecycle/stop hooks, and a per-session usage log — Claude Code is the reference
 host, and several patterns assume primitives in that shape. It names the things a
-project must supply for itself, such as its gate command, its bypass sentinel and
+project must supply for itself, such as a gate command, its bypass sentinel and
 its hook directory, and leaves each value to you; the
 [*What you supply*](#what-you-supply) section near the end collects them in one
 place. Patterns that bind tightly to a specific harness primitive are flagged

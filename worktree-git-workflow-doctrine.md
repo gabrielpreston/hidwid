@@ -6,7 +6,7 @@
 **TL;DR — the mechanisms**
 - Each session gets its own worktree; sync from trunk always lands as a merge commit.
 - One merge-lock serializes the close window so two merges never interleave.
-- Sync **in** with `--no-ff`, land **out** with `--ff-only` — the base takes the exact tree the gate graded, or the merge is refused.
+- Sync **in** with `--no-ff`, land **out** with `--ff-only` — the base takes the exact tree the merge gate graded, or the merge is refused.
 - A liveness probe distinguishes a dead session's claim from a live one's.
 - A reaper reclaims dead worktrees without losing their committed work.
 - An auditable bypass seam lets automated merges skip the per-commit gate.

@@ -157,7 +157,7 @@ Moving it without looking is the one edit that actively destroys information.
 
 The scan belongs at session start, as a report. It should **not** block a commit.
 
-The reasoning is narrow and worth preserving. If a malformed marker fails a gate, then
+The reasoning is narrow and worth preserving. If a malformed marker fails the merge gate, then
 comment prose becomes a commit-blocking dependency for work that has nothing to do with
 it — someone fixing an unrelated bug is stopped by a stray character in a documentation
 comment. That trade is bad, and it teaches people to route around the gate, which costs

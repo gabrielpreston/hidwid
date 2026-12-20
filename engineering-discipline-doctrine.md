@@ -38,7 +38,7 @@ place.
 
 It is the **engineering-rigor companion** to the
 [session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
-temporal envelope and names **the gate** as something each project supplies — it
+temporal envelope and names **the merge gate** as something each project supplies — it
 fixes *when* the gate runs (the same checks at both the open baseline and the close
 merge) but leaves the gate's *contents* to you. This doc supplies them —
 the lint/type/test triad of §2 — and specifies the standing invariants the gate and

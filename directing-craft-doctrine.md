@@ -41,7 +41,7 @@ throwaway tooling and shipping invariants on vibes.
 
 It is project-agnostic doctrine drawn from a working implementation, where one developer
 directs up to a few concurrent agent sessions against a single codebase. It names the things
-a setup must supply for itself, such as a report format, a gate command or a trust flag, and
+a setup must supply for itself, such as a report format, a merge-gate command or a trust flag, and
 leaves each value to you. The *What you supply* section near the end collects them in one
 place.
 

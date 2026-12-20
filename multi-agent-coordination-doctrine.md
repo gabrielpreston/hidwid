@@ -25,7 +25,7 @@ the team degrading into noise, duplicated work, or confident-but-wrong consensus
 
 This is project-agnostic doctrine drawn from a working implementation. It names the
 things a project must supply for itself, such as its agent names, its protected files
-and its gate command, and leaves each value to you. The *What you supply* section near
+and its merge-gate command, and leaves each value to you. The *What you supply* section near
 the end collects them in one place.
 
 It assumes a host that can spawn subagents, each in its own context window, optionally

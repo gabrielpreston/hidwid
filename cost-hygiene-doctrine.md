@@ -38,7 +38,7 @@ one place.
 
 It is the **context/cost-discipline companion** to the
 [session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
-temporal envelope (open ceremony, close ceremony, the gate) and names two
+temporal envelope (open ceremony, close ceremony, the merge gate) and names two
 *opt-in modules* it deliberately does not specify — an **instrumentation module**
 (cost capture at session exit) and a **context-discipline** concern (budgets, the
 compaction checkpoint). This doc is those modules. A project can adopt the
