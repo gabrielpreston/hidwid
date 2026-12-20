@@ -42,29 +42,38 @@ into another round. The list is part of what readers see, so nothing on it is hi
 
 ## What it gives up
 
-It gives up containment. A deliberately hostile agent acting as the same user is outside the
-gate's reach. The same system also treats the contents of vendored third-party code as a
-trust boundary it does not check. A setting that has to contain such an agent needs a boundary the
-agent cannot reach as the same user, and this model does not supply one.
+In this setup it gives up containment by the guards. The gate and the guards run in the same
+account as the agent, so a deliberately hostile agent acting as that user is outside their
+reach. The same system also treats the contents of vendored third-party code as a trust
+boundary it does not check. A setting that has to contain such an agent needs a boundary the
+agent cannot reach as the same user, and these guards do not supply one.
 
 ## How it relates to the constitutional floor
 
 [Running a fleet of agents unattended](../bounded-autonomy-doctrine.md) sets a
 **constitutional floor**: prohibitions an unattended agent, and any process that amends its
-permissions, can never grant away. The two do not conflict.
+permissions, can never grant away. The two pages take different positions in different
+setups. Whether they conflict is left open here; both positions are set out so that a reader
+can judge.
 
-- **The floor's own example is a careless one.** That chapter puts the floor's update path
-  out of every agent's reach because an agent will reach. Its example is an agent that
-  loosened a guard after a passing remark about friction. On this page's reading, that is a
-  casual shortcut, inside the class this model is built to stop, so the floor is one of the
-  defences the model keeps.
+- **Different setups, different boundaries.** That chapter's containment is the harness's
+  permission scope and worktree isolation for an unattended session: the session cannot
+  edit outside its sandbox because the write tool is denied everywhere else, and the
+  guarantee is the isolation, not the matcher. This model covers guards that read each
+  action in the same account, in a supervised setup where a lead session runs every land
+  and the operator rules on design. "Gives up containment" is said of those guards, in that
+  setup.
+- **The guard-loosening example.** That chapter's case for a human-only floor is an agent
+  that loosened a guard after a passing remark about friction. That can be read as a casual
+  shortcut, the kind the chapter's first failure mode names: an agent takes the shortcut
+  that makes its immediate task easier, usually turning off the check that blocks it. The
+  chapter's own lesson is that no guard an agent can reach stays un-loosened for long. The
+  guards this model relies on are within an agent's reach, as the same user.
 - **Both scope a threat, in different ways.** That chapter declines to guard against runtime
   injection of a gate-skip variable because, in its setup, the threat is not reachable, and
   knowing which threats are structurally impossible keeps guards from being built against
   ghosts. The routes this model leaves open are reachable, and are left open on purpose.
   That difference is why they are written down as known limits.
-- **The floor stays whole.** This model narrows only which routes past the guards earn a fix
-  round. It removes no prohibition from the floor.
 
 ## When it does not apply
 
@@ -73,7 +82,8 @@ and the agents, as in the overview's
 [trust line](../OVERVIEW.md#when-this-fits-and-when-it-doesnt): that trust posture is a
 solo-developer tradeoff, not a team-safe one. Least-privilege agent permissions, mandatory
 multi-reviewer sign-off, or compliance that gates every agent-written change each break the
-assumption. So does an agent the operator has reason to distrust.
+assumption. So does an agent the operator has reason to distrust. An unattended fleet is
+the setting of the floor chapter, with its own boundary.
 
 ## Related
 

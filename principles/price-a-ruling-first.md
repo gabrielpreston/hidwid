@@ -2,8 +2,8 @@
 
 # Price a ruling before you build it
 
-> **In one line.** When a design pass shows that a decision will cost far more than it looked,
-> take the numbers back to whoever made it before anyone builds it.
+> **In one line.** When a design pass shows that a decision costs a change to the gate or a
+> large piece of work, take the numbers back to whoever made it before anyone builds it.
 
 Terms used here: a **ruling** is a decision the **operator**, the one human who owns the
 project, has made on a design question; the **seat** is the lead agent session, which
@@ -35,25 +35,27 @@ cheap option was never on the table. Naming the smallest design puts it there.
 
 A large design grew to eight child work items with no attack pass. One child was built at its
 ruling's full strength, about 2,000 lines, before anyone brought the operator the price. A
-five-line alternative existed.
+later audit named a cheaper path of about five lines.
 
 ## Prices run low
 
-A price is an estimate, and in one project line-count prices ran about twice low: one
-multi-step change was priced at about 1,600 lines and added about 3,300. The product change
-itself was priced about right; the miss was mostly test scaffolding, helper files and long
+A price is an estimate, and in one project they ran low. One change was priced at about
+1,600 lines, plus or minus 30 percent, for the whole of it; its first two steps alone added
+about 2,200 lines, against about 850 priced for them. About half of that was tests and long
 doc comments.
 
 - Quote the raw estimate with a range above it, and price bottom-up, file by file.
 - Record priced against actual when the work closes, so the multiplier stays measured.
-- Treat a cost number with no command behind it as unmeasured.
+- A cost number that a gate is about to be designed around needs a measured command behind
+  it, not an estimate inherited from earlier work.
 
 ## Why
 
-A price that is twice low means the operator rules on the wrong number. Building first and
-pricing afterwards spends the cost before anyone has chosen to pay it. A choice put to the
-operator comes with a short brief, the problem, the goal and what each option costs, so that
-it can be answered at a glance.
+A price that is far low means the operator rules on the wrong number: in that change the
+operator chose between options by their prices. Building first and pricing afterwards spends
+the cost before anyone has chosen to pay it. A choice put to the operator comes with a short
+brief, the problem, the goal and what each option costs, so that it can be answered at a
+glance.
 
 ## What it gives up
 
@@ -63,10 +65,11 @@ known direction.
 
 ## When it does not apply
 
-A ruling whose design pass shows no surprise needs no pricing round: the trigger is a change
-to the gate or a large piece of work. The price informs the ruling and never replaces it; the
-operator still decides. And like the other rules for sizing ceremony, this one is a promise
-the seat keeps, not a mechanism ([promises versus mechanisms](promises-and-mechanisms.md)).
+A ruling whose design pass shows neither a change to the gate nor a large piece of work
+needs no pricing round: the trigger is that category, not a surprise. The price informs the
+ruling and never replaces it; the operator still decides. And like the other rules for sizing
+ceremony, this one is a promise the seat keeps, not a mechanism
+([promises versus mechanisms](promises-and-mechanisms.md)).
 
 ## Related
 

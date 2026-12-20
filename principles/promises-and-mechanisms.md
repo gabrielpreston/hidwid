@@ -21,8 +21,8 @@ A rule is held in one of three ways.
   runs. A tripwire may also fail open, letting the call through when it cannot run.
 - **A promise is kept by someone**, and nothing records or checks that it was kept.
 
-The three fail differently. A mechanism's failure is a refusal someone sees; a tripwire's is
-a route it never covered; a promise's is silence.
+The three fail differently. A working mechanism's failure is a refusal someone sees; a
+tripwire's is a route it never covered; a promise's is silence.
 
 ## The worked example: the land review
 
@@ -40,8 +40,8 @@ message name the review that ran.
 - **What it still buys.** In one release, two defects passed the author's own checks and
   were caught only by the fresh reviewer.
 - **Where it needs help.** A promise with no test cannot be checked by reverting the code
-  and watching a test fail, so the reviewer reads the change's stated promises against its
-  list of tests.
+  and watching a test fail, so a reviewer of a change to the gate or a guard is briefed to
+  read the change's stated promises against its list of tests.
 
 ## A second example: the human's read
 

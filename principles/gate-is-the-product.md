@@ -28,9 +28,9 @@ the assertion that was failing. With no one reading the diff, green and correct 
 - **Changing the gate is a capability the gate does not grant.** A change that strengthens
   it, such as a new check appended at the end, can pass through it. A change that removes,
   weakens or reorders a check is refused, and needs a merge the operator makes by hand.
-- **A branch never grades itself.** The checks a change is judged by are read from the
-  trunk, not from the branch under judgement, so a branch cannot loosen the checks that
-  judge it.
+- **A branch never grades itself.** The list of checks a change is judged by is read from
+  the trunk, not from the branch under judgement. A check that runs the branch's own
+  scripts is the disclosed exception: the branch can rewrite what that check does.
 - **The grade belongs to one commit.** A change graded on the wrong commit is one of the
   failures the gate is built to stop.
 - **The environment is constructed, not inherited.** Each check runs in an environment the
@@ -43,11 +43,12 @@ the assertion that was failing. With no one reading the diff, green and correct 
 
 ## Why
 
-When agents do most of the typing, a human who reads every diff spends back the time the
-agents saved. The safety then has to live in the shape of the system rather than in how
-closely anyone watches it, and the gate is the one place every change passes: nothing
-reaches the shared trunk without passing the same checks. Building and testing can go wrong
-safely; landing is where an unreviewed mistake becomes everyone's problem.
+When agents do most of the typing, watching them closely spends back much of the time they
+were run to save. The safety then has to live in the shape of the system rather than in how
+closely anyone watches it, and the gate is the one place every land an agent makes passes,
+so each reaches the shared trunk only after the same checks. A setup where the human reviews
+every merge is one where this principle only partly applies. Building and testing can go
+wrong safely; landing is where an unreviewed mistake becomes everyone's problem.
 
 ## What it gives up
 

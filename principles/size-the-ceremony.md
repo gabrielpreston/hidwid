@@ -43,14 +43,14 @@ which still earn their place. The rules below size the ceremony to what the chan
 In the system these rules come from, review rounds on two work items churned, and each round
 traced back to one premise; a plain rename grew review rounds sized for a hazard. More rounds
 on one premise find more of the same, and the fix belongs to the premise. The aim behind the
-rules is not to overengineer either a problem or its solution, and the budget review spends
-comes out of the budget for the work itself.
+rules is not to overengineer either a problem or its solution. In that system the weekly
+usage allowance is also reserved for a different project, the main one.
 
 ## What it gives up
 
 Lighter review on a low-risk change leaves its low findings unfixed, on a list, and fewer
-rounds look at it at all. The trade has two hard edges. The rules never drop the gate's checks.
-And a cut that touches one of the operator's rulings still goes to the operator.
+rounds look at it at all. The trade has two hard edges. The rules never drop the gate's
+checks. And a cut that touches one of the operator's rulings still goes to the operator.
 
 These rules are not enforced by the gate: each is a promise the seat keeps
 ([promises versus mechanisms](promises-and-mechanisms.md)). One has a tripwire. The
