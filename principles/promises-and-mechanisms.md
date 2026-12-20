@@ -4,9 +4,10 @@
 > and write the second kind down as a promise, with what it costs.
 
 Terms used here: the **gate** is the automated check that decides whether a change may land;
-to **land** a change is to merge it into the shared trunk; the **seat** is the lead agent
-session, which dispatches the other agents and runs the lands; the **operator** is the one
-human who owns the project and its design decisions.
+to **land** a change is to merge it into the shared trunk; a **seat** is a role in the work,
+held by a human or an agent, and "the seat" here is the lead role, held by the agent session
+that dispatches the other agents and runs the lands; the **operator** is the one human who
+owns the project and its design decisions.
 
 ## The idea
 
