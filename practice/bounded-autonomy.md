@@ -28,7 +28,7 @@ something else — and need them to stay safe and accountable with no one at the
 
 ---
 
-The companion [multi-agent coordination](./multi-agent-coordination-doctrine.md) chapter is
+The companion [multi-agent coordination](./multi-agent-coordination.md) chapter is
 about a **lead that is present**: it spawns subagents, reads their reports, runs the gate,
 and commits. Pull the lead out of the loop — let a session take a work item, build it, test
 it, and try to land it with no one watching — and a different set of hazards opens up. This
@@ -265,7 +265,7 @@ The reasoning is not that the forgery is reachable today; it is that reachabilit
 property of the *current* harness and the design outlives it. An argument passed in-process
 cannot be forged by the callee no matter how the surrounding runtime changes, so it needs
 no re-verification when the harness does. This is the cheap version of the
-[perishable-claims](perishable-claims-doctrine.md) problem: prefer a design whose safety
+[perishable-claims](perishable-claims.md) problem: prefer a design whose safety
 does not depend on a measurement that can go stale.
 
 ### Under autonomy, a refuter is the floor under quality
@@ -478,7 +478,7 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 Reach for this the moment you want agent work to continue **while you are not watching** — an
 overnight run, a batch you kick off and walk away from — and the number of concurrent sessions
 passes what you can hold by eye. Below that line, the present-lead
-[coordination doctrine](./multi-agent-coordination-doctrine.md) is lighter and enough; the
+[coordination doctrine](./multi-agent-coordination.md) is lighter and enough; the
 floor, the permission scope, and the liveness taxonomy are overhead you don't need when you're
 sitting there.
 

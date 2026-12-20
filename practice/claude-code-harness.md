@@ -15,7 +15,7 @@
 
 **Read this when** you're tuning how agents act under a gated CLI and its hooks.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring-doctrine.md) (re-casting an imported gate into your own form, §7)
+**Depends on:** [engineering discipline](engineering-discipline.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring.md) (re-casting an imported gate into your own form, §7)
 
 ---
 
@@ -47,11 +47,11 @@ What hidwid-tools, one implementation of this method, does for this chapter is m
 [`implementations.md`](../implementations.md).
 
 Two companions carry machinery this doc leans on rather than re-derives. The
-[engineering-discipline doctrine](./engineering-discipline-doctrine.md) owns the
+[engineering-discipline doctrine](./engineering-discipline.md) owns the
 **pre-commit gate** (the lint/type/test triad) and the **transitive-ownership**
 posture; the goal loop of §5 and the validator of §4 are enforcement points
 *around* that gate, not replacements for it. The
-[session-lifecycle doctrine](./session-lifecycle-doctrine.md) owns the **temporal
+[session-lifecycle doctrine](./session-lifecycle.md) owns the **temporal
 envelope** (open → work → close); the run-until-verifiable loop is a session-time
 tool that runs *inside* that envelope, and the hygiene sweep of §6 is a periodic
 out-of-band session of its own.
@@ -482,7 +482,7 @@ The adoption is four steps, and the order matters:
    already cover, and does its *form* fit how you operate (stakes-calibrated vs
    fixed-ceremony)? A discipline can be correct and still be the wrong shape for you —
    note that and plan to re-author its form, not just its content (the
-   [rule-authoring doctrine](./rule-authoring-doctrine.md): a fixed-ceremony gate is a
+   [rule-authoring doctrine](./rule-authoring.md): a fixed-ceremony gate is a
    prohibition that may need re-casting as a stakes-calibrated recipe).
 2. **Vendor the parts that earn a place.** Copy the discipline into your *own* rule or
    skill set, rewritten at your calibration and in your form, with its provenance noted.

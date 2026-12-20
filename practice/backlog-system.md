@@ -15,7 +15,7 @@
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
-**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that makes an item ready for this machine to hand out)
+**Depends on:** [work-item refinement](work-item-curation.md) (the procedure that makes an item ready for this machine to hand out)
 
 ---
 
@@ -112,7 +112,7 @@ design fixed up front.
 Stage transitions go through the tool, which runs the check for the current stage
 before advancing. The step to ready has a verb of its own, which re-derives every
 readiness condition and refuses on any failure (see
-[work-item refinement](work-item-curation-doctrine.md)). A stage edited by hand skips
+[work-item refinement](work-item-curation.md)). A stage edited by hand skips
 those checks, so the stage is not edited by hand. That rule is a promise; a guard that
 refuses raw writes to the items can back it as a tripwire against a careless edit.
 

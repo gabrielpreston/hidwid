@@ -13,7 +13,7 @@
 **Read this when** an agent (or you) is about to change code to chase a bug whose
 cause isn't yet named with certainty.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline-doctrine.md) (failure ownership, the regression-test-on-fix rule) · [working with the harness](claude-code-harness-doctrine.md) (the run-until-verifiable loop is the mechanical cousin of phase 4)
+**Depends on:** [engineering discipline](engineering-discipline.md) (failure ownership, the regression-test-on-fix rule) · [working with the harness](claude-code-harness.md) (the run-until-verifiable loop is the mechanical cousin of phase 4)
 
 ---
 
@@ -29,7 +29,7 @@ two problems wearing one set of clothes.
 This is project-agnostic doctrine drawn from a working discipline (itself adapted
 from a published debugging skill). It introduces almost no project nouns: the one thing
 it asks you to supply is the merge gate (your validate step — lint + typecheck + test, defined
-in the [engineering doctrine](./engineering-discipline-doctrine.md)). Where your project has a
+in the [engineering doctrine](./engineering-discipline.md)). Where your project has a
 *runtime-specific* debugging checklist — a browser/e2e harness with its own state-
 interrogation steps — treat this as the **general** discipline behind it: reach for the
 runtime checklist first for that class of failure, and fall back to the four phases here

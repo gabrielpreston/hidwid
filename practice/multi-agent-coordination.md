@@ -15,7 +15,7 @@
 
 **Read this when** you're dispatching a team and need it to coordinate, not collide.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
-**Depends on:** [review stances](review-stances-doctrine.md) (what the adversarial seat is for, and who may nest one) · [perishable claims](perishable-claims-doctrine.md) (every claim here about what a harness delivers is version-perishable)
+**Depends on:** [review stances](review-stances.md) (what the adversarial seat is for, and who may nest one) · [perishable claims](perishable-claims.md) (every claim here about what a harness delivers is version-perishable)
 
 ---
 
@@ -31,7 +31,7 @@ the end collects them in one place.
 It assumes a host that can spawn subagents, each in its own context window, optionally
 in an isolated worktree. It keeps only the *when-to-isolate* decision; for the worktree
 **mechanics** (how isolation is minted and reaped) it **points at** the companion
-[parallel-worktree git workflow](./worktree-git-workflow-doctrine.md) rather than
+[parallel-worktree git workflow](./worktree-git-workflow.md) rather than
 re-deriving them.
 
 ---
@@ -276,7 +276,7 @@ So **word the rule against capability and coverage, never against a type name.**
 this when the agent can run commands and does not receive the resident corpus"* survives a
 harness renaming its agent types; *"embed this for the generic agent"* does not. Then run
 the probe again after a harness upgrade, because this is exactly the kind of claim that
-goes stale silently — see [perishable claims](perishable-claims-doctrine.md).
+goes stale silently — see [perishable claims](perishable-claims.md).
 
 Every spawn prompt carries, in order:
 
@@ -346,7 +346,7 @@ the tool-call boundary: this exact lesson had already shipped as prose once, and
 above is its recurrence.
 
 The worktree model itself — how isolation is minted and reaped — is the companion
-[parallel-worktree git workflow](./worktree-git-workflow-doctrine.md); this doctrine only
+[parallel-worktree git workflow](./worktree-git-workflow.md); this doctrine only
 decides *when* an agent needs it.
 
 ### Scaling to a swarm — single-author surfaces as the unsolved seam

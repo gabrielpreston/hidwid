@@ -21,15 +21,15 @@ invent a value it could not infer, and this list is where you catch one.
 **The gate.** Decide the checks a branch must pass to land, declare them in one place read
 from the trunk, and decide where they also run early: at session start and before close.
 Every chapter that names the gate means this one definition, so decide it once.
-[Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes in it
+[Engineering discipline](practice/engineering-discipline.md) says what goes in it
 and why the cheapest check runs first, and
-[measurement discipline](practice/measurement-discipline-doctrine.md) warns that the gate keeps
+[measurement discipline](practice/measurement-discipline.md) warns that the gate keeps
 passing while an instrument a decision rests on is wrong.
 
 **The base branch.** Decide the trunk sessions sync from and merge back into, which is
-also the branch the trunk-leak check reads. The [backlog](practice/backlog-system-doctrine.md),
-[worktree](practice/worktree-git-workflow-doctrine.md) and
-[session](practice/session-lifecycle-doctrine.md) chapters all lean on it.
+also the branch the trunk-leak check reads. The [backlog](practice/backlog-system.md),
+[worktree](practice/worktree-git-workflow.md) and
+[session](practice/session-lifecycle.md) chapters all lean on it.
 
 **The second layer.** Decide what grades a change where a local bypass cannot reach it: a
 server-side run, or the land step itself, which runs the checks the trunk declares on the
@@ -46,12 +46,12 @@ claim model not to hand one item to two agents.
 
 **The doc tool.** Decide your authoritative lookup for library and API questions: a
 documentation server, a vendored snapshot of the docs, or the vendor's site.
-[Measurement discipline](practice/measurement-discipline-doctrine.md) asks that it be used even when
+[Measurement discipline](practice/measurement-discipline.md) asks that it be used even when
 you think you know the answer.
 
 **The review model tiers.** Decide which model tier runs each end of the review funnel:
 the divergent, coverage-seeking front and the convergent, disproving back.
-[Review stances](practice/review-stances-doctrine.md) says the front is where a wrong call costs the
+[Review stances](practice/review-stances.md) says the front is where a wrong call costs the
 most sessions, and that it is a different skill from adjudication, so there is a case for
 choosing its tier for range rather than reusing the back's.
 
@@ -62,21 +62,21 @@ blind about; later, its findings are expensive.
 
 **The family and the version probe.** Decide the thing whose version makes a claim
 perishable (your harness, your model tier, your platform) and how you read the version
-that is running. [Perishable claims](practice/perishable-claims-doctrine.md) says a date tells you a
+that is running. [Perishable claims](practice/perishable-claims.md) says a date tells you a
 claim is old, a version tells you whether old matters, and re-dating a claim without
 re-probing it manufactures false confidence.
 
 **Debugging and rule authoring ask for little.**
-[Debugging discipline](practice/debugging-discipline-doctrine.md) needs only the gate, plus two
+[Debugging discipline](practice/debugging-discipline.md) needs only the gate, plus two
 companions: a debugging checklist for your runtime, used first for its class of failure,
-and the failure-ownership posture from engineering. [Rule authoring](practice/rule-authoring-doctrine.md)
+and the failure-ownership posture from engineering. [Rule authoring](practice/rule-authoring.md)
 borrows the prose chapter's failure-mode rubric and otherwise is judgement, not values.
 
 ## The backlog and the session lifecycle
 
-The [backlog system](practice/backlog-system-doctrine.md),
-[work-item refinement](practice/work-item-curation-doctrine.md) and the
-[session lifecycle](practice/session-lifecycle-doctrine.md) explain these.
+The [backlog system](practice/backlog-system.md),
+[work-item refinement](practice/work-item-curation.md) and the
+[session lifecycle](practice/session-lifecycle.md) explain these.
 
 **Ids and where items live.** Decide the id prefix registry (the set of id domains that
 minting and validation read), the directory active items live in, and the shipped
@@ -114,8 +114,8 @@ taking one item at once.
 
 ## Worktrees, claims and liveness
 
-The [worktree workflow](practice/worktree-git-workflow-doctrine.md) explains these, and the
-[backlog system](practice/backlog-system-doctrine.md) owns the claim model they consume.
+The [worktree workflow](practice/worktree-git-workflow.md) explains these, and the
+[backlog system](practice/backlog-system.md) owns the claim model they consume.
 
 **Where things live and what the scripts are called.** Decide the lock directory every
 worktree can see, the directory the worktrees live under, and your names for sync,
@@ -139,7 +139,7 @@ optionally, a hook that kills a session's stray subprocesses.
 
 ## The engineering gate and its invariants
 
-[Engineering discipline](practice/engineering-discipline-doctrine.md) explains these.
+[Engineering discipline](practice/engineering-discipline.md) explains these.
 
 **The tracker and the baseline check.** Decide where a captured failure lands with its
 evidence, and the opening step that makes a session look at inherited failures first. The
@@ -191,8 +191,8 @@ accessor keeps the build green. Never widen a type speculatively.
 
 ## The harness, hooks and cost
 
-[Working with the harness](practice/claude-code-harness-doctrine.md) and
-[cost hygiene](practice/cost-hygiene-doctrine.md) explain these.
+[Working with the harness](practice/claude-code-harness.md) and
+[cost hygiene](practice/cost-hygiene.md) explain these.
 
 **Commands the allowlist can read.** Decide your permission-rule syntax and which output
 formatters may follow a pipe. The harness chapter says a chained command prompts even when
@@ -252,7 +252,7 @@ the model's full reasoning.
 
 ## Multi-agent coordination
 
-[Multi-agent coordination](practice/multi-agent-coordination-doctrine.md) explains these.
+[Multi-agent coordination](practice/multi-agent-coordination.md) explains these.
 
 **The constitution and protected files.** Decide the rule file every subagent inherits (the
 role brief wins where they conflict) and which high-blast-radius files only the lead may
@@ -276,7 +276,7 @@ nothing reads.
 
 ## Bounded autonomy and fleet supervision
 
-[Running a fleet of agents unattended](practice/bounded-autonomy-doctrine.md) explains these, and
+[Running a fleet of agents unattended](practice/bounded-autonomy.md) explains these, and
 [the threat model](principles/careless-agent-threat-model.md) says what its guards do not
 contain.
 
@@ -316,7 +316,7 @@ least-proven layer.
 
 ## Directing craft
 
-[Directing craft](practice/directing-craft-doctrine.md) explains these.
+[Directing craft](practice/directing-craft.md) explains these.
 
 **The report register.** Decide how the fleet reports to you. The chapter keeps reports
 terse by default, with depth one sentence away, and treats the register as something to fix
@@ -334,7 +334,7 @@ graduation gating is overhead, though the refuter still earns its place.
 
 ## Frontend anti-slop
 
-[Frontend anti-slop](domains/frontend-anti-slop-doctrine.md) explains these.
+[Frontend anti-slop](domains/frontend-anti-slop.md) explains these.
 
 **The house default and the warning against it.** Find your model's default look and name it
 in a warning. The chapter says a stale warning is worse than none, because it gives false
@@ -357,7 +357,7 @@ lead.
 
 ## Prose anti-slop
 
-[Prose anti-slop](domains/prose-anti-slop-doctrine.md) explains these.
+[Prose anti-slop](domains/prose-anti-slop.md) explains these.
 
 **The two rubrics.** Decide your structural failure modes, which outlast any model version,
 and your dated lists of overused words and tics, which do not. The chapter says a stale list

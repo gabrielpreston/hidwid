@@ -13,14 +13,14 @@
 **Read this when** you're writing a rule, or a rule you already wrote isn't changing
 the behavior you wanted.
 **Big ideas:** [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit) · [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
-**Depends on:** [cost hygiene](cost-hygiene-doctrine.md) (the per-turn tax a rule must earn back) · [prose anti-slop](../domains/prose-anti-slop-doctrine.md) and [frontend anti-slop](../domains/frontend-anti-slop-doctrine.md) (the recipe family Part 2 explains)
+**Depends on:** [cost hygiene](cost-hygiene.md) (the per-turn tax a rule must earn back) · [prose anti-slop](../domains/prose-anti-slop.md) and [frontend anti-slop](../domains/frontend-anti-slop.md) (the recipe family Part 2 explains)
 
 ---
 
 This is the **meta-doctrine**: rules about authoring rules. Most of the corpus tells you
 *what* discipline to enforce; this tells you how to write the enforcement so it actually
 holds, because a rule is not free. Every always-loaded rule is re-read every turn — the
-per-turn context tax the [cost-hygiene doctrine](./cost-hygiene-doctrine.md) measures — so
+per-turn context tax the [cost-hygiene doctrine](./cost-hygiene.md) measures — so
 a rule that doesn't pull its weight isn't neutral, it is standing cost. The three parts
 below are the three ways a rule earns that cost back: it must prevent a *real* failure
 (Part 1), it must be *shaped* for the kind of failure it targets (Part 2), and if it is
@@ -28,7 +28,7 @@ right yet still skipped it must be *hardened* against the rationalization that s
 (Part 3). Part 2 also explains the corpus's own split — the engineering gates are
 prohibitions, the anti-slop docs are recipes — as no accident.
 
-Where it points at a concrete rubric it borrows the [anti-slop](../domains/prose-anti-slop-doctrine.md)
+Where it points at a concrete rubric it borrows the [anti-slop](../domains/prose-anti-slop.md)
 chapter's failure-mode rubric; otherwise it asks you to supply nothing, because the
 doctrine is judgement, not configuration.
 
@@ -129,7 +129,7 @@ The fork is the *kind* of failure the rule targets:
 | **Looks like** | a known step omitted | the wrong *kind* of output on a taste continuum |
 | **Right form** | **prohibition / gate** — ideally mechanically enforced | **positive recipe** — *"produce Y; here is what Y is"* |
 | **Why** | the correct fill is known, so removing the wrong option suffices | no single correct fill, so a negative relocates the failure and can grow a new tell |
-| **Lives in** | [engineering discipline](engineering-discipline-doctrine.md), the harness gates | the [anti-slop](../domains/prose-anti-slop-doctrine.md) docs, the persona-reviewer recipes |
+| **Lives in** | [engineering discipline](engineering-discipline.md), the harness gates | the [anti-slop](../domains/prose-anti-slop.md) docs, the persona-reviewer recipes |
 
 A reliable test for the miscast: **if a lint check could enforce the rule, it is a
 discipline failure and a prohibition is right.** If no mechanical check could ever decide
@@ -236,7 +236,7 @@ describes.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
-| The failure-mode rubric | Your shaping-failure recipe, defined in the [prose anti-slop doctrine](../domains/prose-anti-slop-doctrine.md): the recipe family Part 2 sends shaping failures to (e.g. an anti-slop structural rubric). |
+| The failure-mode rubric | Your shaping-failure recipe, defined in the [prose anti-slop doctrine](../domains/prose-anti-slop.md): the recipe family Part 2 sends shaping failures to (e.g. an anti-slop structural rubric). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 

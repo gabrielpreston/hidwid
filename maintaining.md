@@ -44,11 +44,11 @@ no file, a glossary term no line uses, a chapter missing a header element, and a
 the double angle quotes of the notation the chapters once used. Its header lists every arm.
 Run it before a push; it needs no network.
 
-Every chapter (each `*-doctrine.md`, and the persona guide and template) carries four header
-elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
+Every chapter (each page under `practice/` or `domains/`, the persona guide and template
+included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
 (the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest. One
-variation is deliberate: [directing craft](practice/directing-craft-doctrine.md) heads its
+variation is deliberate: [directing craft](practice/directing-craft.md) heads its
 block "TL;DR — the craft", because it covers human craft rather than mechanisms.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small

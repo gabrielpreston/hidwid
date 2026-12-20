@@ -80,7 +80,7 @@ mechanism that silently half-works is worse than one knowingly skipped. Naming t
 where the remaining risk sits. It also says which promises to convert: turning a discipline
 into a structure the build checks is the overview's
 [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit), and
-the [rule-authoring chapter](../practice/rule-authoring-doctrine.md) hardens a rule only where it is
+the [rule-authoring chapter](../practice/rule-authoring.md) hardens a rule only where it is
 skipped.
 
 ## What it gives up
@@ -103,5 +103,5 @@ themselves promises: the gate enforces none of them.
   others against.
 - [The threat model is careless agents](careless-agent-threat-model.md): why tripwires are
   accepted in place of a containment boundary.
-- [Review stances](../practice/review-stances-doctrine.md): what to ask the reviewer whose read is the
+- [Review stances](../practice/review-stances.md): what to ask the reviewer whose read is the
   promise.

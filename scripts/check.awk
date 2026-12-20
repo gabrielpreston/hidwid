@@ -82,7 +82,7 @@ function scan(f,    path, line, n, fence, m, lvl, text, s, t, inner, tgt, dir, w
 	wholeglos = (tolower(base) == "glossary.md")
 	if (wholeglos) nglos++
 	inglos = 0
-	isch = (base ~ /-doctrine\.md$/ || base ~ /^stakeholder-persona-(guide|template)\.md$/)
+	isch = (f ~ /^(practice|domains)\//)
 	if (isch) {
 		nch++
 		for (k = 1; k <= NEEDLES; k++) have[k] = 0

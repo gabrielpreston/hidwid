@@ -17,7 +17,7 @@
 model's characteristics, or a platform's limits — and you expect that documentation to
 outlive the version you measured.
 **Big ideas:** [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit) · [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents)
-**Depends on:** [measurement discipline](measurement-discipline-doctrine.md) (how to make the measurement trustworthy in the first place) · [rule-authoring](rule-authoring-doctrine.md) (a rule built on a stale claim enforces the wrong thing, confidently)
+**Depends on:** [measurement discipline](measurement-discipline.md) (how to make the measurement trustworthy in the first place) · [rule-authoring](rule-authoring.md) (a rule built on a stale claim enforces the wrong thing, confidently)
 
 ---
 

@@ -37,7 +37,7 @@ and its coverage tool, and leaves each value to you. The
 place.
 
 It is the **engineering-rigor companion** to the
-[session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
+[session lifecycle doctrine](./session-lifecycle.md): that doc owns the
 temporal envelope and names **the merge gate** as something each project supplies — it
 fixes *when* the gate runs (the same checks at both the open baseline and the close
 merge) but leaves the gate's *contents* to you. This doc supplies them —
@@ -161,10 +161,10 @@ This posture has two enforcement points elsewhere in the corpus, and naming them
 keeps this from being mere exhortation. When the work is delegated, a subagent's
 green report is a *claim* the lead re-verifies before accepting it — the
 post-completion validation gate in the
-[multi-agent coordination doctrine](./multi-agent-coordination-doctrine.md). When the
+[multi-agent coordination doctrine](./multi-agent-coordination.md). When the
 harness allows it, the claim is mechanically gated: a stop-hook loop that re-runs the
 checks and refuses to let a turn end on an unproven "done" — the run-until-verifiable
-loop in the [harness doctrine](./claude-code-harness-doctrine.md). The posture is the
+loop in the [harness doctrine](./claude-code-harness.md). The posture is the
 general form; those two are where it is made to bind.
 
 ### Adapt this

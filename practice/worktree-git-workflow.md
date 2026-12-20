@@ -13,7 +13,7 @@
 
 **Read this when** multiple worktrees share one `.git` and must not collide.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision)
-**Depends on:** [backlog system](backlog-system-doctrine.md) (claims it keeps live)
+**Depends on:** [backlog system](backlog-system.md) (claims it keeps live)
 
 ---
 
@@ -30,7 +30,7 @@ What hidwid-tools, one implementation of this method, does for this chapter is m
 [`implementations.md`](../implementations.md).
 
 It is the operational companion to [a file-per-work-item backlog
-system](./backlog-system-doctrine.md). That doctrine owns **who is working on what**
+system](./backlog-system.md). That doctrine owns **who is working on what**
 (the git-ref *claim model*, the cross-branch *index*, the eligibility *picker*). This
 doctrine owns **how their branches converge**: the merge ceremony, the serialization
 lock, and the reaper that cleans up after them. Where this doc needs the claim model
@@ -444,7 +444,7 @@ Runtime dependencies of this layer: `bash`, `git`, and a JSON reader for the loc
 
 The claim model itself — how the liveness callback finds an owner, how claims are
 acquired with exclusive-create git refs — is **not redefined here.** See *the claim* in
-the [backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
+the [backlog-system doctrine](./backlog-system.md); this workflow consumes it
 through the liveness callback and otherwise treats it as a black box.
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).

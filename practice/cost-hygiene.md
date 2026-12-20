@@ -14,7 +14,7 @@
 
 **Read this when** spend is unexplained and you want it measured, not guessed.
 **Big ideas:** [measured, attributed cost](../start/overview.md#6-measured-attributed-cost)
-**Depends on:** [review stances](review-stances-doctrine.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline-doctrine.md) (the denominator rules every ledger rate inherits)
+**Depends on:** [review stances](review-stances.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline.md) (the denominator rules every ledger rate inherits)
 
 ---
 
@@ -37,7 +37,7 @@ leaves each value to you. The *What you supply* section near the end collects th
 one place.
 
 It is the **context/cost-discipline companion** to the
-[session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
+[session lifecycle doctrine](./session-lifecycle.md): that doc owns the
 temporal envelope (open ceremony, close ceremony, the merge gate) and names two
 *opt-in modules* it deliberately does not specify — an **instrumentation module**
 (cost capture at session exit) and a **context-discipline** concern (budgets, the
@@ -229,7 +229,7 @@ well.
 *findings that changed the design* or *did this flip the verdict* are defined as a
 **disposition taken after the reviewer exits**. The reviewer cannot know them. A subagent
 that self-reports its own impact is the self-graded metric problem in
-[review stances](review-stances-doctrine.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
+[review stances](review-stances.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
 one layer down.
 
 #### Three values, because "didn't run" and "chose not to run" are different
@@ -293,7 +293,7 @@ unexplained detachment from a known driver is.
 
 Session cost answers "what did that work spend?" A sibling question worth a
 separate log is "how long does the merge take?" The merge window is dominated by
-the pre-merge end-to-end gate (see the [engineering-discipline companion](./engineering-discipline-doctrine.md)),
+the pre-merge end-to-end gate (see the [engineering-discipline companion](./engineering-discipline.md)),
 and that gate grows with the test suite — so the curve is worth watching as a trend
 rather than treating as folklore.
 

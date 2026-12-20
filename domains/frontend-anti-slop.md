@@ -35,7 +35,7 @@ place, and a [what-to-strip](#what-to-strip) section lists what to leave behind
 from any source project so you don't inherit its expression by accident.
 
 It is the **user-facing-surface companion** to the
-[engineering-discipline doctrine](../practice/engineering-discipline-doctrine.md): that doc
+[engineering-discipline doctrine](../practice/engineering-discipline.md): that doc
 converts correctness norms into build-enforced invariants (the lint/type/test
 merge gate, layer boundaries, coverage floors). This doc covers the one class of change
 that gate *cannot* catch — a UI that compiles, passes every test, and still looks

@@ -23,8 +23,8 @@
 #               glossary.md (the whole file) plus any "# Glossary" or "## Glossary" section,
 #               wherever they live
 #   NOGLOSSARY  no glossary was found at all, so the ORPHAN arm would pass by reading nothing
-#   HEADER      a chapter (*-doctrine.md, stakeholder-persona-guide.md or -template.md, at any
-#               depth) lacks one of the four header elements maintaining.md names
+#   HEADER      a chapter (any page under practice/ or domains/, at any depth) lacks one of
+#               the four header elements maintaining.md names
 #   SLOT        a slot marker (U+00AB or U+00BB, the double angle quotes) in any file not
 #               listed in scripts/slot-exempt.txt
 #   SLOTEXEMPT  an exempt-list entry naming a missing file, or a file with no marker left
