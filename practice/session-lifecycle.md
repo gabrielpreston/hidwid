@@ -24,7 +24,7 @@ heavy open/close ceremony attaches to exactly the work that needs it, every
 session leaves the shared trunk in a known-good state, and nothing a session
 touched merges without passing the same gate.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as a gate command, its branch-naming
 rule and its CLI verbs, and leaves each value to you. The *What you supply* section
 near the end collects them in one place.
@@ -36,7 +36,7 @@ owns **who is working on what** (the claim model, the eligibility picker); the
 [parallel-worktree git workflow](./worktree-git-workflow.md) owns **how
 branches converge** (sync, the merge-lock, the reaper); and
 [coordinating a team of subagents](./multi-agent-coordination.md) owns
-**how a session that fans out delegates work**. This doctrine owns only the
+**how a session that fans out delegates work**. This chapter owns only the
 *temporal envelope*: how a session opens, what it must establish before touching
 code, and how it closes.
 
@@ -178,7 +178,7 @@ after code exists.
 ## Part 3 — the close ceremony (the *exit* gate)
 
 A session closes through one ceremony, and its first act is the gate. The ordering
-is doctrine: **validate before you do anything else**, because every later step
+is the rule: **validate before you do anything else**, because every later step
 (patch notes, merge, cleanup) assumes a green tree.
 
 ### The gate runs first
@@ -297,12 +297,12 @@ Run only on the *ship* branch:
    it changes the tree, the checks run again.
 2. **Record what shipped** — release notes for users if anything is user-visible
    (let the rubric decide, don't pre-judge); a one-line changelog entry regardless.
-3. **Shed-paired memory / doctrine capture** — if the session produced a durable
+3. **Shed-paired memory / rule capture** — if the session produced a durable
    fact, a reusable procedure, or a "do it this way" rule, write it now; pair any
    memory *add* with a *shed* of a now-stale one so the curated set does not grow
    unbounded. (The instrumentation and context-discipline side of close — cost
    capture, compaction checkpoints — is a separable concern owned by the
-   [cost-hygiene companion](./cost-hygiene.md); this doctrine only notes
+   [cost-hygiene companion](./cost-hygiene.md); this chapter only notes
    that those steps live in the tail.)
 4. **Close the item on the branch, then land under the lock.** The item-transition
    (move to terminal, collapse the body, delete the claim; the
@@ -339,7 +339,7 @@ Two principles bind the gate-runs at both ends together:
   The forbidden fourth option is noting it in passing and moving on — that is how a
   red baseline silently propagates into the trunk. (The full discipline — what
   belongs in a unit test vs. an end-to-end check, regression-test obligations — is a
-  companion engineering-discipline concern; this doctrine only fixes *that a seen
+  companion engineering-discipline concern; this chapter only fixes *that a seen
   failure is owned*.)
 
 ---

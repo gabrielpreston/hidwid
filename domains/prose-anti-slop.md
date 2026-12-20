@@ -20,7 +20,7 @@ as generated.
 ---
 
 This is the **prose companion** to the
-[frontend anti-slop doctrine](./frontend-anti-slop.md). That doc keeps
+[frontend anti-slop chapter](./frontend-anti-slop.md). That doc keeps
 agent-produced *UI* off the model's house style; this one keeps agent-produced
 *text* off it. The premise is the same: a capable model, left to its own judgement,
 writes prose that is competent, plausible, and **on-distribution** — which is
@@ -172,7 +172,7 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 
 ## What to strip
 
-This doctrine is the *method*. The source project's *expression* is not portable:
+This chapter is the *method*. The source project's *expression* is not portable:
 
 - **The specific exemplars.** The BAD→FIXED pairs in the source rule are written in
   that project's nouns and voices. Keep the *failure mode*; rewrite the examples in

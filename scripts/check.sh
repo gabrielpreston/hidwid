@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The consistency gate for this corpus. CI runs it on every pull request and every push to
+# The consistency gate for this method. CI runs it on every pull request and every push to
 # main (.github/workflows/check.yml); run it locally before you push.
 #
 #   scripts/check.sh                check the tree this script sits in
@@ -41,7 +41,7 @@
 # Not read: .git and scripts/testdata (the fixtures are broken on purpose; --self-test reads them).
 # Fenced code blocks and inline code are not links. Known limits: setext (underlined) headings and
 # HTML anchors are not anchors here; a heading's non-ASCII letters are dropped from its id (GitHub
-# keeps them; the corpus has none); a %-encoded link target is compared as written.
+# keeps them; the method has none); a %-encoded link target is compared as written.
 #
 # The arms themselves are scripts/check.awk. No network. Tools: bash, find, sort and a POSIX awk
 # (mawk and gawk both run it; set AWK to choose one), plus mktemp, cp, mkdir and rm for

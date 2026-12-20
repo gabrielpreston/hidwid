@@ -85,7 +85,7 @@ real but early, and gets a clearly-marked frontier section rather than equal bil
 
 ---
 
-## The two regimes — where the present-lead doctrine stops
+## The two regimes — where the present-lead core stops
 
 | | Present lead (companion chapter) | Unattended fleet (this chapter) |
 |---|---|---|
@@ -395,8 +395,8 @@ latency. Choose it with eyes open, per your appetite for a parking lot versus a 
 
 ## Frontier — letting the contract evolve itself
 
-Everything above is exercised doctrine. This last piece is **real but early**, and is marked as
-frontier rather than given equal billing, because the corpus's own bar is that a mechanism
+Everything above is exercised method. This last piece is **real but early**, and is marked as
+frontier rather than given equal billing, because the method's own bar is that a mechanism
 carries the incident that drove it and that you can measure what it claims — and this one has
 run its full loop exactly once.
 
@@ -478,7 +478,7 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 Reach for this the moment you want agent work to continue **while you are not watching** — an
 overnight run, a batch you kick off and walk away from — and the number of concurrent sessions
 passes what you can hold by eye. Below that line, the present-lead
-[coordination doctrine](./multi-agent-coordination.md) is lighter and enough; the
+[coordination chapter](./multi-agent-coordination.md) is lighter and enough; the
 floor, the permission scope, and the liveness taxonomy are overhead you don't need when you're
 sitting there.
 
@@ -488,7 +488,7 @@ guards do not supply: read the threat model's
 [when it does not apply](../principles/careless-agent-threat-model.md#when-it-does-not-apply)
 before you rely on this chapter there.
 
-The core here is genuinely non-negotiable — the one place in this corpus where that word is
+The core here is genuinely non-negotiable — the one place in this method where that word is
 literal, not emphasis. If you adopt nothing else: **a constitutional floor no amendment can
 breach** (with self-authorized merge and gate-skip inside it), **a per-session permission scope
 that pins the built-in file tools to the worktree and the shell to an allowlist**, **a

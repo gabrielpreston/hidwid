@@ -1,28 +1,28 @@
-# Solo-with-agents engineering doctrine
+# Solo-with-agents engineering method
 
 This repository says how the method works and why. A separate repository, hidwid-tools,
 implements it; [`implementations.md`](implementations.md) maps what it does for each chapter,
 at the hidwid-tools release the page names.
 
-A portable corpus of doctrine for running a software project where **one person
+A portable method of chapters for running a software project where **one person
 directs a team of AI coding agents** across many concurrent worktrees, under a
 permission-aware CLI harness. It is the distilled, project-agnostic form of a
-working playbook — the *mechanisms* and the *why*. Each chapter names the things a
+working method — the *mechanisms* and the *why*. Each chapter names the things a
 project must supply for itself, such as its base branch or its linter. None of this
 began as a spec: each mechanism was pulled from a running project after a specific pain
-forced it in, and the corpus keeps growing as new pain surfaces.
+forced it in, and the method keeps growing as new pain surfaces.
 
 It is **prose to read and adapt**: there is no runnable tool here. Where the
-doctrine describes a CLI (`bl`, the backlog tool) or a script,
+chapter describes a CLI (`bl`, the backlog tool) or a script,
 it documents the shape and contract so you can build or port your own — it does not
 ship the implementation. (See *What's not here* below.)
 
 > **New here?** Start with **[`start/overview.md`](start/overview.md)** — a plain-language pitch, the
-> nine big ideas the whole corpus rests on, and a map of which chapter realizes which
-> idea. This README is the navigation desk; OVERVIEW is the on-ramp above it.
+> nine big ideas the whole method rests on, and a map of which chapter realizes which
+> idea. This README is the navigation desk; the overview is the on-ramp above it.
 
 > **If the abstraction feels like a lot**, that is by design — it is written to be filled
-> in for your stack, not read as-is. OVERVIEW opens with a prompt that hands the corpus to
+> in for your stack, not read as-is. The overview opens with a prompt that hands the method to
 > a coding agent and has it work out every value your project must supply, so what you
 > read back is already in your terms. Check its work; adopt on your own judgement.
 
@@ -69,8 +69,8 @@ An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 
 | File | What it covers | Read it when |
 |---|---|---|
-| [`start/overview.md`](start/overview.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter → idea, the one reading-path; the [glossary](start/glossary.md) and the [fit page](start/fit.md) sit beside it | You're new to the corpus, or want the shape before the mechanisms |
-| [`start/day-in-the-life.md`](start/day-in-the-life.md) | The companion on-ramp: one concurrent-session slice — start to finish — retold at three depths (happy path → what held it up → failing safely); doubles as a story-shaped index into the chapters | You've read OVERVIEW's parts and want to watch them run together under load |
+| [`start/overview.md`](start/overview.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter → idea, the one reading-path; the [glossary](start/glossary.md) and the [fit page](start/fit.md) sit beside it | You're new to the method, or want the shape before the mechanisms |
+| [`start/day-in-the-life.md`](start/day-in-the-life.md) | The companion on-ramp: one concurrent-session slice — start to finish — retold at three depths (happy path → what held it up → failing safely); doubles as a story-shaped index into the chapters | You've read the overview's parts and want to watch them run together under load |
 | [`principles/gate-is-the-product.md`](principles/gate-is-the-product.md) | A principle: in a system that admits machine-produced work, the part that decides what may land is the thing being built | After the overview, before the chapters |
 | [`principles/promises-and-mechanisms.md`](principles/promises-and-mechanisms.md) | A principle: each rule says whether a mechanism, a tripwire or a promise holds it, and what a promise costs | After the overview, before the chapters |
 | [`principles/size-the-ceremony.md`](principles/size-the-ceremony.md) | A principle: the review a change gets matches what the change is, and review stops when its rounds repeat | After the overview, before the chapters |
@@ -90,18 +90,18 @@ An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 | [`practice/claude-code-harness.md`](practice/claude-code-harness.md) | Working *with* a permission-aware harness: allowlist-friendly commands, self-healing hooks, the run-until-verifiable loop, tool-to-job matching (structured editor / batch substitute / symbol nav) | You're tuning how agents act under a gated CLI and its hooks |
 | [`domains/frontend-anti-slop.md`](domains/frontend-anti-slop.md) | Look-before-you-change UI screenshots, the model's default house style and how to break it, the two-surface font policy | An agent is producing user-facing UI and you want it to not look generated |
 | [`domains/prose-anti-slop.md`](domains/prose-anti-slop.md) | The structural failure modes of generated text, the re-auditable lexical appendix, the read-aloud pass, per-voice calibration | An agent is producing user-facing prose and you want it to not read as generated |
-| [`practice/rule-authoring.md`](practice/rule-authoring.md) | The meta-doctrine for authoring rules: evidence it (name the real failure it prevents), form it (discipline → prohibit, shaping → recipe; why prohibitions backfire), enforce it (harden a skipped rule with a rationalization table) | You're writing a rule, or one you wrote isn't changing the behavior you wanted |
+| [`practice/rule-authoring.md`](practice/rule-authoring.md) | The meta-method for authoring rules: evidence it (name the real failure it prevents), form it (discipline → prohibit, shaping → recipe; why prohibitions backfire), enforce it (harden a skipped rule with a rationalization table) | You're writing a rule, or one you wrote isn't changing the behavior you wanted |
 | [`practice/perishable-claims.md`](practice/perishable-claims.md) | Dating what you measured: calibration markers next to harness/model claims, the standing-claim vs historical-record split, the two honest discharges, and why re-dating without re-probing destroys information | Your docs assert something about a tool or model's behaviour and will outlive the version you measured |
 | [`domains/stakeholder-persona-guide.md`](domains/stakeholder-persona-guide.md) | How to build and deploy a roster of read-only persona reviewers beside your craft reviewers | You want engagement/UX defended in review, not just correctness |
 | [`domains/stakeholder-persona-template.md`](domains/stakeholder-persona-template.md) | The authoring template for a single persona reviewer | You're writing one persona and need the blank-by-blank scaffold |
-| [`adapting.md`](adapting.md) | The decisions the chapters leave for your project, grouped by concern, each with what its chapter says the choice trades | You're adapting the doctrine and need everything you must decide in one place |
+| [`adapting.md`](adapting.md) | The decisions the chapters leave for your project, grouped by concern, each with what its chapter says the choice trades | You're adapting the method and need everything you must decide in one place |
 
 ## What your project supplies
 
 No chapter assumes your project's specifics. Where a mechanism needs something only your
 project can provide — its base branch, its linter, the prefix its work-item ids carry,
 the command that validates a commit — the chapter names that thing and leaves the value
-to you. The doctrine around each name is meant to be lifted **verbatim**; you supply the
+to you. The method around each name is meant to be lifted **verbatim**; you supply the
 concrete value from your own project. Most chapters end with a *What you supply* section
 listing what they ask of your project; the rest name it in their own text.
 
@@ -118,7 +118,7 @@ mechanism into your own project.
 
 ## What's not here
 
-This is the **doctrine**, not the implementation. Deliberately excluded:
+This is the **method**, not the implementation. Deliberately excluded:
 
 - **The runnable tools.** They live in hidwid-tools, a separate repository, and
   [`implementations.md`](implementations.md) maps what they do for each chapter. The
@@ -144,6 +144,6 @@ Pin the newest tag. Its message names the hidwid-tools release that
 [`implementations.md`](implementations.md) was reconciled with, as the page's header does.
 `v2026-09` is the snapshot from before the pages moved into folders, and stays as it is.
 
-This corpus was drawn from the `doctrine/` directory of a working project. That
+This method was drawn from the `doctrine/` directory of a working project. That
 source is retired: this repository is now where the method is written, and a separate
 tools repository is where it is implemented.

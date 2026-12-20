@@ -27,7 +27,7 @@ being the average of everything the model has seen. The defenses below are not
 about taste; they are about **breaking the default and forcing observation**, so
 that the pixels that ship are ones someone (or some process) actually evaluated.
 
-This is project-agnostic doctrine drawn from a working implementation. It names
+This is project-agnostic method drawn from a working implementation. It names
 the things a project must supply for itself, such as its palette direction, its
 font names and the viewports it captures, and leaves each value to you. The
 [*What you supply*](#what-you-supply) section near the end collects them in one
@@ -35,12 +35,12 @@ place, and a [what-to-strip](#what-to-strip) section lists what to leave behind
 from any source project so you don't inherit its expression by accident.
 
 It is the **user-facing-surface companion** to the
-[engineering-discipline doctrine](../practice/engineering-discipline.md): that doc
+[engineering-discipline chapter](../practice/engineering-discipline.md): that doc
 converts correctness norms into build-enforced invariants (the lint/type/test
 merge gate, layer boundaries, coverage floors). This doc covers the one class of change
 that gate *cannot* catch — a UI that compiles, passes every test, and still looks
 generic or silently regressed. Visual quality has no green checkmark; it has a
-disciplined looking-loop instead. Adopt the engineering doctrine for *what must be
+disciplined looking-loop instead. Adopt the engineering chapter for *what must be
 true* before code commits; adopt this for *what must be looked at* before UI
 ships.
 
@@ -299,7 +299,7 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 
 ## What to strip
 
-This doctrine is the *method*. A source project's *expression* is not portable —
+This chapter is the *method*. A source project's *expression* is not portable —
 whatever project you lift a mechanism from, do not carry these across, and replace
 them with your own where this chapter asks you to supply one:
 
@@ -337,6 +337,6 @@ The core that has repeatedly earned its keep, if you adopt nothing else: **disco
 model defaults to and specify against it concretely, and never let a user-facing
 change ship without someone looking at the before and the after.** The model will
 always pull toward the on-distribution average, and the build gate will always be
-blind to how things look. This doctrine is the two habits that counter exactly
+blind to how things look. This chapter is the two habits that counter exactly
 those two facts — make the model observe instead of assume, and put every
 observation where it is cheapest.

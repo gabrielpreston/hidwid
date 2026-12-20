@@ -30,14 +30,14 @@ ways below, is always the same shape: **encode the discipline as a gate, a floor
 a boundary, or a census, so that violating it is a visible failure rather than an
 invisible omission.**
 
-This is project-agnostic doctrine drawn from a working implementation. It names
+This is project-agnostic method drawn from a working implementation. It names
 the things a project must supply for itself, such as its layer set, its lint rules
 and its coverage tool, and leaves each value to you. The
 [*What you supply*](#what-you-supply) section near the end collects them in one
 place.
 
 It is the **engineering-rigor companion** to the
-[session lifecycle doctrine](./session-lifecycle.md): that doc owns the
+[session lifecycle chapter](./session-lifecycle.md): that doc owns the
 temporal envelope and names **the merge gate** as something each project supplies — it
 fixes *when* the gate runs (the same checks at both the open baseline and the close
 merge) but leaves the gate's *contents* to you. This doc supplies them —
@@ -157,14 +157,14 @@ Both fail the same way — substituting what you *believe* about the build for w
 just *watched* it do. The discipline is to close that gap at the moment of the claim,
 not to be more careful in general.
 
-This posture has two enforcement points elsewhere in the corpus, and naming them
+This posture has two enforcement points elsewhere in the method, and naming them
 keeps this from being mere exhortation. When the work is delegated, a subagent's
 green report is a *claim* the lead re-verifies before accepting it — the
 post-completion validation gate in the
-[multi-agent coordination doctrine](./multi-agent-coordination.md). When the
+[multi-agent coordination chapter](./multi-agent-coordination.md). When the
 harness allows it, the claim is mechanically gated: a stop-hook loop that re-runs the
 checks and refuses to let a turn end on an unproven "done" — the run-until-verifiable
-loop in the [harness doctrine](./claude-code-harness.md). The posture is the
+loop in the [harness chapter](./claude-code-harness.md). The posture is the
 general form; those two are where it is made to bind.
 
 ### Adapt this
@@ -264,7 +264,7 @@ of the coverage ratchet (§4):
    Reserve the warn stage otherwise for the high-count complexity/duplication rules.)
 2. **Burn the warn-set down to zero.** This is a coverage-add sweep in the backlog
    sense — its cost is the area's latent debt, so enumerate it at groom time and
-   split it from any point fix (see the companion backlog doctrine).
+   split it from any point fix (see the companion backlog chapter).
 3. **Flip the rule `warn → error`, gated at zero.** Once a rule is *globally* zero it
    becomes a blocking error, so its count can only ever stay flat or shrink — a new
    violation fails at the source. **A per-rule global gate cannot flip until that

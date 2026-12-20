@@ -23,7 +23,7 @@ How a **lead** agent delegates work to **subagents** — when to spawn them, how
 which model tier, how they coordinate, and how their output is integrated back — without
 the team degrading into noise, duplicated work, or confident-but-wrong consensus.
 
-This is project-agnostic doctrine drawn from a working implementation. It names the
+This is project-agnostic method drawn from a working implementation. It names the
 things a project must supply for itself, such as its agent names, its protected files
 and its merge-gate command, and leaves each value to you. The *What you supply* section near
 the end collects them in one place.
@@ -41,7 +41,7 @@ re-deriving them.
 A lead with one context window has two hard limits: it can only hold so much before
 quality degrades, and it works strictly serially. Subagents lift both — each gets a
 fresh context, and N run at once. But naive fan-out introduces its own failure modes,
-and the doctrine below is the set of rules that buys the parallelism *without* paying
+and the chapter below is the set of rules that buys the parallelism *without* paying
 them:
 
 1. **Token cost scales linearly with team size.** Five agents cost ~5× one. *Fix: a
@@ -317,7 +317,7 @@ list of destructive verbs leaves the next unlisted verb inheriting "optional":
 | Reviewing the lead's **uncommitted** work | **inapplicable** — an isolated worktree branches from the session-start base and cannot see a dirty tree |
 
 **Verify with a pre/post delta, never "nothing committed."** The natural verification for
-row 2 — *the lead confirms the agent committed nothing* — is the one this doctrine got wrong
+row 2 — *the lead confirms the agent committed nothing* — is the one this chapter got wrong
 for months, and it fails in the worst way: it is fully satisfied by an agent that destroyed
 the lead's working tree, because destroying a tree commits nothing. "Working tree clean" is
 no better, since row 2's agents are dirty by design. Snapshot the dirty-file list before the
@@ -338,7 +338,7 @@ exited zero** — the `&&` proceeded — and the unconditional pop applied the t
 entry, which belonged to a different ticket on a different branch in a different worktree.
 It survived only because that apply happened to conflict; a clean apply drops the entry and
 the other session's work is gone with no commit and no branch history to recover it from.
-Isolation would not have prevented it, and neither did the doctrine: the agent sat in row 2
+Isolation would not have prevented it, and neither did the chapter: the agent sat in row 2
 and passed row 2's stated check. **Never let a shell-holding agent run an unconditional
 "take whatever is on top" command against shared state** — make it name the entry, or better,
 have it commit to its own branch and touch no shared ref at all. Prefer a mechanical deny at
@@ -346,7 +346,7 @@ the tool-call boundary: this exact lesson had already shipped as prose once, and
 above is its recurrence.
 
 The worktree model itself — how isolation is minted and reaped — is the companion
-[parallel-worktree git workflow](./worktree-git-workflow.md); this doctrine only
+[parallel-worktree git workflow](./worktree-git-workflow.md); this chapter only
 decides *when* an agent needs it.
 
 ### Scaling to a swarm — single-author surfaces as the unsolved seam
@@ -471,7 +471,7 @@ its own, the way [`start/overview.md`](../start/overview.md)'s prompt asks.
 | The layer rules | Your architecture's dependency rules, such as an enforced import-boundary block (or omit them if you have none). |
 | The team cap | Your per-session team-size budget (e.g. 5–7 agents). |
 | The model tiers | Your tier aliases, each mapped to the current best-in-class model (e.g. `haiku` / `sonnet` / `opus`, plus an apex tier). |
-| The isolation flag | How a shell-holding agent gets its own working copy (e.g. a per-agent worktree flag) — and what your VCS still shares between them (companion doctrine). |
+| The isolation flag | How a shell-holding agent gets its own working copy (e.g. a per-agent worktree flag) — and what your VCS still shares between them (companion chapter). |
 | The single-author declaration | The declaration of single-author surfaces a work item will edit (e.g. a `touches:` frontmatter field); it drives the swarm batch selector. |
 | The code-navigation module | **Opt-in**: an AST-exact "who uses X?" tool, such as an LSP bridge, if you have one. |
 | The UI-discipline module | **Opt-in**: for UI-touching agents — capture the before-state (a pre-change screenshot), then review across your audience's viewports (e.g. desktop + mobile); drop it entirely if you ship no UI. |

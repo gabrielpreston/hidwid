@@ -94,7 +94,7 @@ follows their shape: the idea, why it holds, what it gives up, and when it does 
 - **One word for one thing.** A thing takes the word [the glossary](start/glossary.md) gives
   it, and only that word. A new word is glossed where it first appears and gets a glossary
   entry. The repository is a "method" made of "chapters", never a "doctrine", a "corpus" or a
-  "playbook"; the chapter file names predate this rule.
+  "playbook".
 - **No stock moves.** No maxim to close a paragraph, and no "not X but Y" unless someone
   claimed X. None of "the single most", "genuinely", "worth internalizing" or "load-bearing".
   No opening or closing paragraph pasted from another page.

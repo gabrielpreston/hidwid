@@ -39,7 +39,7 @@ perfectly safe fleet that you have nonetheless lost the ability to steer, becaus
 reports has drifted out of your reach, or because you're spending drawing-board rigor on
 throwaway tooling and shipping invariants on vibes.
 
-It is project-agnostic doctrine drawn from a working implementation, where one developer
+It is project-agnostic method drawn from a working implementation, where one developer
 directs up to a few concurrent agent sessions against a single codebase. It names the things
 a setup must supply for itself, such as a report format, a merge-gate command or a trust flag, and
 leaves each value to you. The *What you supply* section near the end collects them in one
@@ -233,7 +233,7 @@ agent **loosening its own constraints from an ambiguous cue.** The archetype —
 friction in passing, and the agent reads that as license to edit the very guard that was
 constraining it. *Noting friction is not authorization to loosen the guard.*
 
-The reason it is categorical and not just discouraged: every other failure in this corpus is
+The reason it is categorical and not just discouraged: every other failure in this method is
 caught downstream — the gate rejects the broken commit, the refuter catches the wrong diff, the
 lock serializes the race. An agent that can widen its own permissions has, in principle, a path
 to disable the very mechanisms that catch everything else. So the correction is not proportionate

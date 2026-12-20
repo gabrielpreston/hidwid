@@ -1,4 +1,4 @@
-# Rule-authoring doctrine: evidence it, form it, enforce it
+# Rule-authoring method: evidence it, form it, enforce it
 
 > **In one line.** A rule earns its place three ways — it prevents a *named real
 > failure*, it takes the *form* its failure responds to, and when it is correct but
@@ -17,20 +17,20 @@ the behavior you wanted.
 
 ---
 
-This is the **meta-doctrine**: rules about authoring rules. Most of the corpus tells you
+This is the **meta-method**: rules about authoring rules. Most of the method tells you
 *what* discipline to enforce; this tells you how to write the enforcement so it actually
 holds, because a rule is not free. Every always-loaded rule is re-read every turn — the
-per-turn context tax the [cost-hygiene doctrine](./cost-hygiene.md) measures — so
+per-turn context tax the [cost-hygiene chapter](./cost-hygiene.md) measures — so
 a rule that doesn't pull its weight isn't neutral, it is standing cost. The three parts
 below are the three ways a rule earns that cost back: it must prevent a *real* failure
 (Part 1), it must be *shaped* for the kind of failure it targets (Part 2), and if it is
 right yet still skipped it must be *hardened* against the rationalization that skips it
-(Part 3). Part 2 also explains the corpus's own split — the engineering gates are
+(Part 3). Part 2 also explains the method's own split — the engineering gates are
 prohibitions, the anti-slop docs are recipes — as no accident.
 
 Where it points at a concrete rubric it borrows the [anti-slop](../domains/prose-anti-slop.md)
 chapter's failure-mode rubric; otherwise it asks you to supply nothing, because the
-doctrine is judgement, not configuration.
+chapter is judgement, not configuration.
 
 ---
 
@@ -171,9 +171,9 @@ takes, each drawn from a real conversion of a backfiring prohibition:
   with the template the good note follows; the banned phrasings move into a parenthetical
   *example* of what the template excludes.
 
-### This is why the corpus has two rule families
+### This is why the method has two rule families
 
-The split is visible across the whole corpus, and it is the strongest evidence the
+The split is visible across the whole method, and it is the strongest evidence the
 classification is real rather than stylistic. The **prohibition family** — the
 engineering gates, the layer-boundary lint, the harness permission rules — targets
 discipline failures and is (or could be) mechanically enforced. The **recipe family** —
@@ -229,14 +229,14 @@ simulate ahead of time. Quality, not weight.
 
 ## What you supply
 
-Almost nothing, by design — the doctrine is a set of judgements, not configuration. Its
-one borrowed value, the failure-mode rubric, chains to the prose doctrine below, and an
+Almost nothing, by design — the chapter is a set of judgements, not configuration. Its
+one borrowed value, the failure-mode rubric, chains to the prose chapter below, and an
 agent can trace that link during the adapt pass that [`start/overview.md`](../start/overview.md)
 describes.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
-| The failure-mode rubric | Your shaping-failure recipe, defined in the [prose anti-slop doctrine](../domains/prose-anti-slop.md): the recipe family Part 2 sends shaping failures to (e.g. an anti-slop structural rubric). |
+| The failure-mode rubric | Your shaping-failure recipe, defined in the [prose anti-slop chapter](../domains/prose-anti-slop.md): the recipe family Part 2 sends shaping failures to (e.g. an anti-slop structural rubric). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 

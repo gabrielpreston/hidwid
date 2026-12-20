@@ -166,7 +166,7 @@ more than the malformed marker ever would.
 So: report unparseable markers by path and line, report the pinned-behind set oldest-first,
 say plainly how many are records rather than obligations, and let the human decide. The
 value is in the **surfacing**, not in the enforcement — this is one of the cases where the
-corpus's general preference for mechanical enforcement is correctly overridden.
+method's general preference for mechanical enforcement is correctly overridden.
 
 ---
 

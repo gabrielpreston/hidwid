@@ -1,6 +1,6 @@
-# Start here: what this corpus is and how it fits together
+# Start here: what this method is and how it fits together
 
-> **In one line.** A working playbook for running a real software project where one
+> **In one line.** A working method for running a real software project where one
 > person directs a team of AI coding agents — the mechanisms that keep that fast and
 > the reasons each one earns its place.
 
@@ -20,12 +20,12 @@
 > and CI is the GitHub Actions workflow that re-runs the gate on push.
 >
 > That is what every chapter reads like once its values are supplied. To get the same
-> thing for *your* stack, hand the corpus to a coding agent and have it work out the
+> thing for *your* stack, hand the method to a coding agent and have it work out the
 > values your project must supply — then check its work against the example above,
 > because an agent will cheerfully invent a value it could not infer. A prompt to adapt:
 >
-> > Read this doctrine corpus — `start/overview.md` first, then `adapting.md`, then
-> > the chapters they point to. It is an abstract, project-agnostic playbook for
+> > Read this method — `start/overview.md` first, then `adapting.md`, then
+> > the chapters they point to. It is an abstract, project-agnostic method for
 > > directing AI coding agents, and each chapter names things a project must supply for
 > > itself. Work out the values this project must supply: read my repo first, and ask me
 > > only what you cannot infer from it. Then give me (1) a table of the values this
@@ -72,10 +72,10 @@ itself is wrong — so fixes pile up while the real cause stays put.
 None of this was designed up front. I knew the shape I was after, not the rough edges —
 those turned up by running into them. The improvements that held came from noticing the same
 pain surface again and again, and forcing the work back to first principles instead of taking
-the next plausible patch. Most of what is in this corpus started there: a recurring pain,
+the next plausible patch. Most of what is in this method started there: a recurring pain,
 rethought from the whole problem down to its root, and closed off so it stops coming back.
 
-That is what this corpus is — a way to run a fleet of AI agents in parallel like a small
+That is what this method is — a way to run a fleet of AI agents in parallel like a small
 studio, safe enough to walk away, honest enough to know it's working.
 
 Two ideas in it are worth handing to anyone doing this kind of work, and both come down to
@@ -100,7 +100,7 @@ around it.
   tell the difference instead of guessing. It keeps the system honest with you about which
   of its own defenses are still doing something.
 
-The rest of the corpus is the machinery those two ideas need to actually run — how a
+The rest of the method is the machinery those two ideas need to actually run — how a
 session starts and ends, how work is claimed so two agents never grab the same thing, how
 parallel copies of the repo merge back without corrupting each other, when to spawn a
 team of agents versus do it yourself, and how to keep the codebase correct when the
@@ -111,7 +111,7 @@ tool to install and not a product. Each mechanism is written with its reasoning 
 incident that drove it attached, so you can judge whether it fits your situation before
 you adopt it, and skip the ones that don't. Everything specific to the source project is
 left out, and each chapter names instead what your project must supply in its place, so
-the doctrine around it lifts cleanly into a project of your own.
+the method around it lifts cleanly into a project of your own.
 
 If you direct AI agents on a codebase and have felt the coordination cost start to bite
 — merge collisions, lost context between sessions, work you can't account for — the
@@ -119,7 +119,7 @@ chapters below are the defenses, each with the incident that drove it.
 
 ## The big ideas
 
-Nine ideas carry the whole corpus. Everything in the individual chapters is one of
+Nine ideas carry the whole method. Everything in the individual chapters is one of
 these made concrete. Read these nine and you have the shape; descend into a chapter
 when you need the mechanism. The first seven are the supervised, present-lead core; the
 last two carry the unattended-fleet frontier — read them last, when leaving agents to run
@@ -194,13 +194,13 @@ instead of an invisible omission.
 [working with the harness](../practice/claude-code-harness.md) (the hooks that keep the gate
 alive), the [debugging discipline](../practice/debugging-discipline.md) (the four phases and
 the three-fix stop as procedure over reflex), and the
-[rule-authoring doctrine](../practice/rule-authoring.md) (evidence a rule's failure, match its
+[rule-authoring chapter](../practice/rule-authoring.md) (evidence a rule's failure, match its
 form, and harden it only where it's skipped).
 
 ### 6. Measured, attributed cost
 
 A fleet of agent sessions spends real money, and that spend evaporates from view the
-moment a session ends. Doctrine you can't measure is unfalsifiable — you can't tell a
+moment a session ends. A method you can't measure is unfalsifiable — you can't tell a
 discipline that pays for itself from ceremony that doesn't. So every session leaves a
 cost trace attributed to its ticket and branch through one shared capture point, and the
 standing context every session re-reads is kept on a budget so it can't grow unnoticed.
@@ -219,7 +219,7 @@ to concur with it.
 [template](../domains/stakeholder-persona-template.md), and in
 [frontend anti-slop](../domains/frontend-anti-slop.md) and
 [prose anti-slop](../domains/prose-anti-slop.md) — whose recipe-shaped form the
-[rule-authoring doctrine](../practice/rule-authoring.md) explains (Part 2).
+[rule-authoring chapter](../practice/rule-authoring.md) explains (Part 2).
 
 ### 8. Bounded autonomy under a constitutional floor
 
@@ -308,7 +308,7 @@ doesn't meet them.) Read either first; they're built to be read together.
 
 ---
 
-New to the corpus? You're in the right place — descend into a chapter from the map above
+New to the method? You're in the right place — descend into a chapter from the map above
 when its problem is yours. Adapting it to your project? Every decision is gathered in
 [`adapting.md`](../adapting.md); how this repository is checked and tagged is in
 [`maintaining.md`](../maintaining.md), and what hidwid-tools implements of each chapter is in

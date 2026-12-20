@@ -5,13 +5,13 @@
 > gathered in one place.
 
 Read this when you are adapting the method, not when you are learning it. New to the
-corpus? Start at [`start/overview.md`](start/overview.md) instead. Each chapter names the things it
+method? Start at [`start/overview.md`](start/overview.md) instead. Each chapter names the things it
 asks a project to supply, most of them in a *What you supply* section near its end; this
 page gathers those decisions by concern, and each group links the chapter that explains
 it. It gives no answers. The right value is your project's, and the reasoning behind each
 choice lives in the chapter, not here.
 
-**Two ways through it.** Settle the decisions by hand, or hand the corpus to a coding agent
+**Two ways through it.** Settle the decisions by hand, or hand the method to a coding agent
 with the prompt at the top of [`start/overview.md`](start/overview.md) and have it propose a value for
 each one against your repo. Either way, check the result against this page: an agent will
 invent a value it could not infer, and this list is where you catch one.
@@ -39,7 +39,7 @@ credential can push the trunk directly can still go around the land, a gap
 [promises versus mechanisms](principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
 states openly.
 
-**Version control.** The corpus assumes git. [`start/fit.md`](start/fit.md)'s
+**Version control.** The method assumes git. [`start/fit.md`](start/fit.md)'s
 [when this fits](start/fit.md#when-this-fits-and-when-it-doesnt) section says what a
 different system has to supply: its own atomic primitive, verified before you trust the
 claim model not to hand one item to two agents.

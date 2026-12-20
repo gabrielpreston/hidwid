@@ -1,6 +1,6 @@
 name: check
 
-# The corpus's gate: scripts/check.sh on every pull request and every push to main. Branch
+# The method's gate: scripts/check.sh on every pull request and every push to main. Branch
 # protection on main requires this job's check, named "check", with no bypass, and requires the
 # branch to be up to date with main first, so a PR checked against a stale base cannot merge.
 # The controls run first, so an arm that has gone vacuous fails here instead of passing every
