@@ -25,4 +25,3 @@ session-lifecycle-doctrine.md
 stakeholder-persona-guide.md
 stakeholder-persona-template.md
 work-item-curation-doctrine.md
-worktree-git-workflow-doctrine.md
