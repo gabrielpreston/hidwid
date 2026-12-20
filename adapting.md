@@ -82,10 +82,11 @@ against, the resume section that holds a multi-session handoff, and the decompos
 keywords the designing-to-ready gate scans for. Curation carries the same spec and intent
 pair over from the backlog chapter.
 
-**The priority ceiling.** Decide the highest priority validation accepts. The backlog
-chapter notes that in its reference implementation most of these values are hardcoded
-constants, so changing one is a source edit; it advises centralizing them into one config
-object only if you expect them to vary from one deployment to the next.
+**The priority buckets.** Decide the few ordered values an item's priority may take, and
+which one an item with no priority ranks at. The backlog chapter leaves it to your
+implementation whether these values live as constants in the source or in a config
+object; it advises one config object only if you expect them to vary from one
+deployment to the next.
 
 **The session's verbs.** Decide your router flows (at least the start and close pair), the
 next-and-claim verb that picks and claims in one step, the deterministic rule that turns an
