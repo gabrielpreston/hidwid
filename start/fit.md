@@ -18,6 +18,9 @@ what still transfers, what doesn't, and why.
   a local ref). Agents spread across machines, or a cloud fleet with no shared disk, need
   different primitives for all three. The *ideas* — isolate work, serialize the merge,
   probe liveness — carry; the *implementations* don't.
+  The method has run across several hosts by keeping one writer: one host owns the board,
+  the others send it board work as requests, and each machine's merge-lock covers only its
+  own checkout.
 - **Version control — git, and its atomic ref-creation.** Claiming a work item leans on
   git's exclusive-create (`O_CREAT|O_EXCL`) ref semantics on a local filesystem, so
   exactly one session wins a race for the same ticket. A different VCS, or git reached
@@ -42,12 +45,12 @@ what still transfers, what doesn't, and why.
   bill and judge whether a session paid for itself. A shared key across a team, or spend
   routed through procurement with no per-session visibility, removes the signal the whole
   cost-hygiene chapter feeds on.
-- **Merge — direct-to-trunk, not pull-request-gated.** The worktree + merge-lock flow *is*
-  the review ceremony; it merges branches straight to the trunk. If your shop *requires*
-  pull requests — enforced branch protection, required reviewers — the merge mechanics
-  don't apply as written; that's a structural mismatch, not a tuning knob. If PRs are your
-  habit but not enforced, it's an adaptation: keep the human-as-lead as the reviewer and
-  add a PR step to the close gate.
+- **Merge: direct to the trunk, not gated by pull request.** Branches merge straight to the
+  trunk, and the checks and the agent review happen before that merge, not in a pull
+  request. Where pull requests are required (enforced branch protection, required
+  reviewers), the merge mechanics do not apply as written; that is a structural mismatch,
+  not a tuning knob. Where pull requests are a habit and not a rule, it is an adaptation:
+  add the pull request as one more step before the land.
 
 These limits also show up in the chapters, at the mechanism level — the merge-lock chapter
 notes its single-machine assumption, the claim-liveness section notes its single-

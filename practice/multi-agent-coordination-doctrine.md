@@ -240,7 +240,9 @@ Design-heavy work gets reviewed at two distinct gates, not one pass at the end:
 - **Wave 2 — before integrating.** An implementation review *before* the lead merges the
   agents' work together.
 
-Skip whichever wave the work doesn't need (a mechanical sweep needs neither). Pick
+Wave 1 is sized to the design, and a mechanical sweep needs none. Wave 2 is not skipped:
+every land gets a review by an agent that did not write the change, a promise the lead
+keeps ([size the ceremony to the change](../principles/size-the-ceremony.md)). Pick
 reviewers whose scope overlaps the surface under change, not a fixed list. Apply the
 serious findings without re-asking; the point of the gate is to act on it.
 

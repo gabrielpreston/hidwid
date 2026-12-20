@@ -54,8 +54,8 @@ the divergent, coverage-seeking front and the convergent, disproving back.
 most sessions, and that it is a different skill from adjudication, so there is a case for
 choosing its tier for range rather than reusing the back's.
 
-**The promote gate.** Decide the point in your work-item lifecycle where a proposal stops
-being cheap to change. The review-stances chapter puts the coverage review there: earlier,
+**The mark-ready step.** Decide the point in the work-item lifecycle where a proposal
+stops being cheap to change, which is where refinement marks an item ready. The review-stances chapter puts the coverage review there: earlier,
 there is nothing to be blind about; later, its findings are expensive.
 
 **The family and the version probe.** Decide the thing whose version makes a claim
@@ -81,7 +81,7 @@ minting and validation read), the directory active items live in, and the shippe
 directory an item moves to once, at close. The id prefix is not the commit-type prefix that
 [`start/overview.md`](start/overview.md)'s worked example names; keep the two apart.
 
-**The section names.** Decide the spec and intent section headings the promotion gates fire
+**The section names.** Decide the spec and intent section headings the stage checks fire
 against, the resume section that holds a multi-session handoff, and the decomposition
 keywords the designing-to-ready gate scans for. Refinement carries the same spec and intent
 pair over from the backlog chapter.

@@ -40,7 +40,7 @@ attack and attacking it is a full job.
 
 What you supply is the divergent model and the convergent model (the model tier you
 reach for at each end — they need not be the same, and there is a case below for making
-them different), and the promote gate (the point in your work-item lifecycle where a
+them different), and the mark-ready step (the point in the work-item lifecycle where a
 proposal stops being cheap to change).
 
 ---
@@ -95,7 +95,7 @@ distinct step rather than "one more reviewer."
 Four properties, all needed at spawn time. Getting any one wrong quietly degrades the pass
 into an ordinary review.
 
-**Trigger.** The promote gate — the moment a proposal has a concrete shape but is not
+**Trigger.** The mark-ready step, the moment a proposal has a concrete shape but is not
 yet locked. Earlier and there is nothing to be blind about; later and the findings are
 expensive. It fires **once per work item**; record that it fired, so a second session does
 not re-run it and read the duplicate agreement as confirmation.
