@@ -407,8 +407,10 @@ can be autonomous at all:
   without regressing a prior one. A single refuter objection blocks a loosening absolutely, with
   no escalation path.
 - The **constitutional floor is checked before the panel even votes** — a floor-touching
-  amendment is rejected pre-vote, fail-closed. The quorum evolves the contract *within* the
-  floor; it can never vote the floor open.
+  amendment is rejected pre-vote, fail-closed. That check reads the amendment's text, so it is
+  a tripwire: it catches the literal floor-touching amendment. The quorum evolves the contract
+  *within* the floor; what keeps it from voting the floor open is that the floor has no
+  programmatic writer, not the check.
 - Every amendment is recorded with its provenance, and any of them can be **vetoed or rolled
   back in one step** — the deadman switch. The human is *informed* of a staged loosening (with
   the diff and the incidents behind it) and can veto; they are not asked in advance. Post-hoc
@@ -425,10 +427,11 @@ grant goes live — is built and wired but has **not** been exercised against a 
 And the loop is not, today, the dominant cost of running the fleet: that remains the merge
 ceiling from idea #9, where completed work waits for a human. Treat this section as a design you
 can adopt and a direction whose safety comes from its construction, for what that construction
-covers: no amendment that touches the floor reaches a vote, and no loosening goes live without
-being staged and proven first. Its *loosening half remains exercised-but-early*. Lean on it less than on the
-floor and the supervision model — those are far more heavily exercised, though, like everything
-here, still a snapshot open to revision as new incidents land.
+covers: no loosening goes live without being staged and proven first, and no programmatic
+writer can move the floor. The pre-vote floor check is a tripwire on top of that, catching the
+literal floor-touching amendment. Its *loosening half remains exercised-but-early*. Lean on it
+less than on the floor and the supervision model — those are far more heavily exercised,
+though, like everything here, still a snapshot open to revision as new incidents land.
 
 ---
 
