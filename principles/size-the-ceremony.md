@@ -42,8 +42,7 @@ which still earn their place. The rules below size the ceremony to what the chan
 In the system these rules come from, review rounds on two work items churned, and each round
 traced back to one premise; a plain rename grew review rounds sized for a hazard. More rounds
 on one premise find more of the same, and the fix belongs to the premise. The aim behind the
-rules is not to overengineer either a problem or its solution. In that system the weekly
-usage allowance is also reserved for a different project, the main one.
+rules is not to overengineer either a problem or its solution.
 
 ## What it gives up
 

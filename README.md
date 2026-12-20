@@ -60,6 +60,9 @@ filing to merge at three depths. From there, the spine is **session-lifecycle** 
 one gate out) and **backlog-system** (what the lifecycle operates on); the rest are
 independent and read in any order.
 
+The four principles, listed in the table after the two on-ramps, are short pages that
+state the positions the chapters rest on. They read best after the overview.
+
 An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 [`AGENTS.md`](AGENTS.md), which says what to read before changing this repository.
 
@@ -67,6 +70,10 @@ An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 |---|---|---|
 | [`start/overview.md`](start/overview.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter → idea, the one reading-path; the [glossary](start/glossary.md) and the [fit page](start/fit.md) sit beside it | You're new to the corpus, or want the shape before the mechanisms |
 | [`start/day-in-the-life.md`](start/day-in-the-life.md) | The companion on-ramp: one concurrent-session slice — start to finish — retold at three depths (happy path → what held it up → failing safely); doubles as a story-shaped index into the chapters | You've read OVERVIEW's parts and want to watch them run together under load |
+| [`principles/gate-is-the-product.md`](principles/gate-is-the-product.md) | A principle: in a system that admits machine-produced work, the part that decides what may land is the thing being built | After the overview, before the chapters |
+| [`principles/promises-and-mechanisms.md`](principles/promises-and-mechanisms.md) | A principle: each rule says whether a mechanism, a tripwire or a promise holds it, and what a promise costs | After the overview, before the chapters |
+| [`principles/size-the-ceremony.md`](principles/size-the-ceremony.md) | A principle: the review a change gets matches what the change is, and review stops when its rounds repeat | After the overview, before the chapters |
+| [`principles/careless-agent-threat-model.md`](principles/careless-agent-threat-model.md) | A principle: the gate and the guards are built to stop careless agents, and deliberate subversion by an agent running as the same user is out of scope, and disclosed | After the overview, before the chapters |
 | [`practice/session-lifecycle-doctrine.md`](practice/session-lifecycle-doctrine.md) | The session spine: a multi-flow entry router, the ordered ready-check, the close-out gate, multi-session pause/resume | You're designing how a session starts, hands off, and ends |
 | [`practice/backlog-system-doctrine.md`](practice/backlog-system-doctrine.md) | File-per-work-item backlog: state in frontmatter, claims as exclusive-create git refs, the stage machine + decomposition gate, typed parent items | You need a concurrent-safe backlog without a server or DB |
 | [`practice/work-item-curation-doctrine.md`](practice/work-item-curation-doctrine.md) | The per-item procedure that makes an item ready to build: nine steps, abstain-as-success-state, the four claim types a constructed spec gets wrong, and why the census runs before the mechanism | An item is a one-line intent and needs a defensible decision about whether it is ready to be worked |
@@ -112,12 +119,9 @@ mechanism into your own project.
 
 This is the **doctrine**, not the implementation. Deliberately excluded:
 
-- **The runnable backlog tool (`bl`) and its scripts.** They are tightly coupled to
-  the source project (its id prefixes, paths, and harness). The `backlog-system` and
-  `worktree-git-workflow` files document the tool's *contract* and structure so you
-  can build or port one; the code itself is not the export target. A concrete
-  implementation lives in a separate tools repository, hidwid-tools, and
-  [`implementations.md`](implementations.md) maps what it does for each chapter.
+- **The runnable tools.** They live in hidwid-tools, a separate repository, and
+  [`implementations.md`](implementations.md) maps what they do for each chapter. The
+  chapters here describe what such a tool must guarantee, not how that one is built.
 - **Project-specific content** — game/domain nouns, design specifics, and any one
   product's surfaces. Where a worked example was unavoidable it's generic.
 
