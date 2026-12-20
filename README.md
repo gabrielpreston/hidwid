@@ -89,13 +89,13 @@ independent and read in any order.
 
 ## What your project supplies
 
-No chapter assumes your stack. Where a mechanism needs something only your project can
-provide — its base branch, its linter, the prefix its work-item ids carry, the command
-that validates a commit — the chapter names that thing and leaves the value to you. The
-doctrine around each name is meant to be lifted **verbatim**; you supply the concrete
-value from your own project. Each file ends with its own *parameterization* / *adapt
-this* section listing what it asks you to supply and where each one binds in a reference
-implementation.
+No chapter assumes your project's specifics. Where a mechanism needs something only your
+project can provide — its base branch, its linter, the prefix its work-item ids carry,
+the command that validates a commit — the chapter names that thing and leaves the value
+to you. The doctrine around each name is meant to be lifted **verbatim**; you supply the
+concrete value from your own project. Each file ends with its own *parameterization* /
+*adapt this* section listing what it asks you to supply and where each one binds in a
+reference implementation.
 
 One of these recurs everywhere: **the gate**, your validate step (lint, typecheck and
 test), defined in the engineering doctrine and referenced across the corpus. Decide once

@@ -355,8 +355,8 @@ it's load-bearing; this is the quick reference.
   per concurrent session.
 - **Trunk / base branch** — the shared branch sessions sync from and merge back into
   (e.g. `main`).
-- **Land** — reach the trunk through the gate, either as a merged branch or as a small
-  commit made straight on the trunk, the way a newly filed work item does.
+- **Land** — reach the trunk under the merge-lock, either as a branch merged back once the
+  gate has passed, or as a newly filed work item cherry-picked there on its own commit.
 - **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
   the one moment concurrency must be funnelled to one writer.
 - **Liveness** — the probe that tells a dead session's abandoned claim from a live
