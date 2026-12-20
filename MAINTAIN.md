@@ -1,6 +1,6 @@
 # Maintaining this corpus
 
-This doctrine is a **snapshot**, not a live mirror. It was extracted from a working
+This doctrine is a **snapshot**, not a live mirror. It was drawn from a working
 project's operating rules at a point in time, genericized, and published for others
 to read. It does **not** track every change to those source rules — a
 per-source-change sync obligation would be overkill for a secondary shareable.
@@ -11,7 +11,7 @@ otherwise.
 
 ## The source is retired
 
-The working project this corpus was extracted from is retired, and so is its `doctrine/`
+The working project this corpus was drawn from is retired, and so is its `doctrine/`
 directory. The refresh-from-source steps below record how the snapshots up to `v2026-09`
 were made; they are no longer a live procedure. This repository is now where the method is
 written, a separate tools repository (private for now) implements it, and the rework under
@@ -20,9 +20,11 @@ way replaces those steps.
 ## The gate
 
 `scripts/check.sh` is the consistency check of step 7 below, as code: links and anchors
-across directories, backticked filenames, glossary terms, chapter headers, and slot markers.
-CI runs it, with its controls, on every pull request and every push to `main`; on a pull
-request it also runs `--against` the base branch, so the slot-exempt list only shrinks.
+across directories, backticked filenames, glossary terms, chapter headers, and slot markers
+(the double angle quotes of the notation the chapters used to write), which it now refuses in
+every file. CI runs it, with its controls, on every pull request and every push to `main`; on
+a pull request it also runs `--against` the base branch, so the slot-exempt list, now empty,
+cannot grow back.
 
 Every fresh clone must install the personal-content scan before its first push, from the
 clone's root: `scripts/install-hook`. Nothing installs it automatically, and a clone without
@@ -53,7 +55,7 @@ the stakes.
 ## Refresh-before-publish checklist
 
 1. **Find what landed since the last snapshot.** Identify the date/commit the corpus
-   was last frozen (the previous publish, or the extraction). List the work items and
+   was last frozen (the previous publish, or the first snapshot). List the work items and
    commits to the source operating rules since then:
 
    ```bash
@@ -67,8 +69,8 @@ the stakes.
 2. **Triage each change against the genericization bar.** For every change, ask: *is
    this a transferable doctrine shift, or project-specific detail?*
    - **Transferable** (a new invariant, a changed model, a hard-won gotcha that any
-     team would hit) → port it into the matching corpus file, in generic `«slot»`
-     form.
+     team would hit) → port it into the matching corpus file in generic form, naming
+     what a project must supply instead of writing in your own value.
    - **Project-internal** (tool internals, a renamed local path, a one-off) → skip it,
      and note below the bar that you consciously skipped it (so the next refresh
      doesn't re-litigate).
@@ -84,20 +86,14 @@ the stakes.
    "type *contract*", a persona *roster*) are fine — judge by whether a reader
    outside your project would be confused or would just read it as the common term.
 
-4. **Re-check the slot inventory.** If you added or changed slots, update:
-   - the **per-file** parameterization / "adapt this" section in the file you touched, and
-   - the **consolidated table** in [`PARAMETERIZATION.md`](PARAMETERIZATION.md).
+4. **Re-check `adapting.md`.** If you added or changed something a project must supply,
+   update:
+   - the **What you supply** section of the file you touched, if it has one, and
+   - the matching paragraph in [`adapting.md`](adapting.md).
 
-   List every slot and confirm each appears in the consolidated table:
-
-   ```bash
-   grep -rho "«[^»]*»" *.md | sort -u
-   ```
-
-   The `stakeholder-persona-template.md` inline `«…»` placeholders are **authoring
-   prompts, not deployment config** — they are deliberately omitted from
-   [`PARAMETERIZATION.md`](PARAMETERIZATION.md) (see its opening note), so expect them in
-   this list and do not chase them as missing table rows.
+   The `stakeholder-persona-template.md` angle placeholders are **authoring prompts, not
+   decisions an adopter makes**, so [`adapting.md`](adapting.md) deliberately leaves them
+   out; do not chase them as missing paragraphs.
 
 5. **Re-read the navigation table.** If you added, removed, or retitled a file,
    update the navigation table and the "read it when" column in the README.
@@ -130,7 +126,7 @@ the stakes.
    ```bash
    # (a) every chapter has the four required header elements (the §6 set: In one line,
    #     TL;DR, Read this when, Big ideas). The roster is the chapters only — OVERVIEW.md,
-   #     PARAMETERIZATION.md, and A-DAY-IN-THE-LIFE.md are sibling on-ramps (see §6), not
+   #     adapting.md, and A-DAY-IN-THE-LIFE.md are sibling on-ramps (see §6), not
    #     chapters: they carry the `> **In one line.**` lead but deliberately omit the
    #     chapter header, so they are excluded here by design rather than flagged MISSING.
    for f in *-doctrine.md stakeholder-persona-guide.md stakeholder-persona-template.md; do

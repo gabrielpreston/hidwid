@@ -6,5 +6,4 @@
 # exempt file holding more markers than at the base. So the list only shrinks: the prose
 # rewrite removes each file's markers and its line in the same change, and when the list is
 # empty the check refuses every slot marker everywhere.
-MAINTAIN.md
 PARAMETERIZATION.md
