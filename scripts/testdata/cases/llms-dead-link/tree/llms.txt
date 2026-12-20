@@ -1,0 +1,6 @@
+# Fixture corpus
+
+> The root llms.txt is a page of links, so the LINK arm reads it too.
+
+- [The overview](start/overview.md): live.
+- [A moved page](start/moved.md): dead.

@@ -259,8 +259,9 @@ END {
 	load_list("scripts/external-names.txt", external)
 	nex = load_list("scripts/slot-exempt.txt", slotexempt)
 
+	# The pages: every Markdown file, and the root llms.txt, which is a page of links.
 	for (i = 1; i <= nfile; i++)
-		if (file[i] ~ /\.md$/) { nmd++; scan(file[i]) }
+		if (file[i] ~ /\.md$/ || file[i] == "llms.txt") { nmd++; scan(file[i]) }
 	for (i = 1; i <= nl; i++) check_link(i)
 	for (i = 1; i <= nn; i++) check_name(i)
 
