@@ -20,8 +20,9 @@ invent a value it could not infer, and this list is where you catch one.
 
 **The gate.** Decide the checks a branch must pass to land, declare them in one place read
 from the trunk, and decide where they also run early: at session start and before close.
-Every chapter that names the gate means this one definition, so decide it once. [Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes
-in it and why the cheapest check runs first, and
+Every chapter that names the gate means this one definition, so decide it once.
+[Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes in it
+and why the cheapest check runs first, and
 [measurement discipline](practice/measurement-discipline-doctrine.md) warns that the gate keeps
 passing while an instrument a decision rests on is wrong.
 
@@ -55,8 +56,9 @@ most sessions, and that it is a different skill from adjudication, so there is a
 choosing its tier for range rather than reusing the back's.
 
 **The mark-ready step.** Decide the point in the work-item lifecycle where a proposal
-stops being cheap to change, which is where refinement marks an item ready. The review-stances chapter puts the coverage review there: earlier,
-there is nothing to be blind about; later, its findings are expensive.
+stops being cheap to change, which is where refinement marks an item ready. The
+review-stances chapter puts the coverage review there: earlier, there is nothing to be
+blind about; later, its findings are expensive.
 
 **The family and the version probe.** Decide the thing whose version makes a claim
 perishable (your harness, your model tier, your platform) and how you read the version

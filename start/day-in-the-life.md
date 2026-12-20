@@ -137,14 +137,14 @@ an assumption the spec rests on cannot hold. This failure has no tidy catch. No 
 probe repairs a wrong plan. The land review would read the diff against the same spec,
 and the land would grade the branch with the checks the trunk declares, which test what
 was built, not whether it was the right thing to build; pushing through would bury the
-problem in landed code. So D stops. It does not push through or quietly invent a workaround; it tells the human what
-is wrong and lets the one holder of judgement decide. That has a cost: the session may end
-with nothing landed, the item sent back to be refined again, and the spend on the attempt
-written off. The same posture holds when a test D did not write fails, which D owns rather
-than steps over, and when a partial migration cannot be made safe, where the branch is
-paused and left unlanded rather than forced onto the trunk to keep the afternoon looking
-clean. Failing safely buys a green trunk and a true account for the next session, and pays
-for them with the work that did not land.
+problem in landed code. So D stops. It does not push through or quietly invent a
+workaround; it tells the human what is wrong and lets the one holder of judgement decide.
+That has a cost: the session may end with nothing landed, the item sent back to be refined
+again, and the spend on the attempt written off. The same posture holds when a test D did
+not write fails, which D owns rather than steps over, and when a partial migration cannot
+be made safe, where the branch is paused and left unlanded rather than forced onto the
+trunk to keep the afternoon looking clean. Failing safely buys a green trunk and a true
+account for the next session, and pays for them with the work that did not land.
 
 The first two tellings skip this layer. The method cannot. It does not claim that nothing
 fails. It claims that when something fails, the failure is visible, the work is

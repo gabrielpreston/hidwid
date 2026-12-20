@@ -45,7 +45,8 @@ frontend-anti-slop files still pay rent.
 single developer on a local machine, one shared git checkout, git worktrees, and
 direct-to-trunk merges. It has since run across several hosts by keeping one writer: one
 host writes the board, the others send it board work as requests, and each machine's
-merge-lock covers only its own checkout. Teams, cloud agents without a shared filesystem, a non-git VCS,
+merge-lock covers only its own checkout.
+Teams, cloud agents without a shared filesystem, a non-git VCS,
 or a PR-required merge model each break one or more of those assumptions — sometimes as a
 clean adaptation, sometimes as a structural mismatch. **[`start/fit.md`](start/fit.md#when-this-fits-and-when-it-doesnt)**
 walks each axis with what transfers and what doesn't; read it before you adopt the

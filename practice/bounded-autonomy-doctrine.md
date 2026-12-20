@@ -98,7 +98,8 @@ real but early, and gets a clearly-marked frontier section rather than equal bil
 The companion chapter's constitution (git writes on an agent's own branch only, protected
 files, context in the spawn prompt) still holds: an unattended session spawns its own
 subagents and inherits all of it. This chapter adds the layer *below* that constitution:
-what the session itself may do when no lead is checking, and what can never be granted to it at all.
+what the session itself may do when no lead is checking, and what can never be granted
+to it at all.
 
 ---
 
