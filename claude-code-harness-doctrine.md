@@ -536,26 +536,6 @@ An agent that has read your harness can instantiate `«symbol-nav»` and
 
 ---
 
-## On packaging these as runnable artifacts
-
-This doc is deliberately scoped to the **portable doctrine** — the principles above
-are useful to any team on a comparable harness. The *runnable* artifacts behind them
-(the goal loop's pure core + stop-hook verifier, the hook scripts, the
-commit-message validator) are the cleanest standalone lifts in the corpus: the
-validator is a near-verbatim lift with almost no per-project wiring, and the goal
-loop's pure core is fully harness-agnostic (IO is injected). Packaging them is
-deferred pending the parent extraction's distribution-shape decision — but the
-evidence points one way worth recording: these surfaces map **1:1 onto the
-plugin layout** of a mature agentic-harness plugin ecosystem (`commands/` +
-`hooks/` directories install verbatim). The one wrinkle a packaging decision must
-resolve is that hooks and commands install *verbatim* while the runnable tooling
-needs per-project config (gate commands, the bypass-sentinel name, directory
-layout) — so a plugin target implies a thin parameterized-config seam *inside* the
-plugin for the tool. Until that decision lands, this prose doctrine stands on its
-own; adopt the principles by hand-filling the slots above.
-
----
-
 ## When to adopt this
 
 These patterns pay off at different points, so reach for each as its pressure
