@@ -21,10 +21,10 @@ How to let **many concurrent worktrees on one repo** sync from a shared base bra
 and merge back into it without corrupting each other — using nothing but git, a few
 small shell scripts, and one lock file. No server, no CI gate, no merge queue.
 
-This is project-agnostic doctrine extracted from a working implementation. Wherever a
-concrete noun appears (a branch name, a directory, an env-var name), it is called out
-as a **`«slot»`** you fill for your own project. The parameterization table near the
-end collects every slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names the
+things a project must supply for itself, such as its base branch, its worktree
+directory and the name of its bypass env var, and leaves each value to you. The *What
+you supply* section near the end collects them in one place.
 
 It is the operational companion to [a file-per-work-item backlog
 system](./backlog-system-doctrine.md). That doctrine owns **who is working on what**
@@ -87,10 +87,10 @@ operation a plain, inspectable shell command a human can run by hand.
 
 | Script | Verb | What it answers |
 |---|---|---|
-| **sync** (`«sync»`) | merge the base branch *in* | "Am I current with the base branch?" |
-| **finalize** (`«finalize»`) | finish an in-progress merge | "Conflicts resolved — commit the merge." |
-| **merge-lock** (`«merge-lock»`) | serialize the merge-back window | "Is anyone else merging into the base right now?" |
-| **reaper** (`«reaper»`) | clean dead worktrees / locks / branches | "What can be safely reclaimed?" |
+| **sync** | merge the base branch *in* | "Am I current with the base branch?" |
+| **finalize** | finish an in-progress merge | "Conflicts resolved — commit the merge." |
+| **merge-lock** | serialize the merge-back window | "Is anyone else merging into the base right now?" |
+| **reaper** | clean dead worktrees / locks / branches | "What can be safely reclaimed?" |
 
 `sync` and `finalize` are a pair: one starts a merge, the other resumes it after
 manual conflict resolution. `merge-lock` wraps the close window so two sessions never
@@ -101,8 +101,8 @@ what crashed sessions left behind.
 
 ## Sync: merge the base branch in, always with a merge commit
 
-The sync script merges the base branch (`«BASE_BRANCH»`, e.g. `main`) into the
-current branch. Two properties are load-bearing:
+The sync script merges the **base branch** (e.g. `main`) into the current branch.
+Two properties are load-bearing:
 
 **Always `--no-ff`.** Even when a fast-forward is possible, force a real merge commit.
 Each sync then becomes a **discrete, addressable commit** — which is what makes the
@@ -118,7 +118,7 @@ the three-step recovery:
 ```
 1. Fix the conflicts in the listed files.
 2. git add <resolved-files>
-3. run «finalize»
+3. run finalize
 ```
 
 The script refuses to start if a merge is already in progress (a stray `MERGE_HEAD`),
@@ -210,14 +210,14 @@ already know is stale), not enforcement. Do not let it be described as the latte
 
 ### Keyed on the worktree, not the branch — and why
 
-The lock file (`«LOCK_DIR»/.merge-lock`, a small JSON blob `{branch, worktree,
-acquired_at}`) lives at the **base repo root** — the one filesystem location every
-worktree shares, resolved by anchoring `git rev-parse --git-common-dir` at the *script's
-own* directory (not the caller's `cwd`) and taking its parent, so the script finds the
-right base repo no matter where it's invoked from. `«LOCK_DIR»` is that shared root, not
-a dedicated lock directory; both `.merge-lock` and an `flock` sentinel (below) sit in
-it. The identity that matters is **the worktree path (`pwd`), not the branch.** The
-branch in the lock is a human-readable label only.
+The lock file (`.merge-lock` in the lock directory, a small JSON blob `{branch,
+worktree, acquired_at}`) lives at the **base repo root** — the one filesystem location
+every worktree shares, resolved by anchoring `git rev-parse --git-common-dir` at the
+*script's own* directory (not the caller's `cwd`) and taking its parent, so the script
+finds the right base repo no matter where it's invoked from. The lock directory is that
+shared root, not a dedicated directory; both `.merge-lock` and an `flock` sentinel
+(below) sit in it. The identity that matters is **the worktree path (`pwd`), not the
+branch.** The branch in the lock is a human-readable label only.
 
 > **Dependency:** the lock scripts use `jq` to read and write the JSON blob, and every
 > read is `jq … 2>/dev/null || echo ""` — so on a machine *without* `jq` the lock
@@ -235,7 +235,7 @@ making the lock decorative exactly when it is needed. The fix is to key liveness
 ### Staleness by timeout, failing closed
 
 A lock is stealable only if its holding worktree directory has **vanished**, or its
-`acquired_at` is older than `«STALE_TIMEOUT»` (default 60 min — sized generously over
+`acquired_at` is older than the **stale timeout** (default 60 min — sized generously over
 the realistic worst-case merge-back window; the long pole is conflict resolution while
 syncing the base in during a close). The timeout is the auto-recovery path for a
 genuinely crashed holder.
@@ -282,17 +282,17 @@ purpose (the source numbers them 1, 2, 3, 3.5, 3.7, 4, 5 — the half-steps were
 later, so don't expect a 1:1 mapping):
 
 1. **Prune stale git worktree refs** (`git worktree prune`).
-2. **Remove orphan directories** — dirs under `«WORKTREE_DIR»` that git no longer
-   tracks.
+2. **Remove orphan directories** — dirs under the worktree directory (e.g.
+   `.claude/worktrees/`) that git no longer tracks.
 3. **Unlock dead-PID locks** — *if* your worktree locks carry a real, mortal PID (see
    the caveat below).
-4. **Kill stale dev-server processes** — an **injected process-kill hook**
-   (`«process-kill»`), not core logic. Omit it if your sessions don't spawn servers.
+4. **Kill stale dev-server processes** — an **injected process-kill hook**, not core
+   logic. Omit it if your sessions don't spawn servers.
 5. **Flag stranded worktrees** — unmerged work with no live owner. **Advisory only,
    never auto-removed**: unmerged commits need human intent to discard. *Detection is
    project-injected* — the source delegates to its backlog tool's `check` verb (which
    reads claim refs); a generic reaper supplies its own stranded-detection or omits the
-   pass. Like `«process-kill»`, this is a hook, not built-in logic.
+   pass. Like the process-kill hook, this is a hook, not built-in logic.
 6. **Remove stale-merged worktrees** — the main event, gated by the guards below.
 7. **Delete merged branches** — branches already contained in the base branch, skipping
    the current branch and any branch an active worktree holds.
@@ -300,17 +300,17 @@ later, so don't expect a 1:1 mapping):
 ### The liveness signal is injectable
 
 Whether a worktree is *alive* is the crux of pass 6, and it is the one piece that is
-**not** generic — it is an **injected liveness callback** (`«liveness»`). A worktree is
-kept iff:
+**not** generic — it is an **injected liveness callback**. A worktree is kept iff:
 
 - the liveness probe reports a **live owner** on its branch, **or**
-- the worktree was created within a **`«GRACE_MINUTES»`** window (default 15 min) —
-  covering a nascent session that hasn't acquired its claim yet.
+- the worktree was created within a **grace window** (default 15 min, measured off the
+  worktree's `.git` mtime) — covering a nascent session that hasn't acquired its claim
+  yet.
 
 In the source implementation the probe maps *branch → in-progress item → claim ref →
 owning session*, then checks that session's heartbeat — in that harness, the mtime of
 the session's transcript file, a harness-specific stand-in for "is this session still
-alive?" Yours will differ; the contract is all that's portable: **`«liveness»(branch) →
+alive?" Yours will differ; the contract is all that's portable: **`<liveness>(branch) →
 live | dead`**, with a grace window for the not-yet-claimed. A dead owner's stale claim
 is cleared as a side effect of the probe (so it stops blocking re-adoption) — though
 only on `--execute`; dry-run omits the clear — and that clearing never by itself removes
@@ -320,7 +320,7 @@ the worktree, which stays behind the data-loss guards.
 
 A worktree is removed only when **all** hold:
 
-- **No commits ahead of the base branch** (`git rev-list «BASE_BRANCH»..branch` is
+- **No commits ahead of the base branch** (`git rev-list <base-branch>..branch` is
   empty) — never discard unmerged work.
 - **Clean tree** (`git status --porcelain` empty) — never discard uncommitted work.
 - **Does not hold the merge lock** — a long close-session lands its merge into the base
@@ -388,7 +388,7 @@ automated close-session flow should *not* re-run that gate. The merged content w
 already validated on the branches being merged; re-validating the merge commit is
 redundant, and these flows predate (or run beneath) the interactive gate.
 
-The seam is a single env sentinel, **`«BYPASS_ENV»`** (e.g. `BL_HOOK_BYPASS=1`): the
+The seam is a single env sentinel, the **bypass variable** (e.g. `BL_HOOK_BYPASS=1`): the
 gate hooks early-exit when it is set, and only the automated git invocations set it
 (`finalize`'s commit, the `bl` lifecycle commits, the close-session merge-and-push). A
 **human's own `git commit` / `git push` never sets it**, so manual work always runs the
@@ -403,33 +403,38 @@ TTY-detection would wrongly bypass them too.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-`«BASE_BRANCH»` is already filled in [`OVERVIEW.md`](OVERVIEW.md)'s worked
-table; hand the rest — `«LOCK_DIR»`, `«liveness»` — to the same agent pass.
+Every project-specific noun in this chapter, in one place. Most are single constants
+at a script top; two are injected callbacks. [`OVERVIEW.md`](OVERVIEW.md)'s worked
+example already supplies a base branch (`main`); hand the rest, such as the lock
+directory and the liveness callback, to the same agent pass its prompt describes.
 
-Every project-specific noun, in one place. Most are single constants at a script top;
-two are injected callbacks.
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The **base branch** | The integration branch sessions sync from and merge back to (e.g. `main`). |
+| The four script names | What you call **sync**, **finalize**, **merge-lock** and **reaper**. |
+| The lock directory | A shared path every worktree sees; it holds both `.merge-lock` and the `.merge-lock-flock` sentinel. The base repo root serves: the parent of `--git-common-dir`, anchored at the script's own directory. |
+| The worktree directory | The directory the worktrees live under (e.g. `.claude/worktrees/`), which reaper passes 2 and 6 read. |
+| The **bypass variable** | The env-var name the commit gate honors as "skip me" (e.g. `BL_HOOK_BYPASS`). |
+| The **stale timeout** | The merge-lock auto-steal age (default 60 min); size it over your worst-case merge-back window. |
+| The liveness timeout | *Separate* from the stale timeout: how stale a session heartbeat may be before the liveness callback calls it dead (e.g. 90 min, the backlog chapter's default). |
+| The **grace window** | Reaper grace for a nascent worktree that has not claimed yet (default 15 min, measured off the worktree's `.git` mtime). |
+| The **liveness** callback | An injected callback, `<liveness>(branch)`: is this branch's owner live? It answers live or dead. |
+| The process-kill hook | Optional. An injected hook that kills a session's stray subprocesses, such as a dev server; supply your server's killer, or omit it. |
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«BASE_BRANCH»` | `main` | the integration branch sessions sync from / merge back to |
-| `«LOCK_DIR»` | base repo root (script-anchored `--git-common-dir`'s parent) | shared path every worktree sees; holds both `.merge-lock` and the `.merge-lock-flock` sentinel |
-| `«WORKTREE_DIR»` | `.claude/worktrees/` | directory the worktrees live under (reaper passes 2 & 6) |
-| `«BYPASS_ENV»` | `BL_HOOK_BYPASS` | env-var name the commit gate honors as "skip me" |
-| `«STALE_TIMEOUT»` | `3600` s | merge-lock auto-steal age; size over your worst-case merge-back window |
-| `«liveness-timeout»` | `bl`'s heartbeat threshold (~90 min) | *separate* from `«STALE_TIMEOUT»`: how stale a session heartbeat may be before `«liveness»` calls it dead |
-| `«GRACE_MINUTES»` | `15` min (measured off the worktree's `.git` mtime) | reaper grace for a not-yet-claimed nascent worktree |
-| `«liveness»(branch)` | `bl claim-liveness` (heartbeat probe) | injected callback: is this branch's owner live? |
-| `«process-kill»` | `kill-stale-vite.sh` (a Vite dev server) | injected hook: kill a session's stray subprocesses — replace with your server's killer (optional) |
-| claim namespace | `refs/claims/«ID»` | already generic — owned by the companion backlog doctrine, unchanged |
+The claim namespace, `refs/claims/<id>`, is already generic: the companion backlog
+doctrine owns it, and it needs no change.
 
 Runtime dependencies of this layer: `bash`, `git`, and `jq` (the lock blob is read/written with `jq`).
 
-The claim model itself — how `«liveness»` finds an owner, how claims are acquired with
-exclusive-create git refs — is **not redefined here.** See *the claim* in the
-[backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
-through the `«liveness»` seam and otherwise treats it as a black box.
+The claim model itself — how the liveness callback finds an owner, how claims are
+acquired with exclusive-create git refs — is **not redefined here.** See *the claim* in
+the [backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
+through the liveness callback and otherwise treats it as a black box.
+
+Every chapter's list, gathered in one place, is in
+[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
 
 ---
 
