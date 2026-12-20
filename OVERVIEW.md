@@ -6,31 +6,29 @@
 
 > **This is written abstract-first, on purpose — and it's meant to be compiled, not
 > read raw.** I think about this work from the general shape down, so that's how it's
-> written: every project-specific noun pulled out into a fill-in-the-blank `«slot»`.
-> That makes it portable, but if you think concrete-first, it's hard to hold in your
-> head — you end up decompressing `«linter»` and `«BASE_BRANCH»` into your own stack on
-> every line. So don't. Here is one chapter's worth of slots already filled in for a
-> plain stack — a solo developer on GitHub Actions, using npm, merging to `main`:
+> written. Each chapter names the things a project must supply for itself, such as its
+> base branch or its linter, and where a chapter still writes one in an older notation,
+> read it as the plain noun it stands for. That makes it portable, but if you think
+> concrete-first, it's hard to hold in your head — you end up translating "the linter"
+> and "the base branch" into your own stack on every line. So don't. Here is one
+> chapter's worth of those values already supplied for a plain stack — a solo developer
+> on GitHub Actions, using npm, merging to `main`. The base branch is `main`. The gate is
+> `npm run lint && tsc --noEmit && npm test`, run before every commit, and the linter it
+> runs is ESLint. The commit-type prefixes are `feat`, `fix` and `infra`. The merge-lock
+> is a local lockfile that serializes merges so two sessions never write `main` at once,
+> and CI is the GitHub Actions workflow that re-runs the gate on push.
 >
-> | `«slot»` | Filled in for this stack |
-> |---|---|
-> | `«BASE_BRANCH»` | `main` |
-> | `«gate»` | `npm run lint && tsc --noEmit && npm test`, run before every commit |
-> | `«linter»` | ESLint |
-> | `«PREFIX»` | `feat` / `fix` / `infra` commit-type prefixes |
-> | `«merge-lock»` | a local lockfile that serializes merges so two sessions never write `main` at once |
-> | `«ci»` | the GitHub Actions workflow that re-runs the gate on push |
->
-> That is what every chapter reads like once its slots are bound. To get the same thing
-> for *your* stack, hand the corpus to a coding agent and have it fill the slots against
-> your project — then check its work against the table above, because an agent will
-> cheerfully invent a slot value it could not infer. A prompt to adapt:
+> That is what every chapter reads like once its values are supplied. To get the same
+> thing for *your* stack, hand the corpus to a coding agent and have it work out the
+> values your project must supply — then check its work against the example above,
+> because an agent will cheerfully invent a value it could not infer. A prompt to adapt:
 >
 > > Read this doctrine corpus — `OVERVIEW.md` first, then `PARAMETERIZATION.md`, then
 > > the chapters they point to. It is an abstract, project-agnostic playbook for
-> > directing AI coding agents, written with fill-in-the-blank `«slots»`. Fill them in
-> > for my project: read my repo first, and ask me only what you cannot infer from it.
-> > Then give me (1) a filled-in `«slot»` table for my stack, (2) which chapters are
+> > directing AI coding agents, and each chapter names things a project must supply for
+> > itself. Work out the values this project must supply: read my repo first, and ask me
+> > only what you cannot infer from it. Then give me (1) a table of the values this
+> > project must supply, each with its value for my stack, (2) which chapters are
 > > load-bearing for my setup and which I can skip, and (3) the mechanisms to adopt
 > > first. Flag anything that does not fit my setup instead of forcing it.
 >
@@ -81,13 +79,13 @@ Two ideas in it are worth handing to anyone doing this kind of work, and both co
 the same move: taking the trust off the individual agent and putting it into the structure
 around it.
 
-- **Safe-by-construction.** My instinct from years of security work is to design the
-  dangerous move out of the system rather than rely on catching it, and that is most of what
-  this turned out to be. Each session works in its own isolated copy of the repo; claiming a
-  piece of work is something exactly one session can win; the one step that must happen
-  one-at-a-time — the merge back to the shared branch — goes through a single lock. Nothing
-  an agent does mid-session can reach the trunk unchecked, so the safety lives in the shape
-  of the system rather than in how closely you watch it.
+- **Safe-by-construction.** Design the dangerous move out of the system rather than rely
+  on catching it, and that is most of what this turned out to be. Each session works in
+  its own isolated copy of the repo; claiming a piece of work is something exactly one
+  session can win; the one step that must happen one-at-a-time — the merge back to the
+  shared branch — goes through a single lock. Nothing an agent does mid-session can reach
+  the trunk unchecked, so the safety lives in the shape of the system rather than in how
+  closely you watch it.
 - **Prune your own ceremony.** The defenses accrete — a gate, a review pass, a handoff
   note, each one added the day something went wrong. The trap is losing track of which are
   still earning their place and which you now run out of habit. So this one keeps a built-in
@@ -107,8 +105,8 @@ It is **prose to read and adapt**, freely given — a record of hard-won experie
 tool to install and not a product. Each mechanism is written with its reasoning and the
 incident that drove it attached, so you can judge whether it fits your situation before
 you adopt it, and skip the ones that don't. Everything specific to the source project is
-pulled out into a fill-in-the-blank **slot** (written `«like-this»`), so the doctrine
-around it lifts cleanly into a project of your own.
+left out, and each chapter names instead what your project must supply in its place, so
+the doctrine around it lifts cleanly into a project of your own.
 
 If you direct AI agents on a codebase and have felt the coordination cost start to bite
 — merge collisions, lost context between sessions, work you can't account for — the
@@ -345,16 +343,20 @@ it's load-bearing; this is the quick reference.
 
 - **Session** — one bounded unit of agent work, from entry-router to close-gate. The
   atom the lifecycle operates on.
-- **Slot** (`«slot»`) — a fill-in-the-blank marker for anything project-specific. Lift
-  the doctrine around it verbatim; fill the slot with your own value.
+- **Slot** — a project-specific noun a chapter leaves for you to supply. Lift the doctrine
+  around it verbatim; supply your own value.
 - **The gate** — the validate step run before every commit and at session close: lint +
   typecheck + test. Referenced everywhere; defined in the engineering chapter.
+- **Ruling** — a decision the human made and recorded, which sessions then follow rather
+  than decide again.
 - **Claim** — a record that exactly one session owns a work item, implemented as an
   exclusive-create git ref so two sessions can't both win it.
 - **Worktree** — an isolated working copy of the repo sharing one `.git` database; one
   per concurrent session.
-- **Trunk / base branch** (`«BASE_BRANCH»`) — the shared branch sessions sync from and
-  merge back into (e.g. `main`).
+- **Trunk / base branch** — the shared branch sessions sync from and merge back into
+  (e.g. `main`).
+- **Land** — reach the trunk through the gate, either as a merged branch or as a small
+  commit made straight on the trunk, the way a newly filed work item does.
 - **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
   the one moment concurrency must be funnelled to one writer.
 - **Liveness** — the probe that tells a dead session's abandoned claim from a live
@@ -364,6 +366,9 @@ it's load-bearing; this is the quick reference.
   branch, so a fresh session can adopt and continue from durable state.
 - **Persona reviewer** — a read-only agent that reacts to an artifact as a specific user
   archetype would, beside the craft reviewers.
+- **Seat** — a role in the work or in a review, held by the human or by an agent: the
+  director's seat the human sits in, a persona reviewer's seat, the adversarial seat whose
+  job is to disprove the work.
 - **Constitutional floor** — the small set of human-only prohibitions an unattended agent,
   and any process that amends its permissions, can never grant away; changed only by a human
   in a reviewed commit. Defined in the bounded-autonomy chapter.

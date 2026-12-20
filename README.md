@@ -10,10 +10,11 @@
 A portable corpus of doctrine for running a software project where **one person
 directs a team of AI coding agents** across many concurrent worktrees, under a
 permission-aware CLI harness. It is the distilled, project-agnostic form of a
-working playbook — the *mechanisms* and the *why*, with every project-specific
-noun pulled out into a fill-in **`«slot»`**. None of this began as a spec: each
-mechanism was pulled from a running project after a specific pain forced it in, and
-the corpus keeps growing as new pain surfaces.
+working playbook — the *mechanisms* and the *why*. Each chapter names the things a
+project must supply for itself, such as its base branch or its linter, and where a
+chapter still writes one in an older notation, read it as the plain noun it stands for.
+None of this began as a spec: each mechanism was pulled from a running project after a
+specific pain forced it in, and the corpus keeps growing as new pain surfaces.
 
 It is **prose to read and adapt**: there is no runnable tool here. Where the
 doctrine describes a CLI (`bl`, the backlog tool) or a script,
@@ -26,8 +27,8 @@ ship the implementation. (See *What's not here* below.)
 
 > **If the abstraction feels like a lot**, that is by design — it is written to be filled
 > in for your stack, not read as-is. OVERVIEW opens with a prompt that hands the corpus to
-> a coding agent and has it bind every `«slot»` to your own project, so what you read back
-> is already in your terms. Check its work; adopt on your own judgement.
+> a coding agent and has it work out every value your project must supply, so what you
+> read back is already in your terms. Check its work; adopt on your own judgement.
 
 ## Who this is for
 
@@ -84,25 +85,26 @@ independent and read in any order.
 | [`perishable-claims-doctrine.md`](perishable-claims-doctrine.md) | Dating what you measured: calibration markers next to harness/model claims, the standing-claim vs historical-record split, the two honest discharges, and why re-dating without re-probing destroys information | Your docs assert something about a tool or model's behaviour and will outlive the version you measured |
 | [`stakeholder-persona-guide.md`](stakeholder-persona-guide.md) | How to build and deploy a roster of read-only persona reviewers beside your craft reviewers | You want engagement/UX defended in review, not just correctness |
 | [`stakeholder-persona-template.md`](stakeholder-persona-template.md) | The authoring template for a single persona reviewer | You're writing one persona and need the slot-by-slot scaffold |
-| [`PARAMETERIZATION.md`](PARAMETERIZATION.md) | The consolidated catalogue of every `«slot»` across the corpus, grouped by concern | You're adapting the doctrine and need every fill-in-the-blank in one place |
+| [`PARAMETERIZATION.md`](PARAMETERIZATION.md) | The consolidated catalogue of every value the chapters leave for your project to supply, grouped by concern | You're adapting the doctrine and need everything you must supply in one place |
 
-## The `«slot»` convention
+## What your project supplies
 
-Everything project-specific in this corpus is written as a **`«slot»`** —
-`«BASE_BRANCH»`, `«linter»`, `«PREFIX»`, and so on. The doctrine around a slot is
-meant to be lifted **verbatim**; you fill the slot with your project's concrete
-value. Each file ends with its own *parameterization* / *adapt this* section listing
-the slots it introduces and where each binds in a reference implementation.
+No chapter assumes your stack. Where a mechanism needs something only your project can
+provide — its base branch, its linter, the prefix its work-item ids carry, the command
+that validates a commit — the chapter names that thing and leaves the value to you. The
+doctrine around each name is meant to be lifted **verbatim**; you supply the concrete
+value from your own project. Each file ends with its own *parameterization* / *adapt
+this* section listing what it asks you to supply and where each one binds in a reference
+implementation.
 
-A few slots recur as plain prose markers rather than config: `«slot»` itself (the
-generic "a project-specific noun goes here" marker) and `«gate»` (your validate
-step — lint + typecheck + test; defined in the engineering doctrine and referenced
-everywhere). Fill `«gate»` once, mentally, and reuse it across all files.
+One of these recurs everywhere: **the gate**, your validate step (lint, typecheck and
+test), defined in the engineering doctrine and referenced across the corpus. Decide once
+what your gate is, and read that into every chapter that names it.
 
-The full catalogue of every slot — grouped by concern, with what to fill each with and
-which chapter defines it — lives in **[`PARAMETERIZATION.md`](PARAMETERIZATION.md)**. Reach
-for it when you're porting a mechanism into your own project; each chapter also carries its
-own *adapt-this* section for the slots it introduces.
+The full catalogue — grouped by concern, with what to supply for each and which chapter
+defines it — lives in **[`PARAMETERIZATION.md`](PARAMETERIZATION.md)**. Reach for it when
+you're porting a mechanism into your own project; each chapter also carries its own
+*adapt-this* section for what it introduces.
 
 ## What's not here
 
