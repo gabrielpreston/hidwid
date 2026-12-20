@@ -1,11 +1,8 @@
 # Solo-with-agents engineering doctrine
 
-> **This is the snapshot of 2026-09-11, and it is being reworked.** The snapshot is tag
-> `v2026-09`. While the rework lands, `main` is half-migrated between that snapshot and the
-> next, so pin tag `v2026-09` until the next tag is cut. The corpus is for one person running
-> a software project with a team of AI coding agents ([who this is for](#who-this-is-for)).
-> This repository says how the method works and why; a separate tools repository implements
-> it, and that one is private for now.
+This repository says how the method works and why. A separate repository, hidwid-tools,
+implements it; [`implementations.md`](implementations.md) maps what it does for each chapter,
+at the hidwid-tools release the page names.
 
 A portable corpus of doctrine for running a software project where **one person
 directs a team of AI coding agents** across many concurrent worktrees, under a
@@ -61,6 +58,9 @@ filing to merge at three depths. From there, the spine is **session-lifecycle** 
 one gate out) and **backlog-system** (what the lifecycle operates on); the rest are
 independent and read in any order.
 
+An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
+[`AGENTS.md`](AGENTS.md), which says what to read before changing this repository.
+
 | File | What it covers | Read it when |
 |---|---|---|
 | [`start/overview.md`](start/overview.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter → idea, the one reading-path; the [glossary](start/glossary.md) and the [fit page](start/fit.md) sit beside it | You're new to the corpus, or want the shape before the mechanisms |
@@ -111,7 +111,8 @@ This is the **doctrine**, not the implementation. Deliberately excluded:
   the source project (its id prefixes, paths, and harness). The `backlog-system` and
   `worktree-git-workflow` files document the tool's *contract* and structure so you
   can build or port one; the code itself is not the export target. A concrete
-  implementation lives in a separate tools repository, which is private for now.
+  implementation lives in a separate tools repository, hidwid-tools, and
+  [`implementations.md`](implementations.md) maps what it does for each chapter.
 - **Project-specific content** — game/domain nouns, design specifics, and any one
   product's surfaces. Where a worked example was unavoidable it's generic.
 
@@ -129,6 +130,10 @@ is cut are in [`maintaining.md`](maintaining.md).
 mirror, `main` moves in jumps — a tag is the unit to cite, return to, and diff
 against when you next update. Tags are never rewritten; a correction ships as the
 next tag.
+
+Pin the newest tag. Its message names the hidwid-tools release that
+[`implementations.md`](implementations.md) was reconciled with, as the page's header does.
+`v2026-09` is the snapshot from before the pages moved into folders, and stays as it is.
 
 This corpus was drawn from the `doctrine/` directory of a working project. That
 source is retired: this repository is now where the method is written, and a separate
