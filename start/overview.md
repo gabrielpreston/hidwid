@@ -13,8 +13,9 @@
 > So don't. Here is one
 > chapter's worth of those values already supplied for a plain stack — a solo developer
 > on GitHub Actions, using npm, merging to `main`. The base branch is `main`. The gate is
-> `npm run lint && tsc --noEmit && npm test`, run before every commit, and the linter it
-> runs is ESLint. The commit-type prefixes are `feat`, `fix` and `infra`. The merge-lock
+> `npm run lint && tsc --noEmit && npm test`, and the linter it runs is ESLint. The gate
+> runs when a session opens, before it closes, and again when the branch lands. The
+> commit-type prefixes are `feat`, `fix` and `infra`. The merge-lock
 > is a local lockfile that serializes merges so two sessions never write `main` at once,
 > and CI is the GitHub Actions workflow that re-runs the gate on push.
 >
@@ -177,7 +178,7 @@ handoff block) and [the backlog system](../practice/backlog-system-doctrine.md).
 Any discipline that lives only as good intention gets skipped — under pressure, by a
 newcomer, or by an agent that never absorbed the culture — and the skip is silent until
 it costs something. So each discipline is converted into a structure the build itself
-checks: a pre-commit gate, a layer-boundary lint, a coverage floor, a never-wipe
+checks: a merge gate, a layer-boundary lint, a coverage floor, a never-wipe
 migration contract, a self-healing hook. Violating the rule becomes a visible failure
 instead of an invisible omission.
 → realized in [engineering discipline](../practice/engineering-discipline-doctrine.md),

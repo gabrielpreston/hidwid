@@ -6,7 +6,7 @@
 
 **TL;DR — the mechanisms**
 - Transitive ownership: a failure you see is yours, whoever caused it — and a success you claim needs fresh evidence, not confidence.
-- A pre-commit gate (lint + typecheck + test) every commit must pass.
+- A merge gate (lint, typecheck, test) every change passes before it lands, run early when a session opens and before it closes.
 - A gate that goes **inert** reports nothing, which reads exactly like a gate finding nothing — so a stale suppression and a lint rule disarmed by a stricter compiler both leave you enforcing less than you think.
 - Layered import boundaries enforced by lint, not by convention.
 - Coverage floors that act as regression floors, set just below current.
@@ -84,6 +84,9 @@ census that counts a deleted test as covered, a budget check that a worktree can
 bypass — each *looks* green while enforcing nothing. Several rules below spend
 their hardest design effort not on the happy path but on closing the gate's own
 escape hatches.
+
+What the gate runs is declared once and read from the trunk, not from the branch under
+judgement; [the gate is the product](../principles/gate-is-the-product.md) says why.
 
 ---
 
@@ -177,15 +180,15 @@ the tracker where captured tickets land, with their evidence, and the baseline c
 
 ---
 
-## Part 2 — the pre-commit gate
+## Part 2 — the merge gate
 
 ### The posture
 
-**Nothing commits until a fixed, ordered set of checks all pass.** The gate is the
-single chokepoint where the standing invariants get enforced on every change. Its
-power comes from being *non-optional and uniform*: the same checks, in the same
-order, run before every commit, so "it compiles on my machine" and "I'll fix the
-types later" stop being possible states to commit from.
+Nothing lands until a fixed, ordered set of checks all pass. The same checks run when a
+session opens and before it closes, so a failure is seen early; in between, commits are
+as frequent as the work needs. The gate is the one place where the standing invariants
+are enforced on every change, and its strength is that it is non-optional and uniform:
+the same checks, in the same order, on every land.
 
 A representative triad, in cost-ascending order so the cheapest feedback comes
 first:
@@ -680,8 +683,9 @@ arrives rather than all at once:
   one-session scope into an unplanned multi-session refactor — after which the gate
   becomes a standing discipline on every planned type widening.
 
-The core that has repeatedly earned its keep, if you adopt nothing else: **a single pre-commit gate
-that every change passes and that CI re-runs un-bypassably**, and the posture that
+The core that has repeatedly earned its keep: a single merge gate that every change
+passes before it lands, run early when a session opens and before it closes, and the
+posture that
 **every failure you see is yours to fix, capture, or escalate — and no success is
 claimed without fresh evidence.** The gate is where
 the standing invariants get enforced; transitive ownership is what keeps the gate's

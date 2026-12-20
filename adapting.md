@@ -18,9 +18,9 @@ invent a value it could not infer, and this list is where you catch one.
 
 ## Across every chapter
 
-**The gate.** Decide your validate step: lint, typecheck and test, run before every commit
-and at session close. Every chapter that names the gate means this one definition, so
-decide it once. [Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes
+**The gate.** Decide the checks a branch must pass to land, declare them in one place read
+from the trunk, and decide where they also run early: at session start and before close.
+Every chapter that names the gate means this one definition, so decide it once. [Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes
 in it and why the cheapest check runs first, and
 [measurement discipline](practice/measurement-discipline-doctrine.md) warns that the gate keeps
 passing while an instrument a decision rests on is wrong.
@@ -30,9 +30,13 @@ also the branch the trunk-leak check reads. The [backlog](practice/backlog-syste
 [worktree](practice/worktree-git-workflow-doctrine.md) and
 [session](practice/session-lifecycle-doctrine.md) chapters all lean on it.
 
-**CI.** Decide what re-runs the gate on the server. The engineering chapter's reason is
-that local hooks are necessary but not sufficient: CI is the backstop that never honours
-the local bypass.
+**The second layer.** Decide what grades a change where a local bypass cannot reach it: a
+server-side run, or the land step itself, which runs the checks the trunk declares on the
+exact commit. The engineering chapter's reason is that local hooks are necessary but not
+sufficient. Either form is a mechanism against a careless agent; a session whose
+credential can push the trunk directly can still go around the land, a gap
+[promises versus mechanisms](principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
+states openly.
 
 **Version control.** The corpus assumes git. [`start/fit.md`](start/fit.md)'s
 [when this fits](start/fit.md#when-this-fits-and-when-it-doesnt) section says what a

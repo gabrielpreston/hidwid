@@ -5,10 +5,11 @@ it's load-bearing; this is the quick reference.
 
 - **Session** — one bounded unit of agent work, from entry-router to close-gate. The
   atom the lifecycle operates on.
-- **The gate** — the validate step run before every commit and at session close: lint +
-  typecheck + test. Called the merge gate at its first use in a chapter; elsewhere,
-  required checks or a quality gate. Referenced everywhere; defined in the engineering
-  chapter.
+- **The gate**: the checks a change must pass to land. A project declares them in one
+  place, and they are read from the trunk, not from the branch under judgement. The same
+  checks also run early, when a session opens and before it closes. Called the merge gate
+  at its first use in a chapter. Other communities call it required checks or a quality
+  gate. Defined in [the gate is the product](../principles/gate-is-the-product.md).
 - **Ruling** — a decision the human made and recorded, which sessions then follow rather
   than decide again.
 - **Epic** — a parent item that groups child tickets under one outcome. It is never claimed

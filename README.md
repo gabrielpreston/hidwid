@@ -72,7 +72,7 @@ An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 | [`practice/multi-agent-coordination-doctrine.md`](practice/multi-agent-coordination-doctrine.md) | When to spawn agents, model-tier routing, the team vs. parallel-spawn choice, three-phase integration, worktree isolation keyed on capability (and what it does not contain) | You're dispatching a team of subagents and need them to coordinate, not corrupt each other's branches |
 | [`practice/bounded-autonomy-doctrine.md`](practice/bounded-autonomy-doctrine.md) | Running agents unattended: the constitutional floor, per-session permission scope, the refuter-replaces-review rule, liveness-as-progress supervision, stop-at-a-safe-line, and the frontier self-evolving contract | You're leaving agent sessions to run with no one watching, and supervising several at once |
 | [`practice/directing-craft-doctrine.md`](practice/directing-craft-doctrine.md) | The human side of the fleet: fixing the register you're briefed in, setting work altitude by category (lean on tooling, drawing-board on invariants), granting trust as a dated "proven-in-anger" status, and running collaborator + gatekeeper registers at once | The machinery is safe but you can no longer *read* the fleet — the bottleneck moved from "is this safe?" to "can I still direct this?" |
-| [`practice/engineering-discipline-doctrine.md`](practice/engineering-discipline-doctrine.md) | The per-commit gate, layer-boundary enforcement, coverage floors, the never-wipe save-migration contract, the no-singleton (swap) contract, the warn→error lint ratchet | You're setting the invariants the codebase enforces mechanically rather than by habit |
+| [`practice/engineering-discipline-doctrine.md`](practice/engineering-discipline-doctrine.md) | The merge gate, layer-boundary enforcement, coverage floors, the never-wipe save-migration contract, the no-singleton (swap) contract, the warn→error lint ratchet | Setting the invariants the codebase enforces mechanically rather than by habit |
 | [`practice/debugging-discipline-doctrine.md`](practice/debugging-discipline-doctrine.md) | The four-phase root-cause procedure (root cause → pattern → hypothesis → fix), boundary instrumentation for multi-layer failures, and the three-fix rule | An agent is about to change code to chase a bug whose cause it hasn't named |
 | [`practice/measurement-discipline-doctrine.md`](practice/measurement-discipline-doctrine.md) | Verifying before asserting: the claim categories that mandate a lookup, known-positive controls, and the denominator traps that make an instrument report health while it is dead | You are about to assert a fact that steers a decision, or quote a rate your own tooling produced |
 | [`practice/review-stances-doctrine.md`](practice/review-stances-doctrine.md) | The two review stances — divergent/coverage at design time, convergent/disprove at verdict time — why tightening a coverage prompt lowers recall, and the self-graded-metric trap that voids a ceremony's own effectiveness field | You are about to put a design, plan or diff in front of a reviewer and have not decided what you are asking them to do |
@@ -95,9 +95,12 @@ to you. The doctrine around each name is meant to be lifted **verbatim**; you su
 concrete value from your own project. Most chapters end with a *What you supply* section
 listing what they ask of your project; the rest name it in their own text.
 
-One of these recurs everywhere: **the gate**, your validate step (lint, typecheck and
-test), defined in the engineering doctrine and referenced across the corpus. Decide once
-what your gate is, and read that into every chapter that names it.
+One of these recurs everywhere: the gate, the checks a change must pass to land. A project
+declares them in one place, read from the trunk, and runs the same checks early, when a
+session opens and before it closes. [The gate is the product](principles/gate-is-the-product.md)
+says why, and [engineering discipline](practice/engineering-discipline-doctrine.md) says
+what usually goes in it, such as lint, typecheck and test. Every chapter that names the
+gate means this one definition.
 
 Every decision, grouped by concern, with what the chapter that explains it says the
 choice trades, is in **[`adapting.md`](adapting.md)**. Reach for it when you're porting a
