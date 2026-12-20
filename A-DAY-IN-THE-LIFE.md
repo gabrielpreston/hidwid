@@ -50,7 +50,8 @@ The same afternoon, with the other worktrees visible. Every place the first tell
 
 **A filed it and kept going.** When A filed `T-7`, it landed on the trunk right away, as
 its own small commit — not bundled into A's feature work, not waiting for `T-3` to
-finish. That's why B could see it within seconds. Had the ticket ridden A's branch to the
+finish. (Where the items live on a shared board instead, it was shared the moment it
+was filed.) That's why B could see it within seconds. Had the ticket ridden A's branch to the
 end, B would have been blind to it all afternoon, and the work would have lived only in
 A's context — gone if that window died. The discovery survived because it was written to
 the repository, not the conversation.
@@ -135,12 +136,12 @@ their own, in the order a real afternoon meets it.
 
 | Beat | What runs | Idea it realizes | Chapter |
 |---|---|---|---|
-| **Discovery** | A new item is filed and lands on the trunk at once, so live sessions see it and it survives the session that found it | [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff) · [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [backlog-system](backlog-system-doctrine.md) · [session-lifecycle](session-lifecycle-doctrine.md) |
+| **Discovery** | A new item is filed and lands on the trunk (or a shared board) at once, so live sessions see it and it survives the session that found it | [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff) · [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [backlog-system](backlog-system-doctrine.md) · [session-lifecycle](session-lifecycle-doctrine.md) |
 | **Entry** | The router classifies the session; sync-from-trunk first; an exclusive-create claim settles a two-session race | [front door in](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [session-lifecycle](session-lifecycle-doctrine.md) · [backlog-system](backlog-system-doctrine.md) |
 | **Work** | An isolated worktree on one shared `.git`; the gate fires at every commit | [concurrency](OVERVIEW.md#2-concurrency-without-collision) · [mechanical enforcement](OVERVIEW.md#5-mechanical-enforcement-over-habit) | [worktree-git-workflow](worktree-git-workflow-doctrine.md) · [engineering-discipline](engineering-discipline-doctrine.md) |
 | **Window death** | A session vanishes mid-task; its branch + committed handoff note survive; a fresh session adopts — on claim-absence, or a liveness probe when a crash never released the claim | [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff) | [session-lifecycle](session-lifecycle-doctrine.md) · [backlog-system](backlog-system-doctrine.md) · [worktree-git-workflow](worktree-git-workflow-doctrine.md) |
 | **Close** | Two sessions hit the merge step together; one lock serializes them; the loser re-syncs and retries | [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [worktree-git-workflow](worktree-git-workflow-doctrine.md) |
-| **Ship** | The gate runs once at the boundary; the trunk stays green; the cost is logged and attributed | [gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [measured cost](OVERVIEW.md#6-measured-attributed-cost) | [session-lifecycle](session-lifecycle-doctrine.md) · [cost-hygiene](cost-hygiene-doctrine.md) |
+| **Ship** | Finish and merge, as opposed to pause: the gate runs once at the boundary; the trunk stays green; the cost is logged and attributed | [gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [measured cost](OVERVIEW.md#6-measured-attributed-cost) | [session-lifecycle](session-lifecycle-doctrine.md) · [cost-hygiene](cost-hygiene-doctrine.md) |
 
 Two ideas never appear as a beat — [judgement stays
 human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) and [defend the

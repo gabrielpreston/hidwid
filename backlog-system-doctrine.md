@@ -8,14 +8,14 @@
 - One file per work item; lifecycle stage lives in frontmatter, not in folders.
 - "Who owns it" is an exclusive-create git ref — a claim exactly one session can win.
 - A stage machine with a decomposition gate stops an over-large item from starting.
-- Typed parent items (tracker / umbrella / record) model the work-about-work.
+- Typed parent items (epic / record) model the work-about-work.
 - Tooling parses committed frontmatter across branches; a raw grep is not the read path.
-- **One** relation field carries ordering; the soft arc link carries no direction — measured, not assumed.
-- The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at ship is a revival hazard.
+- **One** relation field carries ordering; the soft `informs` link carries no direction — measured, not assumed.
+- The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at close is a revival hazard.
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
-**Depends on:** [work-item curation](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
+**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
 
 ---
 
@@ -65,11 +65,19 @@ keeping the backlog as plain files a human can read, edit, and diff.
 | **The item file** | `<backlog-dir>/<id>.md` | What is the work? (prose body) |
 | **Frontmatter** | YAML block at the file top | What stage / priority / dependencies? |
 | **The claim** | `refs/claims/<id>` git ref | Who is working on it right now? |
-| **The terminal archive** | `<shipped-dir>/<id>.md` | What shipped, and on which branch? |
+| **The terminal archive** | `<shipped-dir>/<id>.md` | What closed, and on which branch? |
 
 Stage, priority, and dependencies move by **editing frontmatter in place** — never
 by moving the file between folders. The file moves exactly once, at the end of its
 life, from the backlog directory to the shipped directory.
+
+That table is the **in-tree** home, where the item files travel with the project
+repo. There is a second home: a **shared board**, a separate repository on the host
+that holds the items of every project there, so the project tree carries none of them.
+On a shared board an item's stage is one shared fact, the same from every branch, and
+a claim stays a ref local to the host that made it. Several sections below solve
+problems of the in-tree home (an item stranded on a branch, a stage that differs
+between branches); each says so, and on a shared board the problem does not arise.
 
 ---
 
@@ -86,7 +94,8 @@ triage → designing → ready → in-progress → (terminal)
 - **ready** — specified, decomposed, and claimable. This is the *only* stage the
   "what's next?" picker draws from.
 - **in-progress** — claimed and being worked. Set by the claim verb.
-- **terminal** — shipped, deferred, or superseded. The file has moved to the
+- **terminal** — shipped, deferred, superseded, or decided (the item's deliverable
+  was a decision, recorded in place of a build). The file has moved to the
   shipped directory and dropped its `stage` field (see *Terminal items*).
 
 The ladder is deliberately short. The load-bearing transition is
@@ -114,13 +123,14 @@ id: <prefix>-<n>          # canonical id; also the filename stem
 title: <one line>
 schemaVersion: 1          # frontmatter schema version (see Migrations)
 stage: <triage|designing|ready|in-progress>
-priority: <integer>       # higher = sooner; sparse integers, 0 to a chosen ceiling
+priority: <bucket>        # one of a few ordered buckets; absent ranks at the default
 requires: [<id>]          # ids that must be terminal before this is eligible
 conflict-with: []         # ids that must not be *claimed* concurrently
 supersedes: []            # ids this replaces
-informs: []               # arc/relationship links (and parent↔child links)
+informs: []               # soft relationship links (a child ticket lists its epic)
+arc: <id>                 # optional: the epic this child ticket belongs to
 single-session-justified: # optional: bypass the decomposition gate, with a reason
-parentKind: arc-tracker   # optional: typed parent-item kind (see Parent items)
+parentKind: <kind>        # optional: the parent's kind, epic or record (see Parent items)
 ---
 ```
 
@@ -143,18 +153,18 @@ Rules that keep the schema honest:
 
 ### Terminal items
 
-On ship, an item file moves to the shipped directory and its frontmatter is trimmed
-to a fixed **whitelist** — the fields that still mean something after shipping
+On close, an item file moves to the shipped directory and its frontmatter is trimmed
+to a fixed **whitelist** — the fields that still mean something after the close
 (`id`, `title`, `schemaVersion`, the dependency arrays, plus `shipped-on: <branch>`
-and an optional `terminal: deferred|superseded`; absence of `terminal` means
+and an optional `terminal: deferred|superseded|decided`; absence of `terminal` means
 shipped). Working-state fields (`stage`, `priority`, the gate-override flag) are
-dropped — they have no post-ship meaning. The body is collapsed too: a **designated
-set of ephemeral section headings** is stripped so the archive records *what
-shipped*, not the scaffolding around it. The reference set drops an open-questions
-section always, drops the spec section for a shipped/superseded item (and for a
-deferred item only when it's a thin checklist), and rewrites a history section to a
-one-line "shipped on `<branch>`" stamp. Any working section you want gone post-ship
-must be an explicit member of that strip set.
+dropped — they have no post-close meaning. The body is collapsed too: a **designated
+set of ephemeral section headings** is stripped so the archive records *what the
+item delivered*, not the scaffolding around it. The reference set drops an open-questions
+section always and rewrites a history section to a one-line "shipped on `<branch>`"
+stamp. It keeps the spec section under every terminal kind, so the archive still says
+what was specified. Any working section you want gone post-close must be an explicit
+member of that strip set.
 
 Terminal files are **never deleted.** The archive is the project's durable memory.
 
@@ -163,11 +173,11 @@ archived item back into the live backlog is a legitimate, recurring operation. D
 hand and you import the archive's state into a fresh design cycle, which is a specific and
 non-obvious hazard:
 
-> **Every field you make durable at ship becomes a revival hazard.** The moment you widen
+> **Every field you make durable at close becomes a revival hazard.** The moment you widen
 > the terminal whitelist to keep a gate-attendance marker — *this item's review pass
 > fired*, *this item was granted an override* — you have created a path by which a revived
 > item arrives carrying a **fired-pass claim and a bypass token it never re-earned**. Before
-> the widening, ship erased them and revival was self-cleaning.
+> the widening, the close erased them and revival was self-cleaning.
 
 So a `revive` verb must re-arm the gates on **both** channels, and the second is easy to
 miss:
@@ -175,12 +185,13 @@ miss:
 - the **frontmatter** strip set (the attendance markers, plus `shipped-on` and `terminal`), and
 - the stale **body stanza** — a committed review block that the promote gate reads for
   presence. In the reference implementation this is the **larger** channel by roughly
-  20×, precisely because body-collapse-on-ship was never designed to drop it.
+  20×, precisely because body-collapse-on-close was never designed to drop it.
 
-Land a revived item at the *first* stage, unconditionally. A revived item has no priority,
-and a **deferred** one carries an explicit "don't work this yet" verdict — so restoring it
-straight to a claimable stage is a trap. And have the validator warn on a live item still
-carrying `shipped-on`/`terminal`, which catches the hand-edited door.
+Land a revived item at the *first* stage, unconditionally. A revived item has no
+priority, so it ranks at the default bucket, and a **deferred** one carries an explicit
+"don't work this yet" verdict — so restoring it straight to a claimable stage is a trap.
+And have the validator warn on a live item still carrying `shipped-on`/`terminal`, which
+catches the hand-edited door.
 
 ---
 
@@ -281,11 +292,11 @@ Three relationship fields, three distinct meanings:
   the picker) until every id in `requires` is **terminal** (shipped). This is the
   ordering primitive.
 - **`conflict-with: [ids]`** — a mutual-exclusion lock. An item is blocked while any
-  id in `conflict-with` is **claimed** (not shipped — *claimed*). Use it for two
+  id in `conflict-with` is **claimed** (not closed — *claimed*). Use it for two
   items that touch the same volatile surface and shouldn't be in flight together.
-- **`informs: [ids]`** — a soft arc link, no gating effect on its own — *except*
-  when the item is a typed **parent** (below), where the `informs:` list *is* the
-  parent↔child wiring the parent's gate keys on.
+- **`informs: [ids]`** — a soft link, no gating effect on its own. Not even a typed
+  **parent** (below) reads it: an epic finds its child tickets by their own `arc:`
+  field, never by this list.
 
 > **`requires:` is the ONLY ordering channel, and `informs:` carries no direction at
 > all.** This is worth stating as a prohibition because the opposite reading is the
@@ -294,58 +305,64 @@ Three relationship fields, three distinct meanings:
 > pairs. It cannot bear ordering semantics in either direction — and a single sweep that
 > assumed it could produced 21 "inversions" to fix, **every one of them false.**
 >
-> When you split a child off a parent, the two edges go in *opposite* directions and both
-> are correct: **provenance on the parent** (`parent informs child`), **ordering on the
-> child** (`child requires parent`, or the reverse if the child must land first). The
-> reflex to record provenance on the *child* is backwards and silently inverts the
-> intended order.
+> When you split a child ticket off an epic, two edges carry two different facts: the
+> **link on the child** (the child names its epic, in its own `informs:` and in `arc:`;
+> the epic's list does not grow), and **ordering in `requires:`**, between whichever
+> items must land in sequence. Never let the link stand in for the order: `informs:`
+> says only that two items are related, and reading a direction into it silently
+> inverts the intended order.
 
 The validator enforces the graph's integrity:
 - **No dangling requires** — every required id must exist (in backlog or archive).
 - **No cycles** — `requires` edges are checked for cycles via a depth-first
   three-color walk; a cycle is a hard error.
 - **No duplicate ids** — two files claiming the same id, or a backlog id colliding
-  with a shipped id, is a hard error (this is the failure a parallel-id-minting race
+  with a closed item's id, is a hard error (this is the failure a parallel-id-minting race
   produces, so guard it explicitly).
 
 ### Eligibility, in one place
 
 The picker ("what should I work on?") draws from exactly the items that are:
 `stage === ready` **and** not claimed **and** all `requires` terminal **and** no
-`conflict-with` peer claimed **and** (if an *arc-tracker* parent) all children
-shipped **and** not already in-progress on another branch — sorted by `priority`
-descending. Keep this predicate as **one pure function** the picker and the listing
-both call, so "eligible" means exactly one thing project-wide.
+`conflict-with` peer claimed **and** not an *epic* (an epic is never handed out as
+work; the picker reports it as waiting on its child tickets, or as ready to close)
+**and** not already in-progress on another branch — sorted by priority bucket, highest
+first, with a fixed tie-break inside a bucket. Keep this predicate as **one pure
+function** the picker and the listing both call, so "eligible" means exactly one thing
+project-wide.
 
-### Parent items: one typed `parentKind`, three shapes
+### Parent items: one typed `parentKind`, two shapes
 
 An item that exists to *organize other items* rather than carry its own unit of work
-is a **parent**. There are three genuinely distinct parent shapes, and the
-load-bearing lesson is that **they differ in which stage they live at, which gate
-fires, and how they terminate** — so the kind must be a *typed field*
+is a **parent**. There are two genuinely distinct parent shapes, and the
+load-bearing lesson is that **they differ in where they live, whether they are ever
+worked, and how they close** — so the kind must be a *typed field*
 (`parentKind`), not a memorized convention. Encoding it as one boolean
-(`coordinator: true`, the shape this doctrine originally carried) collapses three
-behaviors into one and silently mis-stages two of them; a typed enum lets the
-validator enforce the right stage per kind instead of leaving it to prose.
+(`coordinator: true`, the shape this doctrine originally carried) collapses the two
+behaviors into one and silently mis-handles one of them; a typed enum lets the
+validator enforce the right rule per kind instead of leaving it to prose.
 
-| Kind | `informs:` points | Lives at | Gate / terminal |
+| Kind | How its children link | Lives at | Close |
 |---|---|---|---|
-| **arc-tracker** | *down* at its children | `ready` (or `in-progress` once its gate opens) | Hidden from the picker and refused by `claim`/`ship` until **every child is terminal**; the validator then emits "children all shipped — close it." Its work *is* the arc; it ships once the arc completes, so the stage validator accepts `ready` *or* `in-progress` (the latter once the gate opens at end-of-life). |
-| **umbrella** | *up* at its own parent | `designing` | Its work is writing the rollout playbook and spawning children. **Must not sit at `ready`** — the picker draws only from `ready`, so an umbrella parked there is handed out as top-priority claimable work with nothing to ship (the failure this kind exists to prevent). `designing` honestly means "not yet decomposed into a claimable unit." |
-| **record** | *down* at its children | terminal (archived) | An incident/record parent — a *record*, not work; never claimed or worked. It ships into the terminal archive **on creation** while its children stay live in the backlog. A record parent sitting in the active backlog is a validation error. |
+| **epic** | each child ticket names it (`arc:`, and its own `informs:`) | the live backlog, at any open stage | Never claimed and never handed out as work: its work *is* its child tickets. Once **every child ticket is terminal** the validator says the epic is ready to close, or ready to retire if none of them delivered anything. A delivered epic closes as done only through its **close check**: a stanza that re-reads the epic's intent against its roster of child tickets and says whether anything it named went unowned. An epic that delivered nothing is retired instead (deferred or decided), with no close check. |
+| **record** | *down* at its children | terminal (archived) | An incident/record parent — a *record*, not work; never claimed or worked. It goes into the terminal archive **on creation** while its children stay live in the backlog. A record parent sitting in the active backlog is a validation error. |
 
-Why the stage matters and is enforced, not just documented: the picker is the one
-consumer that must never be surprised, and two of the three kinds are *defined* by
-"don't hand me out the way you'd hand out the third." So the validator checks
-**stage-per-kind** (arc-tracker → `ready`/`in-progress`, umbrella → `designing`,
-record → terminal) as a hard invariant. A boolean cannot express that; the typed kind is what
-makes "wrong stage for this parent" a caught error rather than a convention someone
-forgets.
+A third kind once existed, a planning epic that sat at `designing` and wrote a rollout
+playbook; it is retired, and that planning work is now an ordinary child ticket of the
+epic.
+
+Why the kind matters and is enforced, not just documented: the picker is the one
+consumer that must never be surprised, and both kinds are *defined* by "don't hand me
+out the way you'd hand out ordinary work." So the picker and the claim verb refuse an
+epic at every stage, and the validator refuses a record in the live backlog, as hard
+invariants. A boolean cannot express that; the typed kind is what
+makes "this parent was handed out as work" a caught error rather than a convention
+someone forgets.
 
 > **Migrating off a boolean.** If you started with a `coordinator: true` boolean (the
-> arc-tracker case), introduce `parentKind` and add a forward frontmatter migration
-> (above) that rewrites `coordinator: true → parentKind: arc-tracker`. Old items
-> migrate forward on load; the boolean is retired without touching shipped files.
+> epic case), introduce `parentKind` and add a forward frontmatter migration
+> (above) that rewrites `coordinator: true` to the epic kind. Old items
+> migrate forward on load; the boolean is retired without touching archived files.
 
 ---
 
@@ -365,12 +382,11 @@ rejects a spec that is too big to be one claimable unit:
 - **Override:** a `single-session-justified: <reason>` frontmatter field bypasses
   the gate, for the rare genuinely-atomic-but-wordy spec.
 
-> Implementation note: in the reference tool these are **hardcoded constants** —
-> the section names are string literals in the gate function (`## Intent`,
-> `## Spec`) and the keyword blocklist is a single regex. They are genuinely yours to
-> supply (*What you supply* below lists them), but changing them there is a *source
-> edit*, not a runtime config toggle. Pull them into a config object only if you
-> expect to vary them from one deployment to the next.
+> Implementation note: the section names (e.g. `## Intent`, `## Spec`) and the keyword
+> blocklist are genuinely yours to supply (*What you supply* below lists them). Whether
+> they live as constants in the source or in a config object is an implementation
+> choice; pull them into a config object only if you expect to vary them from one
+> deployment to the next.
 
 When the gate fails, the fix is **decomposition** — split the item into children
 (below), each its own claimable unit. Decomposition is the *default exit shape* of
@@ -383,17 +399,16 @@ The triage → designing gate is lighter: it just requires an **intent section**
 
 A `new-child` verb mints letter-suffixed children of a parent
 (`T-8` → `T-8a`, `T-8b`, …), one per supplied title. Each
-child links back to the parent via `informs:`, and the parent's `informs:` gains
-each child — so an *arc-tracker* parent closes when they all ship. An optional
-**chain** mode additionally sets each child's `requires:` to the previous child,
-forcing sequential execution. Mint children in one atomic commit.
+child links back to its epic, in `informs:` and in `arc:`; the epic's own `informs:`
+does not change. The epic is ready to close once every child ticket is terminal. An
+optional **chain** mode additionally sets each child's `requires:` to the previous
+child, forcing sequential execution. Mint children in one atomic commit.
 
 The same verb family sets the parent's kind at mint time rather than by hand-editing
-frontmatter: a `--kind` flag on `new-child` marks the parent an *arc-tracker*, and a
+frontmatter: a `--kind` flag on `new-child` marks the parent an *epic*, and a
 separate `new-record` verb mints a *record* parent straight into the terminal archive
-(it ships on creation) while leaving its children live in the backlog. An *umbrella*
-is created like any ordinary item and carries `parentKind: umbrella` — it points *up*
-at its own parent, so it isn't minted through the child-spawning path.
+(it is archived on creation) while leaving its children live in the backlog. An epic is
+the only kind the child-spawning path creates.
 
 ### Coverage-add items: enumerate the debt before promoting
 
@@ -456,14 +471,19 @@ A multi-session item carries a small, re-derivable **handoff block** in its body
   intentionally not on the trunk until phase N").
 
 It is working state, not a contract — intended to be ephemeral, so add its heading
-to the ship-time strip set (above) if you want it guaranteed gone on ship. Keep it
+to the close-time strip set (above) if you want it guaranteed gone on close. Keep it
 terse: it is a pointer back into durable state (commits, the dependency graph), not
 a transcript. The validator surfaces its *absence* on an in-progress item as a
-**non-blocking warning**, nudging the handoff without ever gating on it.
+**non-blocking notice**, nudging the handoff without ever gating on it. The pause verb
+is stricter: it refuses an item with no handoff block, because that block is what marks
+the item paused rather than abandoned.
 
 ---
 
 ## New doc-only items reach the trunk immediately
+
+This section is for the in-tree home. On a shared board a new item reaches shared
+state the moment it is filed, and none of what follows is needed.
 
 When a session discovers new work and files a work-item for it, that item is a
 **pure doc change** — one new markdown file, no code. The default close ceremony
@@ -479,7 +499,7 @@ branch's close. The steps are:
 1. **Commit the item in isolation** — not bundled with code — so it is
    cleanly cherry-pickable with no unintended diff.
 2. **Acquire the merge-lock**, cherry-pick that commit to the trunk, push, release
-   the lock. Because it is doc-only, no test gate is needed (or rather, any gate
+   the lock. Because it is doc-only, no merge gate run is needed (or rather, any gate
    that auto-skips doc-only changes will auto-skip it — the discipline is the same
    machinery, not a special bypass).
 3. **Leave the item on the current branch too.** At close, the branch-to-trunk merge
@@ -515,13 +535,15 @@ branch to close as usual.
    stage from **every local branch's committed state** (`ls-tree` + `cat-file`
    over `refs/heads/`), because a sibling worktree's branch may carry committed
    work this checkout has never seen. Cache the cross-branch index per process.
+   This trap belongs to the in-tree home: on a shared board the stage is one shared
+   fact, read from the board, and no branch can disagree with it.
 
 ### The trunk-leak caveat
 
-The trunk branch (the **base branch**, e.g. `main`) is the one branch where an
-`in-progress` stage is always spurious: the in-progress flip is meant to live only
-on a feature branch, so if it reached the trunk, a merge carried it there by
-accident. Cross-branch consumers should treat an `in-progress` item on the trunk as
+In the in-tree home, the trunk branch (the **base branch**, e.g. `main`) is the one
+branch where an `in-progress` stage is always spurious: the in-progress flip is meant
+to live only on a feature branch, so if it reached the trunk, a merge carried it there
+by accident. Cross-branch consumers should treat an `in-progress` item on the trunk as
 phantom (exclude it from "blocked, in flight elsewhere" reasoning), and the
 validator should flag it for cleanup.
 
@@ -529,22 +551,21 @@ validator should flag it for cleanup.
 
 ## The invariant suite
 
-A single `check` verb is the project's truth-keeper. In the reference implementation
-it has two behaviorally distinct modes, plus a third reserved tier:
+A single `check` verb is the project's truth-keeper. Give it tiers that share one rule
+set and differ in cost and strictness:
 
-- **fast** — skips the expensive **dependency-graph validation** (dangling requires,
-  cycles, duplicate ids) and the cross-branch stranded-worktree scan; everything
-  cheap still runs (schema/parse, orphaned claim refs, priority-uniqueness, **parent
-  stage-per-kind** — an arc-tracker not at `ready`/`in-progress`, an umbrella not at
-  `designing`, a record not terminal is an error — and the **parent-ready-to-close**
-  signal). Cheap enough for a pre-commit hook.
-- **default** (full) — adds the dependency-graph validation and the stranded-worktree
-  scan on top of the fast set. This is the real CI gate.
-- **strict** — a forward-compat hook reserved for "treat warnings as errors too." In
-  the reference impl it is currently *identical to default* because no warning-class
-  checks exist yet; it exists so a warnings-as-errors tier can be added without a new
-  verb. (The escalating fast → default → strict shape is the pattern to copy; just
-  don't assume strict runs a distinct check set until you give it one.)
+- **fast** — skips the expensive whole-graph and cross-branch walks; everything cheap
+  still runs (schema/parse, orphaned claim refs, the **parent kind** rule — a record
+  not terminal is an error — and the **epic-ready-to-close** signal).
+  Cheap enough for a pre-commit hook.
+- **default** (full) — adds the expensive walks on top of the fast set. This is the
+  real CI gate.
+- **strict** — treats warnings as errors too.
+
+Beside errors and warnings, keep a third class: an **advisory**, printed by every tier
+and never changing the exit code, for a nudge such as a missing handoff block. Which
+check sits in which tier is a cost decision for your implementation, not doctrine;
+the escalating fast → default → strict shape is the pattern to copy.
 
 `check` never throws on the first problem — it accumulates and reports all of them,
 so one run surfaces the whole mess rather than one error at a time.
@@ -588,21 +609,19 @@ out yourself, or let a coding agent read your repo and propose them —
 |---|---|
 | The **id prefix** registry | The set of id domains (features / infra / content / …). Id-minting and validation read it. |
 | The backlog directory | Where active item files live. |
-| The shipped directory | The terminal archive, where an item file moves once, at ship, and stays. |
+| The shipped directory | The terminal archive, where an item file moves once, at close, and stays. |
 | The **base branch** | The trunk you merge from (e.g. `main`), and the branch the trunk-leak check reads. |
 | The **spec section** and **intent section** | The pair of section headings the promotion gates fire against (e.g. `## Spec` and `## Intent`). |
 | Decomposition keywords | The sequenced-pass keyword blocklist the designing → ready gate scans for, anchored to the start of an item or a sub-heading. |
-| The **resume section** | The heading of the multi-session handoff block (e.g. `## Resume`). The warning on its absence is opt-in. |
-| The priority ceiling | The highest priority validation accepts (e.g. 99). |
+| The **resume section** | The heading of the multi-session handoff block (e.g. `## Resume`). The validator notes its absence on an in-progress item without blocking; the pause verb refuses an item that lacks it. |
+| The priority buckets | The few ordered values an item's priority may take, lowest first (e.g. low, normal, high, now), and the one an item with no priority ranks at. |
 | The session id source | The env var your harness exports per session (e.g. a Claude Code-style session-id variable). The claim's reflog stamp and the liveness probe read it. |
 | The liveness heartbeat source | The per-session artifact whose mtime proves a claim is live (e.g. the harness's transcript `.jsonl`). **Harness-coupled, not a constant swap.** |
 
 The claim namespace, `refs/claims/<id>`, is already project-neutral and needs no
-change. In the reference implementation most of the rest are **hardcoded
-constants** (string literals, a regex, file-top path constants, function-parameter
-defaults) rather than entries in a single config object — so changing one is a
-source edit. Centralize them into a config object only if you expect to vary them
-from one deployment to the next.
+change. Whether the rest live as constants in the source or in one config object is
+an implementation choice. Centralize them into a config object only if you expect to
+vary them from one deployment to the next.
 
 One of them is *not* a simple constant swap: the **liveness heartbeat source** (the
 per-session artifact whose mtime proves a claim is live) is coupled to the host

@@ -28,7 +28,7 @@ two problems wearing one set of clothes.
 
 This is project-agnostic doctrine drawn from a working discipline (itself adapted
 from a published debugging skill). It introduces almost no project nouns: the one thing
-it asks you to supply is the gate (your validate step — lint + typecheck + test, defined
+it asks you to supply is the merge gate (your validate step — lint + typecheck + test, defined
 in the [engineering doctrine](./engineering-discipline-doctrine.md)). Where your project has a
 *runtime-specific* debugging checklist — a browser/e2e harness with its own state-
 interrogation steps — treat this as the **general** discipline behind it: reach for the

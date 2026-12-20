@@ -25,7 +25,7 @@ exactly the problem. It reads as intentional while being the average of everythi
 the model has seen, and its most recognizable tell is the **clause that sounds
 profound and says nothing concrete.**
 
-The build gate cannot catch this. Lint, types, and tests verify behavior; none of
+The build gate (the merge gate) cannot catch this. Lint, types, and tests verify behavior; none of
 them can tell you a sentence performs insight without carrying any. Prose quality
 has no green checkmark — it has a disciplined reading-loop instead, the same way
 visual quality has a looking-loop.

@@ -1,13 +1,13 @@
-# Curating a work item: the procedure that earns the gate, and why abstaining is a success
+# Refining a work item: the procedure that earns the gate, and why abstaining is a success
 
 > **In one line.** The promote gate checks a spec mechanically; this is the repeatable
 > procedure that produces one worth checking — nine steps, every judgement step carrying
 > an explicit exit, ending by submitting itself to the gate rather than declaring victory.
 
 **TL;DR — the mechanisms**
-- **Ratify through the gate verb, never around it.** The verb re-derives readiness and refuses anything short — *that refusal is the gate*, so a hand-edited stage or a force-promote destroys the only control in the system.
+- **Mark ready through the gate verb, never around it.** The verb re-derives readiness and refuses anything short — *that refusal is the gate*, so a hand-edited stage or a force-promote destroys the only control in the system.
 - **Derive, don't store.** The procedure adds no new marker or stage; every output is ordinary committed state a status command reads back mechanically.
-- **Abstain toward the human.** Every judgement step has an explicit abstain exit, and abstain is the **default on doubt** — a curator who proceeds past doubt to a confident wrong spec has failed the unit even when the output looks complete.
+- **Abstain toward the human.** Every judgement step has an explicit abstain exit, and abstain is the **default on doubt** — a refiner who proceeds past doubt to a confident wrong spec has failed the unit even when the output looks complete.
 - The two review passes sit **inside** the procedure, at steps 5 and 6, in opposite stances.
 - Attack four claim types by name — **set-membership, capability, baseline, relational** — because those are the shapes a constructed spec gets wrong.
 - Run the census **before** you write the mechanism: a deferred census can refute the mechanism, not merely resize the work.
@@ -28,7 +28,8 @@ Left implicit, those decisions get made anyway, badly and inconsistently, usuall
 whoever claims the item three weeks later and discovers mid-session that it was two items
 wearing one title. The cost lands at the worst moment — after a branch exists.
 
-This chapter is that decision set, made explicit and repeatable. It complements the
+This chapter is that decision set, made explicit and repeatable: **refinement** (also
+called curation), the work that turns an intent into a claimable item. It complements the
 [decomposition gate](backlog-system-doctrine.md#decomposition-the-designing--ready-gate):
 the gate is a **mechanical check** on the output; this is the **procedure** that produces
 an output worth checking. A project can run the gate without the procedure — and most do,
@@ -36,8 +37,8 @@ at first — which is how a board fills with specs that pass every structural ch
 still cannot be worked.
 
 You supply four things here: the **spec section** and **intent section**, which carry
-over from the backlog chapter; the **ratify** verb, which is your gate verb; and the
-**mutex**, whatever prevents two curators working the same item at once.
+over from the backlog chapter; the **mark-ready** verb, which is your gate verb; and the
+**mutex**, whatever prevents two refiners working the same item at once.
 
 ---
 
@@ -46,15 +47,15 @@ over from the backlog chapter; the **ratify** verb, which is your gate verb; and
 Three properties make the difference between a procedure that holds and a checklist that
 gets skipped.
 
-**It ends by submitting to a machine.** The last step is not "the curator declares the
+**It ends by submitting to a machine.** The last step is not "the refiner declares the
 item ready" — it is invoking a verb that re-derives readiness from committed state and
-**refuses** if any conjunct fails. The curator cannot talk their way past it, and neither
+**refuses** if any conjunct fails. The refiner cannot talk their way past it, and neither
 can a tired human at the end of a long session. Crucially: if your tooling also has a
 *force* verb, the discipline is never to reach for it here. The bar did not move when you
-put the curator's hand on the handle; only the hand moved.
+put the refiner's hand on the handle; only the hand moved.
 
 **It stores nothing new.** Every artifact the procedure produces — the spec, the two
-review stanzas, the declared scope, the priority band — is ordinary committed state that
+review stanzas, the declared scope, the priority bucket — is ordinary committed state that
 already had a reader. No new stage, no new marker, no parallel bookkeeping to drift out of
 sync with the board. This is what makes the procedure auditable months later by a command
 rather than by reading prose.
@@ -77,11 +78,11 @@ failure is the single fastest way to destroy the procedure's value.
 
 The asymmetry is worth stating plainly, because it is not intuitive:
 
-> A curator who abstains costs one groom session. A curator who proceeds past doubt costs
+> A refiner who abstains costs one groom session. A refiner who proceeds past doubt costs
 > a design that looks finished, passes every structural check, and is discovered to be
 > wrong only after someone has built on it.
 
-An agent asked to curate will, absent an explicit exit, always produce *something* — that
+An agent asked to refine will, absent an explicit exit, always produce *something* — that
 is what a fluency engine does under a task framing. The exit has to be named, legitimate,
 and visibly non-punitive, or it will never be taken.
 
@@ -122,11 +123,14 @@ and visibly non-punitive, or it will never be taken.
    **abstain rather than guess**. A scope declaration is a blast-radius estimate for
    concurrency safety, not a promise about the design.
 
-8. **Set the priority band.** A wrong band is cheap and gets re-ranked; an **absent** one
-   blocks readiness and strands the item invisibly.
+8. **Set the priority bucket.** A wrong bucket is cheap and gets re-ranked. An
+   **absent** one is cheap too: the item ranks at the default bucket. Choosing is still
+   better than defaulting, but do not build a readiness gate on the field's presence: a
+   gate that refuses an unchosen item pressures a fake value picked only to clear it.
 
-9. **Verify readiness, then ratify.** Emit the checklist, invoke the verb, release the
-   mutex. **If ratify refuses, that is the answer** — abstain. Do not force it.
+9. **Verify readiness, then mark it ready.** Emit the checklist, invoke the verb, release
+   the mutex. **If the mark-ready verb refuses, that is the answer** — abstain. Do not
+   force it.
 
 ---
 
@@ -158,9 +162,9 @@ false-positive class, a migration for a set of legacy cases, a carve-out for a h
 class — the population count feels like a **sizing** input. So deferring it to
 implementation reads as safe: we will find out how many when we get there.
 
-It is not safe. If the census was never run at curation time, **the mechanism was chosen
+It is not safe. If the census was never run at refinement time, **the mechanism was chosen
 without ever being measured against the population it exists to serve**, and no amount of
-internal rigour detects that. Observed: a ratified spec, carrying a cross-context disprove
+internal rigour detects that. Observed: a spec marked ready, carrying a cross-context disprove
 verdict *and* a divergent coverage pass, specified an inline exemption for a gate's
 false-positive class. Both passes graded the mechanism's *internal* rigour — edge cases,
 ordering, blank-versus-delete — and neither asked whether it relieved a single real case.
@@ -170,7 +174,7 @@ merged fully gated: lint, typecheck and the whole suite green.
 
 So: **the census is the first command you run, and its result is allowed to refute the
 spec.** If the mechanism relieves none of its own population, stop and re-spec rather than
-proceeding because the spec is ratified.
+proceeding because the spec is marked ready.
 
 And prefer an acceptance criterion of **set containment** — the new hit set is a subset of
 the old — over a hit *count*, which cannot distinguish "five cleared" from "six cleared

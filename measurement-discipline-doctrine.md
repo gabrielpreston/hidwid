@@ -92,7 +92,7 @@ and time it.
 
 Inheritance from a sibling document is not measurement — and *corroboration across
 several documents is not either*, because they may all be quoting one unmeasured
-original. Observed: three work items in one arc each asserted that a particular scan cost
+original. Observed: three child tickets of one epic each asserted that a particular scan cost
 *minutes*; none had run it. Measured, it was **1.5 seconds**. A refusal branch built on
 that number would have permanently disabled the instrument it was meant to protect, on
 any machine lacking a particular cache — and it would have shipped green, with the gate

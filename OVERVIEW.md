@@ -39,8 +39,10 @@
 > running the Claude Code CLI on a *local machine*, with agents coordinating through
 > *one shared git checkout* and *git worktrees* for parallelism. That shape is
 > load-bearing: the claiming, the merge-lock, and the liveness probe are welded to it.
-> If you work on a team, run cloud agents with no shared disk, use a non-git VCS, or
-> require pull requests to merge, parts of this won't transfer as written — read
+> It has since run across several hosts, with a caveat: the board still has one writer,
+> and the merge-lock is still one machine's. If you work on a team, run cloud agents with
+> no shared disk, use a non-git VCS, or require pull requests to merge, parts of this
+> won't transfer as written — read
 > [When this fits, and when it doesn't](#when-this-fits-and-when-it-doesnt) before you
 > adopt anything.
 
@@ -146,10 +148,11 @@ what still transfers, what doesn't, and why.
   team, "ask the lead" turns into a bottleneck and "who owns the trunk" becomes a real
   question this doctrine doesn't answer — the coordination model assumes exactly one
   arbiter.
-- **Trust — broad local permissions, one reviewer.** Agents here run with wide local tool
-  access, and the human is the only gate before a merge. Least-privilege agent
-  permissions, mandatory multi-reviewer sign-off, or compliance that gates every
-  AI-written change all break that assumption. The mechanics still run; the trust posture
+- **Trust — broad local permissions, a layered merge.** Agents here run with wide local
+  tool access. Each merge passes the declared checks and a review by an agent that did not
+  write the change, and the human rules on design. Least-privilege agent permissions,
+  mandatory multi-reviewer sign-off, or compliance that gates every AI-written change all
+  break that assumption. The mechanics still run; the trust posture
   is a solo-developer tradeoff, not a team-safe one.
 - **Cost — one wallet, one ledger.** The spend discipline assumes one person can see the
   bill and judge whether a session paid for itself. A shared key across a team, or spend
@@ -344,9 +347,18 @@ it's load-bearing; this is the quick reference.
 - **Session** — one bounded unit of agent work, from entry-router to close-gate. The
   atom the lifecycle operates on.
 - **The gate** — the validate step run before every commit and at session close: lint +
-  typecheck + test. Referenced everywhere; defined in the engineering chapter.
+  typecheck + test. Called the merge gate at its first use in a chapter; elsewhere,
+  required checks or a quality gate. Referenced everywhere; defined in the engineering
+  chapter.
 - **Ruling** — a decision the human made and recorded, which sessions then follow rather
   than decide again.
+- **Epic** — a parent item that groups child tickets under one outcome. It is never claimed
+  or worked itself. Once every child ticket is closed, a delivered epic closes as done
+  through its close check, and one that delivered nothing is retired instead. Defined in
+  the backlog chapter.
+- **Close check** — an epic's own condition for closing: a stanza that re-reads the epic's
+  intent against its roster of child tickets and says whether anything went unowned. Not
+  the session's close gate, which runs the gate at the end of a session.
 - **Claim** — a record that exactly one session owns a work item, implemented as an
   exclusive-create git ref so two sessions can't both win it.
 - **Worktree** — an isolated working copy of the repo sharing one `.git` database; one
@@ -354,7 +366,9 @@ it's load-bearing; this is the quick reference.
 - **Trunk / base branch** — the shared branch sessions sync from and merge back into
   (e.g. `main`).
 - **Land** — reach the trunk under the merge-lock, either as a branch merged back once the
-  gate has passed, or as a newly filed work item cherry-picked there on its own commit.
+  gate has passed, or, where work items live in the project tree, as a newly filed work
+  item cherry-picked there on its own commit.
+  Elsewhere this is a merge, a land or a submit.
 - **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
   the one moment concurrency must be funnelled to one writer.
 - **Liveness** — the probe that tells a dead session's abandoned claim from a live
