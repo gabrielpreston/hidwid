@@ -31,8 +31,7 @@ called out as a **`«slot»`** you fill for your own project. The parameterizati
 table near the end collects every slot in one place.
 
 A companion runnable tool ships the verbs described here as a single CLI (referred
-to throughout as **`bl`**, the "backlog" tool — rename to taste). See *Packaging
-the tool* at the end for how the tool is structured and split.
+to throughout as **`bl`**, the "backlog" tool — rename to taste).
 
 ---
 
@@ -611,44 +610,6 @@ One slot is *not* a simple constant swap: the **liveness heartbeat source** (the
 per-session artifact whose mtime proves a claim is live) is coupled to the host
 harness. See *Claim liveness* — a consumer on a different harness must supply its
 own heartbeat artifact or fall back to claim-absence only.
-
----
-
-## Packaging the tool
-
-The runnable side is one CLI (`bl`) plus a pure-function library it imports (the
-library is where the unit tests bind). The pure library contains: the frontmatter
-parser + migration chain, the eligibility/picker predicate, the dependency-graph
-validator, the lifecycle state machine, **and the git-ref claim model**. The CLI is
-the thin I/O shell around it (git calls, file reads/writes, argument parsing).
-
-**One structural decision a consumer faces: do the *claim/branch-index/priority*
-primitives and the *lifecycle/frontmatter* machinery ship together or split?** They
-**share the parsed-frontmatter representation** — the cross-branch index returns
-item objects whose shape the frontmatter parser defines — so they are coupled
-through that one type. Two options:
-
-- **Option A — split at extraction:** a `core` module (frontmatter + claim +
-  branch-index + priority) and a `lifecycle` module (stage verbs + gates). Cleanest
-  seam for a consumer who wants *only* the git claim/worktree primitives without the
-  backlog lifecycle — but the split is a deliberate session with no output of its
-  own.
-- **Option B — ship the whole tool as one unit (recommended).** One fewer
-  structural decision; a consumer wanting only the git primitives performs the split
-  later, which is mechanical and need not precede any value delivery. The trade-off
-  is that the claim-model primitives are not independently published — they live
-  inside the one tool, documented as a section of it.
-
-**This doctrine adopts Option B:** the file-per-work-item backlog tool is the unit
-of extraction, and the parallel-worktree git primitives (claim model, branch index,
-merge helpers) are documented as **a part of this tool**, not as a separately
-packaged library. A downstream consumer who needs only those primitives takes the
-A-split at that point — it is a known, mechanical follow-on, not a prerequisite.
-
-> Consequence for a multi-part extraction effort: the git-primitives doctrine
-> depends on this decision, so **this backlog-system lift is finalized before** any
-> separately-scoped "just the worktree git primitives" lift — the latter points at
-> the claim-model section here rather than re-deriving it.
 
 ---
 
