@@ -39,8 +39,10 @@
 > running the Claude Code CLI on a *local machine*, with agents coordinating through
 > *one shared git checkout* and *git worktrees* for parallelism. That shape is
 > load-bearing: the claiming, the merge-lock, and the liveness probe are welded to it.
-> If you work on a team, run cloud agents with no shared disk, use a non-git VCS, or
-> require pull requests to merge, parts of this won't transfer as written — read
+> It has since run across several hosts, with a caveat: the board still has one writer,
+> and the merge-lock is still one machine's. If you work on a team, run cloud agents with
+> no shared disk, use a non-git VCS, or require pull requests to merge, parts of this
+> won't transfer as written — read
 > [When this fits, and when it doesn't](#when-this-fits-and-when-it-doesnt) before you
 > adopt anything.
 
