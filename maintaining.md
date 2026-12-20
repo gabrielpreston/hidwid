@@ -14,10 +14,13 @@ reconciled with a newer one when a tag is cut.
 
 This page replaces the maintenance notes the `v2026-09` snapshot carried. From them, these
 survive: a tag's message is its release note, corrections are listed apart from additions,
-tags are never rewritten, and a pull request merges with a merge commit, never a squash. These
-are cut: the refresh-from-source checklist, since the source is retired; the list of what never
-gets ported, since nothing is ported any more; and the hand-run grep sweep, which
-`scripts/check.sh` now runs as code.
+tags are never rewritten, a pull request merges with a merge commit, never a squash, and the
+checklist's steps for a changed chapter, now under [When a chapter changes](#when-a-chapter-changes).
+These are cut: the checklist's steps that read the source (finding what landed there since the
+last snapshot, triaging each change against the genericization bar, and the litmus grep for the
+source's own nouns), since the source is retired; the list of what never gets ported, since
+nothing is ported any more; and the hand-run grep sweep, which `scripts/check.sh` now runs as
+code.
 
 ## Changes come by pull request
 
@@ -56,6 +59,17 @@ of exempt files and the list of the reader's own file names can only shrink.
 
 CI runs the controls, then the check against the base branch, on every pull request, and the
 check on every push to `main`.
+
+## When a chapter changes
+
+The check reads none of these, so the change's author keeps them. When a chapter's *What you
+supply* section changes, its paragraph in [`adapting.md`](adapting.md) changes with it; the
+persona template's angle placeholders are prompts for its author, not decisions an adopter
+makes, and are left out of `adapting.md` on purpose. When a file is added, removed or retitled,
+the README's navigation table changes with it. When a chapter's body changes, the layers above
+it are re-read: its TL;DR block, the overview's paragraph for any big idea it touches and the
+overview's map table, and the beat table in [`start/day-in-the-life.md`](start/day-in-the-life.md).
+Ideas 8 and 9 are absent from that beat table on purpose: the day it follows has a human present.
 
 ## The pre-push scan
 

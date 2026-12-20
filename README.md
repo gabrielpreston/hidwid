@@ -125,10 +125,9 @@ to anyone using that model.
 How a change is checked and merged, how the implementation map is reconciled, and how a tag
 is cut are in [`maintaining.md`](maintaining.md).
 
-**Pin to a tag, not to `main`.** Each refresh is published as a dated tag
-(`vYYYY-MM`, e.g. `v2026-09`). Because this is a snapshot rather than a live
-mirror, `main` moves in jumps — a tag is the unit to cite, return to, and diff
-against when you next update. Tags are never rewritten; a correction ships as the
+**Pin to a tag, not to `main`.** This repository is where the method is written, and a
+release of it is a dated tag (`vYYYY-MM`, e.g. `v2026-09`) — the unit to cite, return to,
+and diff against when you next update. Tags are never rewritten; a correction ships as the
 next tag.
 
 Pin the newest tag. Its message names the hidwid-tools release that

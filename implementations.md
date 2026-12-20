@@ -3,7 +3,7 @@
 > **In one line.** A map from each chapter and principle of this method to what
 > hidwid-tools, the repository that implements it, does for it, at one named release.
 
-**Reconciled with hidwid-tools v0.17.0 on 2026-12-20.**
+**Reconciled with hidwid-tools v0.17.1 on 2026-12-20.**
 
 This repository says how the method works and why. hidwid-tools is one implementation of it:
 a board of work items, a dispatcher, a gate of declared checks a branch must pass before it
@@ -40,7 +40,7 @@ Ideas column names the [big ideas](start/overview.md#the-big-ideas) each chapter
 | [multi-agent-coordination](practice/multi-agent-coordination-doctrine.md) | 1, 7 | Typed agent definitions, each declaring its model: a builder, a reviewer seat, two technical reviewers (cross-OS and security), a read-only search agent and three personas. A request between sessions carries an id on its first line and is answered with an ack, then the settled artifact. | .claude/agents/; CLAUDE.md, section Cross-session requests |
 | [bounded-autonomy](practice/bounded-autonomy-doctrine.md) | 8, 9 | Partly. The tools' headless orchestrator is retired, so the unattended runs this chapter describes are not built. Guards refuse writes to the base checkout and to the board, the shared-git hazards above, and a push of main. A write outside the repository is recorded, not refused, and the network-egress guard is not among those an interactive session runs. A refuter reviews each Spec and a reviewer each land diff, as promises, and a spawn tripwire stops a fourth review round. Session liveness is read from the harness's own session registry, each session is told before its next write that main moved, and on Linux a daemon restarts each project's agent server after a crash. The self-evolving contract and a supervisor with a fixed outcome taxonomy are not built. | internal/pretool (basemut, boardraw, sharedgit, outofrepo, goegress, reviewloop); internal/sessreg; internal/peerevents; docs/fleet/units.md |
 | [directing-craft](practice/directing-craft-doctrine.md) | 1, 6 | Not implemented. | |
-| [engineering-discipline](practice/engineering-discipline-doctrine.md) | 5 | Partly. One check driver runs every land check as one Go program: vet for four platforms, checks over the source's syntax and types, a dependency hygiene step and the tests. Package import boundaries are held by tests where they are tested, and declared in package docs elsewhere. There is no coverage floor. | internal/checkdriver; CLAUDE.md, section Build policy; .claude/skills/import-boundary |
+| [engineering-discipline](practice/engineering-discipline-doctrine.md) | 5 | Partly. One check driver runs every land check as one Go program: vet for three operating systems, checks over the source's syntax and types, a dependency hygiene step and the tests. Package import boundaries are held by tests where they are tested, and declared in package docs elsewhere. There is no coverage floor. | internal/checkdriver; CLAUDE.md, section Build policy; .claude/skills/import-boundary |
 | [debugging-discipline](practice/debugging-discipline-doctrine.md) | 1, 5 | Not implemented. | |
 | [measurement-discipline](practice/measurement-discipline-doctrine.md) | 1, 5 | Not implemented, apart from the revert probe a failure-case floor records (the work-item-curation row). | |
 | [review-stances](practice/review-stances-doctrine.md) | 1, 7 | The review rule a project receives asks for a disprove pass, in a fresh context, before a Spec is marked ready and before a diff lands. A hazard-class change adds a separate blindspot pass, prompted to report every issue. Each review closes on a verdict line, and the ratify verb reads the Spec's. | kit/project/.claude/rules/review.md; .claude/agents/reviewer.md |
@@ -64,7 +64,7 @@ Ideas column names the [big ideas](start/overview.md#the-big-ideas) each chapter
 
 ## Not implemented
 
-At v0.17.0, hidwid-tools has nothing for these:
+At v0.17.1, hidwid-tools has nothing for these:
 
 - the chapters on directing craft, debugging discipline and rule authoring;
 - the two anti-slop chapters, and the persona template, in `domains/`;
