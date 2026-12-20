@@ -26,6 +26,9 @@ things a project must supply for itself, such as its base branch, its worktree
 directory and the name of its bypass env var, and leaves each value to you. The *What
 you supply* section near the end collects them in one place.
 
+What hidwid-tools, one implementation of this method, does for this chapter is mapped in
+[`implementations.md`](../implementations.md).
+
 It is the operational companion to [a file-per-work-item backlog
 system](./backlog-system-doctrine.md). That doctrine owns **who is working on what**
 (the git-ref *claim model*, the cross-branch *index*, the eligibility *picker*). This

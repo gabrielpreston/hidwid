@@ -43,6 +43,9 @@ its hook directory, and leaves each value to you; the
 place. Patterns that bind tightly to a specific harness primitive are flagged
 inline so you can tell the portable principle from the host-specific wiring.
 
+What hidwid-tools, one implementation of this method, does for this chapter is mapped in
+[`implementations.md`](../implementations.md).
+
 Two companions carry machinery this doc leans on rather than re-derives. The
 [engineering-discipline doctrine](./engineering-discipline-doctrine.md) owns the
 **pre-commit gate** (the lint/type/test triad) and the **transitive-ownership**
