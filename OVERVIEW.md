@@ -344,9 +344,17 @@ it's load-bearing; this is the quick reference.
 - **Session** — one bounded unit of agent work, from entry-router to close-gate. The
   atom the lifecycle operates on.
 - **The gate** — the validate step run before every commit and at session close: lint +
-  typecheck + test. Referenced everywhere; defined in the engineering chapter.
+  typecheck + test. Called the merge gate at its first use in a chapter; elsewhere,
+  required checks or a quality gate. Referenced everywhere; defined in the engineering
+  chapter.
 - **Ruling** — a decision the human made and recorded, which sessions then follow rather
   than decide again.
+- **Epic** — a parent item that groups child tickets under one outcome. It is never claimed
+  or worked itself; once every child ticket is closed, it closes through its close check.
+  Defined in the backlog chapter.
+- **Close check** — an epic's own condition for closing: a stanza that re-reads the epic's
+  intent against its roster of child tickets and says whether anything went unowned. Not
+  the session's close gate, which runs the gate at the end of a session.
 - **Claim** — a record that exactly one session owns a work item, implemented as an
   exclusive-create git ref so two sessions can't both win it.
 - **Worktree** — an isolated working copy of the repo sharing one `.git` database; one
@@ -355,6 +363,7 @@ it's load-bearing; this is the quick reference.
   (e.g. `main`).
 - **Land** — reach the trunk under the merge-lock, either as a branch merged back once the
   gate has passed, or as a newly filed work item cherry-picked there on its own commit.
+  Elsewhere this is a merge, a land or a submit.
 - **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
   the one moment concurrency must be funnelled to one writer.
 - **Liveness** — the probe that tells a dead session's abandoned claim from a live
