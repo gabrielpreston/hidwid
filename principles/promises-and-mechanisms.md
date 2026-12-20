@@ -1,5 +1,3 @@
-> **Draft, pending the author's read.**
-
 # Promises versus mechanisms
 
 > **In one line.** Say of every rule whether something enforces it or someone merely keeps it,
@@ -23,6 +21,29 @@ A rule is held in one of three ways.
 
 The three fail differently. A working mechanism's failure is a refusal someone sees; a
 tripwire's is a route it never covered; a promise's is silence.
+
+## In common vocabulary
+
+The three grades line up roughly with what security practice commonly calls preventive,
+detective and administrative controls, and with the enforcement levels of policy-as-code
+tools:
+
+- **Mechanism, roughly a preventive or technical control.** HashiCorp Sentinel's
+  hard-mandatory level (the policy must pass no matter what), an OPA Gatekeeper constraint
+  whose action is deny, and a Kyverno policy set to Enforce, which blocks a resource that
+  does not comply.
+- **Tripwire, roughly a detective control, or a soft or advisory level.** Sentinel's
+  soft-mandatory level (the policy must pass unless an override is given) and its advisory
+  level (the policy may fail, with a warning), Kyverno's Audit (the violation is logged and
+  the change allowed), and Gatekeeper's warn. The word is an old one in security: Tripwire
+  began as an intrusion-detection tool in the 1990s, and its products detect and report
+  changes to files and configuration.
+- **Promise, roughly an administrative control**: a policy or procedure that no tool checks.
+
+Two cautions. A tripwire here covers both a rule that only detects and one that blocks but
+can be bypassed, which those tools split into two levels. And Gatekeeper's warn and dryrun
+are rollout states, ways to test a constraint in a running cluster before enforcing it, for
+a rule meant to become a mechanism; a tripwire here is meant to stay one.
 
 ## The worked example: the land review
 
@@ -72,9 +93,8 @@ keeper's discipline, with nothing behind it.
 Not every promise should become a mechanism. A mechanism costs code, review and upkeep, and
 with one operator and a rare failure the plain promise can be the right price; see
 [size the ceremony to the change](size-the-ceremony.md). Even then the honest statement is
-cheap: one line saying the rule is a promise, and who keeps it. The rules on that page and on
-[price a ruling before you build it](price-a-ruling-first.md) are themselves promises: the
-gate enforces none of them.
+cheap: one line saying the rule is a promise, and who keeps it. The rules on that page are
+themselves promises: the gate enforces none of them.
 
 ## Related
 

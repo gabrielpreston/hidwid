@@ -1,5 +1,3 @@
-> **Draft, pending the author's read.**
-
 # The gate is the product
 
 > **In one line.** In a system that admits machine-produced work, the part that decides what
@@ -45,10 +43,11 @@ the assertion that was failing. With no one reading the diff, green and correct 
 
 When agents do most of the typing, watching them closely spends back much of the time they
 were run to save. The safety then has to live in the shape of the system rather than in how
-closely anyone watches it, and the gate is the one place every land an agent makes passes,
-so each reaches the shared trunk only after the same checks. A setup where the human reviews
-every merge is one where this principle only partly applies. Building and testing can go
-wrong safely; landing is where an unreviewed mistake becomes everyone's problem.
+closely anyone watches it, and the gate is the one place every land through the land path
+passes, so each such land reaches the shared trunk only after the same checks. A setup where
+the human reviews every merge is one where this principle only partly applies. Building and
+testing can go wrong safely; landing is where an unreviewed mistake becomes everyone's
+problem.
 
 ## What it gives up
 

@@ -1,5 +1,3 @@
-> **Draft, pending the author's read.**
-
 # Size the ceremony to the change
 
 > **In one line.** Match the review and process a change gets to what the change is, and stop
@@ -68,8 +66,6 @@ question to the premise, and to the operator.
 
 ## Related
 
-- [Price a ruling before you build it](price-a-ruling-first.md): the smallest-design rule's
-  companion, from the same audit.
 - [The threat model is careless agents](careless-agent-threat-model.md): the triage rule for
   adversarial findings.
 - [Review stances](../review-stances-doctrine.md): what to ask a reviewer once the round is
