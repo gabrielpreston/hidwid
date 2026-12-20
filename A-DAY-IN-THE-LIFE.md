@@ -20,21 +20,21 @@ do that first. The mechanisms below are welded to that shape.
 
 One afternoon. Four sessions, each in its own worktree under one `.git`, each nudged along
 by the human in passing — a popup here, a decision there. One work item threads through the
-whole slice: **`«PREFIX»-7`**, a small feature nobody has filed yet when the afternoon
+whole slice: **`T-7`**, a small feature nobody has filed yet when the afternoon
 starts.
 
-- **Session A** is mid-way through `«PREFIX»-3`.
+- **Session A** is mid-way through `T-3`.
 - **Session B** and **Session C** are each wrapping up, about to reach for the next thing
   on the board.
 - **Session D** doesn't exist yet. It starts cold the next morning.
 
-That's the cast. Watch `«PREFIX»-7`.
+That's the cast. Watch `T-7`.
 
 ## First telling — the happy path
 
-Session A is deep in `«PREFIX»-3`. It notices something next to the work — its own job,
-clearly — files a ticket for it, `«PREFIX»-7`, and keeps going. A few minutes later Session
-B needs its next thing and takes `«PREFIX»-7`. It builds it in its own worktree. The checks
+Session A is deep in `T-3`. It notices something next to the work — its own job,
+clearly — files a ticket for it, `T-7`, and keeps going. A few minutes later Session
+B needs its next thing and takes `T-7`. It builds it in its own worktree. The checks
 pass at every commit. When it's done, the branch lands on the trunk: green, logged. The
 whole thing took one afternoon. Nobody — no agent, no human — ever had to think about the
 other sessions working alongside.
@@ -48,27 +48,27 @@ about the other sessions*, the branch *lands clean*. The next telling reopens ea
 The same afternoon, with the other worktrees visible. Every place the first telling said
 "just worked," something was holding it up.
 
-**A filed it and kept going.** When A filed
-`«PREFIX»-7`, it landed on the trunk right away, as its own small commit — not bundled into
-A's feature work, not waiting for `«PREFIX»-3` to finish. That's why B could see it within
-seconds. Had the ticket ridden A's branch to the end, B would have been blind to it all
-afternoon, and the work would have lived only in A's context — gone if that window died.
-The discovery survived because it was written to the repository, not the conversation.
+**A filed it and kept going.** When A filed `T-7`, it landed on the trunk right away, as
+its own small commit — not bundled into A's feature work, not waiting for `T-3` to
+finish. That's why B could see it within seconds. Had the ticket ridden A's branch to the
+end, B would have been blind to it all afternoon, and the work would have lived only in
+A's context — gone if that window died. The discovery survived because it was written to
+the repository, not the conversation.
 
 **B took it — but it won a race to do that.** B and C reached for the next item at almost
-the same instant, and both eyed `«PREFIX»-7`. Only one can own a thing. Claiming it is an
+the same instant, and both eyed `T-7`. Only one can own a thing. Claiming it is an
 exclusive-create: one session's claim ref gets written, the other's create fails. The pick
-and the claim are one step, so the same operation that gave B `«PREFIX»-7` gave C the next
-eligible item, `«PREFIX»-8`. C had no conflict to handle and no retry to run — the losing
+and the claim are one step, so the same operation that gave B `T-7` gave C the next
+eligible item, `T-8`. C had no conflict to handle and no retry to run — the losing
 create was resolved inside the verb, never surfaced. Neither agent, nor the human, saw a
 collision. The filesystem decided it. Before either began, each synced from the trunk, so
 both built on the ground A's ticket had just landed on.
 
 **Nobody thought about the other sessions — because the worktrees kept them apart.** B's
 edits, B's index, B's half-finished commits sat in a directory no other session could
-touch, though all four shared one `.git`. C working on `«PREFIX»-8` next door couldn't
+touch, though all four shared one `.git`. C working on `T-8` next door couldn't
 corrupt B's tree, and B couldn't corrupt C's. At every commit, B's checks ran locally — the
-`«gate»` — so nothing half-broken could even become a commit, let alone reach the trunk.
+gate — so nothing half-broken could even become a commit, let alone reach the trunk.
 
 **The branch landed clean — but the landing was serialized.** When B finished, it went to
 merge back. So, within the same minute, did C. Two sessions arriving at the one step that
@@ -89,7 +89,7 @@ Those mechanisms catch the ordinary falls: the race, the collision, the half-bro
 The third telling is two harder cases — one the machinery still catches, but not for free,
 and one it can't catch at all.
 
-**The window dies — and the save isn't free.** Partway through `«PREFIX»-7`, Session B's
+**The window dies — and the save isn't free.** Partway through `T-7`, Session B's
 machine sleeps and the CLI is archived. The session is just gone, mid-task, no clean exit.
 The durable floor reaches only as far as B's last commit — and as far as the last time B
 *committed* its handoff note. The note has to be committed, not just typed into the editor,
@@ -104,7 +104,7 @@ machine state; there's nothing to resume.
 Adoption has one thing to get right: telling a dead claim from a held one. A clean stop
 drops its claim on the way out, so an absent claim means the work is free — no probe needed. B
 got no such chance; it crashed with its claim still held. Treat that orphaned claim as live
-and `«PREFIX»-7` is frozen forever, owned by a session that no longer exists. So for a crash,
+and `T-7` is frozen forever, owned by a session that no longer exists. So for a crash,
 adoption runs a liveness probe: it reclaims a claim with no live session behind it, and
 refuses one that's genuinely held. Either way a signal decides it, not a guess. The branch
 carried the work across the gap — but only as far as the last commit reached.
@@ -146,7 +146,9 @@ Two ideas never appear as a beat — [judgement stays
 human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) and [defend the
 experience in review](OVERVIEW.md#7-defend-the-experience-in-review). Those the human
 carries, not the loop. They surface in the third telling, the moment D stops and flags the
-wrong plan: where the machinery hands the decision back.
+wrong plan: where the machinery hands the decision back. What the human decides there is a
+ruling, written onto the ticket, so the session that rethinks the plan, and every session
+after it, works from that decision instead of arguing it again.
 
 ---
 
