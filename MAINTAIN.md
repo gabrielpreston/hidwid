@@ -9,6 +9,23 @@ Instead it is **refreshed on demand, right before each publish**. The procedure
 below *is* that refresh. Run it as a checklist whenever you re-publish; skip it
 otherwise.
 
+## The source is retired
+
+The working project this corpus was extracted from is retired, and so is its `doctrine/`
+directory. The refresh-from-source steps below record how the snapshots up to `v2026-09`
+were made; they are no longer a live procedure. This repository is now where the method is
+written, a separate tools repository (private for now) implements it, and the rework under
+way replaces those steps.
+
+## The gate
+
+`scripts/check.sh` is the consistency check of step 7 below, as code: links and anchors
+across directories, backticked filenames, glossary terms, chapter headers, and slot markers.
+CI runs it, with its controls, on every pull request and every push to `main`. Before you
+push from a clone, install the personal-content scan once, from the clone's root:
+`ln -s ../../scripts/pre-push .git/hooks/pre-push` (its denylist lives outside the
+repository; the script's header says where).
+
 ## Why on-demand, not continuous
 
 The corpus's value is the distilled doctrine and the *why* behind each mechanism —

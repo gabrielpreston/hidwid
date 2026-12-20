@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+# Pre-push personal-content scan. This repository is public, and a branch is public the moment it
+# is pushed, so this runs before the push and not in CI. Install it once per clone, from the
+# clone's root:
+#
+#   ln -s ../../scripts/pre-push .git/hooks/pre-push
+#
+# Git runs it before every push, with the remote's name and URL as $1 and $2 and one line per ref
+# on stdin: "<local ref> <local sha> <remote ref> <remote sha>". For each ref pushed it scans,
+# against the denylist:
+#   - every line each new commit adds (a commit is new when no remote-tracking ref of that remote
+#     has it), so a term added and then removed again is still found;
+#   - every new commit's message;
+#   - the whole tree being pushed: every file's contents, and every file name.
+# A hit refuses the push and says where it is (path:line, or the commit and message line), never
+# the matched text, so the terminal and any log keep no copy. A path that itself matches is
+# withheld too.
+#
+# The denylist lives outside the repository, at $HIDWID_DENYLIST, by default
+# ${XDG_CONFIG_HOME:-$HOME/.config}/hidwid/denylist: one term per line, matched as a fixed
+# string with ASCII case ignored; blank lines and lines starting with # are skipped. A missing,
+# unreadable or empty denylist refuses every push: the scan fails closed.
+#
+# Known limits: `git push --no-verify` skips every hook; binary files and the author and
+# committer fields are not scanned; a merge commit's own diff is not scanned (its tree is); a
+# term with non-ASCII letters matches those letters case-sensitively.
+#
+#   scripts/pre-push --self-test   run the hook's controls, with a synthetic term, against a
+#                                  scratch remote (needs only git)
+
+set -u
+export LC_ALL=C
+
+# The matcher. MODE: diff (git log -p -U0), msg (git log %B), tree (git grep --heading),
+# paths (git ls-tree --name-only). PAT: the cleaned denylist. It prints one location per hit.
+# shellcheck disable=SC2016
+MATCH='
+function hit(s,    i) {
+	s = tolower(s)
+	for (i = 1; i <= nt; i++) if (index(s, term[i])) return 1
+	return 0
+}
+function where(p) { return hit(p) ? "(a path that itself matches, withheld)" : p }
+BEGIN {
+	while ((getline t < PAT) > 0) term[++nt] = tolower(t)
+	close(PAT)
+	head = 1
+}
+MODE == "msg" {
+	if ($0 ~ /^\001/) { c = substr($0, 2); n = 0; next }
+	n++
+	if (hit($0)) print c " commit message, line " n
+	next
+}
+MODE == "diff" {
+	if ($0 ~ /^\001/) { c = substr($0, 2); next }
+	if ($0 ~ /^diff --git /) { inhead = 1; path = ""; next }
+	if (inhead && $0 ~ /^\+\+\+ /) {
+		path = substr($0, 5)
+		if (path == "/dev/null") path = ""
+		else sub(/^b\//, "", path)
+		next
+	}
+	if ($0 ~ /^@@ /) {
+		inhead = 0
+		s = $0
+		sub(/^@@ -[0-9,]+ \+/, "", s)
+		sub(/[ ,].*$/, "", s)
+		ln = s + 0
+		next
+	}
+	if (inhead) next
+	if ($0 ~ /^\+/) {
+		if (path != "" && hit(substr($0, 2))) print c " " where(path) ":" ln
+		ln++
+	}
+	next
+}
+MODE == "tree" {
+	if ($0 == "") { head = 1; next }
+	if (head) { p = substr($0, length(REV) + 2); head = 0; next }
+	n = $0
+	sub(/[:=-].*$/, "", n)
+	print where(p) ":" n
+	next
+}
+MODE == "paths" {
+	n++
+	if (hit($0)) print REV ": file name, entry " n " of git ls-tree -r --name-only " REV
+}
+'
+
+refuse() {
+	echo "pre-push: $*" >&2
+	echo "pre-push: push refused." >&2
+	exit 1
+}
+
+# scan REMOTE: read git's ref lines on stdin and refuse the push on any hit.
+scan() {
+	local remote=$1 denylist pat lref lsha rref rsha out rc short hits=""
+	local -a range
+	denylist=${HIDWID_DENYLIST:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/hidwid/denylist}
+	[ -f "$denylist" ] && [ -r "$denylist" ] ||
+		refuse "no readable denylist at $denylist (set HIDWID_DENYLIST, or create that file: one term per line)"
+	pat=$(mktemp) || refuse "cannot make a temporary file"
+	# shellcheck disable=SC2064
+	trap "rm -f '$pat'" EXIT
+	awk '{ sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]+$/, "") } $0 != "" && $0 !~ /^#/' "$denylist" >"$pat" ||
+		refuse "cannot read $denylist"
+	[ -s "$pat" ] || refuse "the denylist at $denylist holds no terms"
+
+	while read -r lref lsha rref rsha; do
+		case $lsha in *[!0]*) ;; *) continue ;; esac # a delete pushes no content
+		range=("$lsha" --not --remotes="$remote")
+		case $rsha in *[!0]*) git cat-file -e "$rsha^{commit}" 2>/dev/null && range+=("$rsha") ;; esac
+		short=$(git rev-parse --short "$lsha") || refuse "cannot read $lsha"
+
+		out=$(git log --no-color --format='%x01%h%n%B' "${range[@]}" --) || refuse "git log failed for $lref"
+		hits+=$(printf '%s\n' "$out" | awk -v MODE=msg -v PAT="$pat" "$MATCH")$'\n'
+
+		out=$(git -c core.quotePath=false log --no-color --no-ext-diff --no-textconv --no-merges \
+			-p -U0 --format='%x01%h' "${range[@]}" --) || refuse "git log -p failed for $lref"
+		hits+=$(printf '%s\n' "$out" | awk -v MODE=diff -v PAT="$pat" "$MATCH")$'\n'
+
+		out=$(git -c core.quotePath=false grep -n -I -i -F --heading --break -f "$pat" "$lsha" --)
+		rc=$?
+		[ "$rc" -le 1 ] || refuse "git grep failed for $lref"
+		[ "$rc" -eq 0 ] && hits+=$(printf '%s\n' "$out" | awk -v MODE=tree -v REV="$lsha" -v PAT="$pat" "$MATCH" |
+			awk -v S="$short" '{ print S " tree " $0 }')$'\n'
+
+		out=$(git -c core.quotePath=false ls-tree -r --name-only "$lsha") || refuse "git ls-tree failed for $lref"
+		hits+=$(printf '%s\n' "$out" | awk -v MODE=paths -v REV="$short" -v PAT="$pat" "$MATCH")$'\n'
+	done
+
+	hits=$(printf '%s' "$hits" | awk 'NF && !seen[$0]++')
+	if [ -n "$hits" ]; then
+		echo "pre-push: personal content from the denylist, at:" >&2
+		printf '%s\n' "$hits" | awk '{ print "  " $0 }' >&2
+		refuse "remove each hit (from history too: an added-then-removed line is still in the pushed commits)"
+	fi
+	return 0
+}
+
+# self_test: the hook's controls. Each pushes to a scratch bare remote through a clone whose hook
+# is this script, with a denylist holding one synthetic term.
+self_test() {
+	local self tmp c fails=0 ran=0 term=zzplanted
+	self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+	tmp=$(mktemp -d) || exit 2
+	# shellcheck disable=SC2064
+	trap "rm -rf '$tmp'" EXIT
+	export HOME=$tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=$tmp/gitconfig
+	export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
+	export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
+	printf '# a comment, then a blank line\n\n  ZZPlanted  \n' >"$tmp/denylist"
+	printf '# only a comment\n\n' >"$tmp/empty-denylist"
+	mkdir "$tmp/hooks"
+	ln -s "$self" "$tmp/hooks/pre-push"
+	git init -q --bare "$tmp/remote.git"
+	git init -q -b main "$tmp/w"
+	git -C "$tmp/w" config core.hooksPath "$tmp/hooks"
+	git -C "$tmp/w" remote add origin "$tmp/remote.git"
+	printf 'a clean page\n' >"$tmp/w/clean.md"
+	git -C "$tmp/w" add clean.md
+	git -C "$tmp/w" commit -q -m 'a clean commit'
+
+	# expect NAME WANT(pass|refuse) DENYLIST REF [MUST-CONTAIN]: push REF and judge the result.
+	expect() {
+		local name=$1 want=$2 dl=$3 ref=$4 must=${5:-} err rc
+		err=$(HIDWID_DENYLIST=$dl git -C "$tmp/w" push -q origin "$ref" 2>&1)
+		rc=$?
+		ran=$((ran + 1))
+		if [ "$want" = pass ] && [ "$rc" -ne 0 ]; then
+			echo "self-test: FAIL $name: want the push to pass, it was refused:" >&2
+			printf '%s\n' "$err" >&2
+			fails=$((fails + 1))
+		elif [ "$want" = refuse ] && [ "$rc" -eq 0 ]; then
+			echo "self-test: FAIL $name: want the push refused, it passed" >&2
+			fails=$((fails + 1))
+		elif [ -n "$must" ] && [[ $err != *"$must"* ]]; then
+			echo "self-test: FAIL $name: the refusal does not name '$must':" >&2
+			printf '%s\n' "$err" >&2
+			fails=$((fails + 1))
+		elif printf '%s' "$err" | grep -qi "$term"; then
+			echo "self-test: FAIL $name: the output prints the matched term" >&2
+			fails=$((fails + 1))
+		else
+			echo "self-test: ok $name" >&2
+		fi
+	}
+
+	expect clean-push pass "$tmp/denylist" main
+	expect missing-denylist refuse "$tmp/no-such-denylist" main 'no readable denylist'
+	expect empty-denylist refuse "$tmp/empty-denylist" main 'holds no terms'
+
+	git -C "$tmp/w" checkout -q -b tree-hit main
+	printf 'line one\nline two has a ZzPlAnTeD word\n' >"$tmp/w/notes.md"
+	git -C "$tmp/w" add notes.md
+	git -C "$tmp/w" commit -q -m 'notes'
+	c=$(git -C "$tmp/w" rev-parse --short HEAD)
+	expect tree-hit refuse "$tmp/denylist" tree-hit "$c tree notes.md:2"
+	expect diff-hit refuse "$tmp/denylist" tree-hit "$c notes.md:2"
+
+	git -C "$tmp/w" checkout -q -b history-hit main
+	printf 'x %s x\n' "$term" >"$tmp/w/hist.md"
+	git -C "$tmp/w" add hist.md
+	git -C "$tmp/w" commit -q -m 'add a line'
+	c=$(git -C "$tmp/w" rev-parse --short HEAD)
+	printf 'x x\n' >"$tmp/w/hist.md"
+	git -C "$tmp/w" commit -q -a -m 'take it out again'
+	expect history-hit refuse "$tmp/denylist" history-hit "$c hist.md:1"
+
+	git -C "$tmp/w" checkout -q -b message-hit main
+	git -C "$tmp/w" commit -q --allow-empty -m "a subject" -m "a body naming $term"
+	expect message-hit refuse "$tmp/denylist" message-hit 'commit message, line 3'
+
+	git -C "$tmp/w" checkout -q -b path-hit main
+	printf 'clean\n' >"$tmp/w/$term.md"
+	git -C "$tmp/w" add "$term.md"
+	git -C "$tmp/w" commit -q -m 'a file'
+	expect path-hit refuse "$tmp/denylist" path-hit 'file name, entry'
+
+	git -C "$tmp/w" checkout -q -b clean-branch main
+	printf 'more clean text\n' >>"$tmp/w/clean.md"
+	git -C "$tmp/w" commit -q -a -m 'more'
+	expect clean-branch pass "$tmp/denylist" clean-branch
+
+	if [ "$fails" -ne 0 ]; then
+		echo "self-test: $fails of $ran controls failed" >&2
+		exit 1
+	fi
+	echo "self-test: all $ran controls held" >&2
+	exit 0
+}
+
+if [ "${1:-}" = --self-test ]; then
+	self_test
+fi
+scan "${1:-}"

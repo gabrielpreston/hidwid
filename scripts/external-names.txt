@@ -1,0 +1,4 @@
+# Backticked *.md names the prose uses for a file in the reader's own project, not a file in
+# this repository. scripts/check.sh does not resolve these. One name per line, exactly as the
+# prose writes it.
+BACKLOG.md

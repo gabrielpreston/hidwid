@@ -1,0 +1,42 @@
+name: check
+
+# The corpus's gate: scripts/check.sh on every pull request and every push to main. Branch
+# protection on main requires this job's check, named "check", with no bypass. The controls run
+# first, so an arm that has gone vacuous fails here instead of passing every page.
+#
+# No secrets and a read-only token. The personal-content scan is not here: a pushed branch is
+# already public, so that scan is the local pre-push hook (scripts/pre-push). This job runs the
+# hook's own controls only, with a synthetic term.
+#
+# The action is pinned by commit SHA; bump it by hand, re-resolving the tag to its commit.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: The check's controls
+        run: scripts/check.sh --self-test
+
+      - name: The pre-push scan's controls
+        run: scripts/pre-push --self-test
+
+      - name: The check
+        run: scripts/check.sh
