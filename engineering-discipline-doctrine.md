@@ -10,8 +10,8 @@
 - A gate that goes **inert** reports nothing, which reads exactly like a gate finding nothing — so a stale suppression and a lint rule disarmed by a stricter compiler both leave you enforcing less than you think.
 - Layered import boundaries enforced by lint, not by convention.
 - Coverage floors that act as regression floors, set just below current.
-- Forward-migrate, never wipe: old saves migrate up; a coverage census proves it.
-- No single-player assumptions baked into the data model (the swap contract).
+- Forward-migrate, never wipe: old stored records migrate up; a coverage census proves it.
+- No single-tenant assumptions baked into the data model (the swap contract).
 - Measure the blast radius before widening a shared type; never widen speculatively.
 
 **Read this when** you're setting the invariants the codebase enforces mechanically.
@@ -22,7 +22,7 @@
 How to keep a codebase correct as it grows and as the people (and agents) editing
 it turn over — by converting each engineering discipline from a *cultural habit*
 ("write tests," "don't couple the layers," "own your failures," "don't break old
-saves") into a *structural invariant* the build itself enforces. The premise is
+data") into a *structural invariant* the build itself enforces. The premise is
 that any discipline that survives only as good intention will eventually be
 skipped under pressure, by a newcomer, or by an agent that never absorbed the
 culture — and the skip is silent until it costs something. The fix, applied seven
@@ -30,17 +30,17 @@ ways below, is always the same shape: **encode the discipline as a gate, a floor
 a boundary, or a census, so that violating it is a visible failure rather than an
 invisible omission.**
 
-This is project-agnostic doctrine extracted from a working implementation.
-Wherever a concrete noun appears — a layer name, a lint rule, a CLI verb, a
-coverage tool — it is called out as a **`«slot»`** you fill for your own project;
-the [parameterization table](#parameterization-seams) near the end collects every
-slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names
+the things a project must supply for itself, such as its layer set, its lint rules
+and its coverage tool, and leaves each value to you. The
+[*What you supply*](#what-you-supply) section near the end collects them in one
+place.
 
 It is the **engineering-rigor companion** to the
 [session lifecycle doctrine](./session-lifecycle-doctrine.md): that doc owns the
-temporal envelope and carries the validation gate as a **`«gate»` slot** — it fixes
-*when* the gate runs (the same checks at both the open baseline and the close
-merge) but leaves the slot's *contents* to be filled. This doc fills that slot —
+temporal envelope and names **the gate** as something each project supplies — it
+fixes *when* the gate runs (the same checks at both the open baseline and the close
+merge) but leaves the gate's *contents* to you. This doc supplies them —
 the lint/type/test triad of §2 — and specifies the standing invariants the gate and
 its CI backstop defend (§1, §3–6). Adopt the lifecycle for *when* work commits;
 adopt this for *what must be true* before it does.
@@ -171,9 +171,9 @@ has a corresponding fix commit, a tracked ticket, or an escalation on record.**
 Zero invisible failures. If your work is agent-driven, every agent that runs
 checks inherits this rule verbatim — an agent that reports "tests pass except for
 some unrelated failures" without saying what it did about each one has violated it,
-and the supervising context re-runs it with the rule cited. *Project nouns to
-fill:* `«tracker»` (where captured tickets land), `«baseline-check»` (the opening
-step that forces early observation).
+and the supervising context re-runs it with the rule cited. *What you supply:*
+the tracker where captured tickets land, with their evidence, and the baseline check
+(the opening step that forces early observation of inherited failures).
 
 ---
 
@@ -192,9 +192,9 @@ first:
 
 | Check | What it defends | Why this order |
 |---|---|---|
-| **Lint** (`«linter»`) | style, common-bug patterns, the layer boundaries of §3 | fastest; fix these first |
-| **Type check** (`«typechecker»`) | interface contracts, null-safety, signature drift | slower than lint, faster than tests |
-| **Tests** (`«test-runner»`) | behavioral correctness, the coverage floors of §4 | slowest; run last |
+| **Lint** (your linter) | style, common-bug patterns, the layer boundaries of §3 | fastest; fix these first |
+| **Type check** (your type checker) | interface contracts, null-safety, signature drift | slower than lint, faster than tests |
+| **Tests** (your test runner) | behavioral correctness, the coverage floors of §4 | slowest; run last |
 
 Run them cheapest-first because a lint error is often the *cause* of a downstream
 type error, and fixing it first avoids chasing a phantom.
@@ -203,8 +203,8 @@ type error, and fixing it first avoids chasing a phantom.
 
 The type checker and linter run in their **strictest** mode — full strict-type
 flags, type-aware lint rules, not just syntax checks. Strictness is the point:
-loose settings let whole categories of bug commit cleanly. Suppression
-(`«disable-directive»`) is permitted only for a genuine false positive or an
+loose settings let whole categories of bug commit cleanly. Suppression (an
+inline disable directive) is permitted only for a genuine false positive or an
 irreducible test-mock case, **always with a comment stating why**, and **never**
 file-wide. A suppression without a reason is itself a violation the reviewer
 rejects. The standing rules a suppression may *never* dodge are the structural
@@ -216,7 +216,7 @@ Both of these end with a project confidently describing a gate that no longer fi
 neither produces any visible symptom — a rule that has gone inert reports nothing, which is
 indistinguishable from a rule finding nothing.
 
-**A stale suppression silently arms the next violation.** A `«disable-directive»` whose
+**A stale suppression silently arms the next violation.** A disable directive whose
 underlying problem was fixed does not become harmless; it sits there suppressing whatever
 lands at that site *next*. Linters can report unused directives — but the common default is
 **warn-level with a zero exit code**, so a project that believes it enforces this does not.
@@ -338,12 +338,11 @@ test-reachable affordance.
 
 ### Adapt this
 
-*Project nouns to fill:* `«linter»` / `«typechecker»` / `«test-runner»` (your
-three checks), `«disable-directive»` (your suppression syntax), `«hook-bypass»`
-(the auditable sentinel automated commits set for the *local* layer only),
-`«ci»` (the non-bypassable backstop). The non-negotiable: **the same checks gate
-both the local commit and the server-side merge, and only the local layer is ever
-bypassable.**
+*What you supply:* your linter, type checker and test runner (the three checks,
+run cheapest-first), your suppression syntax, the hook bypass (the auditable
+sentinel automated commits set for the *local* layer only), and your CI (the
+non-bypassable backstop). The non-negotiable: **the same checks gate both the local
+commit and the server-side merge, and only the local layer is ever bypassable.**
 
 ---
 
@@ -356,13 +355,13 @@ sideways.** Pick a small number of layers with a strict ordering — a common sh
 is `UI → application → domain ← content`, with persistence depending only on the
 domain — and forbid every import that runs against the arrows. The payoff is
 that each layer stays independently testable and replaceable: the domain core has
-no dependencies and runs in isolation, the UI swaps without touching simulation
+no dependencies and runs in isolation, the UI swaps without touching domain
 logic, content loads without booting the app.
 
 This is not a style preference. An upward or sideways import creates coupling that
 compounds — and once one exists, the next is easier to justify, until the layers
-are a ball of mud. So the boundary is enforced as a **blocking lint error**
-(via `«import-boundary-lint»`, part of the §2 gate), not a review convention. You
+are a ball of mud. So the boundary is enforced as a **blocking lint error** (via
+an import-boundary lint rule, part of the §2 gate), not a review convention. You
 cannot commit across the boundary.
 
 ### The fix is always an abstraction, never a shortcut
@@ -386,8 +385,8 @@ the application layer, because the domain imports nothing.
 
 ### Adapt this
 
-*Project nouns to fill:* your layer set and their ordering, and `«import-boundary-lint»`
-(the rule that makes a violation a build error with a clear message naming the
+*What you supply:* your layer set and their ordering, and the import-boundary lint
+rule (the rule that makes a violation a build error with a clear message naming the
 offending direction). The portable invariant: **a dependency that runs against the
 arrows is a blocking error fixed by adding an abstraction at the right layer — never
 a shortcut, never a suppression.**
@@ -440,7 +439,7 @@ explosions and state-transition matrices where bugs actually hide.
 
 ### Adapt this
 
-*Project nouns to fill:* `«coverage-tool»`, your per-area floors and the globs they
+*What you supply:* your coverage tool, your per-area floors and the globs they
 apply to, and which areas are unit-gated versus end-to-end-owned. The portable
 invariant: **the floor is a ratchet set below current so CI absorbs noise but
 catches regression; raise it as current rises; keep the aspiration documented but
@@ -456,7 +455,7 @@ should fail loud on "ran but measured nothing," not pass.
 
 **Every change to a persisted-data shape ships a migration that carries old data
 forward; saved data is never wiped to accommodate a schema change.** Persisted
-data outlives the code that wrote it — a returning user loads a save written by a
+data outlives the code that wrote it — a returning user loads a record written by a
 months-old version. Treat that old shape as an input contract, not an
 inconvenience. The discipline: append a migration step that transforms the
 previous shape into the new one, run the full chain of steps on load, and the user
@@ -466,7 +465,7 @@ The procedure for adding a field is fixed: add it to the type, give it a default
 at the construction site, **append a migration step that backfills it on old
 data**, and write a round-trip test (old shape in → new shape out). A single
 version counter records the last migration applied; on load, every step from that
-counter forward runs in order. New saves start fully migrated.
+counter forward runs in order. New records start fully migrated.
 
 ### The coverage census, and its blind spot
 
@@ -490,7 +489,7 @@ passing vacuously — the same silent-pass defense as §4.
 
 A sharp corollary that catches people: **never paper over a missing field with an
 inline default at read time** (`field ?? default` inside a service method). If the
-load path re-reads raw persisted data — as a tick loop or any periodic reload does —
+load path re-reads raw persisted data — as a periodic reload does —
 an in-memory default never persists and reappears as a crash or a `NaN` on the next
 read. The field must be backfilled *by a migration* so it is actually written to
 storage. This ban is independent of the migration policy and holds regardless: the
@@ -504,17 +503,17 @@ documented in place, and never the easy way out of writing a migration.
 
 ### Adapt this
 
-*Project nouns to fill:* `«migration-list»` (the ordered steps), `«version-field»`
-(the last-applied counter), `«coverage-meta»` + `«coverage-reporter»` (the runtime
-stamp and the aggregator that fails on a gap), `«backfill-check»` (the diff scan for
-new read-time defaults). The portable invariant: **old saves migrate forward and are
-never wiped; every migration step is covered by a test that must actually run to
-count; and a new field's default lives in the migration, never in a read-time
-fallback.**
+*What you supply:* the migration list (the ordered steps), the version field (the
+last-applied counter), the coverage stamp and the coverage reporter (the runtime
+stamp and the aggregator that fails on a gap), and the backfill check (the diff scan
+for new read-time defaults). The portable invariant: **old stored records migrate
+forward and are never wiped; every migration step is covered by a test that must
+actually run to count; and a new field's default lives in the migration, never in a
+read-time fallback.**
 
 ---
 
-## Part 6 — no single-player assumptions in the data model
+## Part 6 — no single-tenant assumptions in the data model
 
 ### The posture
 
@@ -532,7 +531,7 @@ The concrete constraints, all mechanical and checkable:
 - **Every state-accessing operation takes that id as its first parameter** —
   `getState(id)`, never `getState()`.
 - **Storage keys are always namespaced by the id** — a structured key like
-  `«namespace»:<id>`, never a bare global key.
+  `<namespace>:<id>`, never a bare global key.
 - **No cache crosses the id boundary.** Two different ids must never share or
   overwrite each other's state; same-id write-through caching for performance is
   fine as long as it preserves read-after-write per id.
@@ -544,7 +543,7 @@ with a local/simple implementation now, replaceable later by a networked/shared
 implementation **without changing the interface or any call site.** That contract
 is what makes "single-tenant now, multi-tenant later" a swap instead of a rewrite.
 Any data-model decision that would break the swap gets flagged in place with an
-explicit marker (`«swap-risk-marker»`) naming why — so the cost is visible at the
+explicit swap-risk marker naming why — so the cost is visible at the
 moment it's incurred, not discovered at migration time.
 
 What this explicitly does **not** demand: shared state, conflict resolution,
@@ -554,9 +553,9 @@ data-modeling discipline, not a feature.
 
 ### Adapt this
 
-*Project nouns to fill:* your multiplicity axis and its id, `«namespace»` (the
-storage-key prefix), `«storage-interface»` (the swappable adapter contract), and
-`«swap-risk-marker»` (the in-code flag for a decision that would break the swap).
+*What you supply:* your multiplicity axis and its id, the namespace (the
+storage-key prefix), the storage interface (the swappable adapter contract), and the
+swap-risk marker (the in-code flag for a decision that would break the swap).
 The portable invariant: **scope every operation and storage key by an explicit id,
 let nothing assume a singleton, and keep the storage interface swappable — so the
 move to real multiplicity is a contained adapter swap, not a model rewrite.**
@@ -568,7 +567,7 @@ move to real multiplicity is a contained adapter swap, not a model rewrite.**
 ### The posture
 
 Before *committing a plan* to widen or weaken a high-blast-radius shared type in
-`«shared-type-module»` — nullable a non-null field, make an interface field
+the shared type module — nullable a non-null field, make an interface field
 optional, generalize a discriminator — **measure the real blast radius first.** Make
 the one-line type change, run the type checker, count the errors and the number of
 distinct files they span, then revert. Only then decide how to scope the work.
@@ -592,7 +591,7 @@ The measured count drives a tiered decision:
 
 The decomposition pattern deserves a sentence: the wrong move on a large blast
 radius is to widen the type first and then fix the call sites one by one. The right
-move is to introduce a `«require-accessor»` helper (e.g. `requireX(state): X` that
+move is to introduce a require-accessor helper (e.g. `requireX(state): X` that
 asserts non-null and throws at the one legitimate null site), migrate every consumer
 to it with *no type change* (so the build stays green), and only then widen the
 type — at which point the blast radius is the handful of call sites that genuinely
@@ -601,7 +600,7 @@ cannot hold the accessor.
 ### The prohibition: no speculative widening
 
 The positive rule: **do not widen a shared type to be safe or in case it's needed
-later.** Every nullable-a-field or make-optional change to `«shared-type-module»` is
+later.** Every nullable-a-field or make-optional change to the shared type module is
 a blast-radius event. Widen only when a concrete, in-hand requirement forces it, and
 only after the speculative pass has measured the cost. "I might need this later" is
 not a concrete requirement; it is the preamble to an undocumented, unmeasured type
@@ -617,40 +616,44 @@ done" claim that hasn't been re-measured is a plan assumption, not a measurement
 
 ### Adapt this
 
-*Project nouns to fill:* `«shared-type-module»` (your central, high-blast-radius
-type file — the one everything imports, lead-owned), `«require-accessor»` (the
-pattern name for the non-null assertion helper that makes the large-blast-radius
+*What you supply:* the shared type module (your central, high-blast-radius type
+file — the one everything imports, lead-owned) and the require-accessor (the pattern
+name for the non-null assertion helper that makes the large-blast-radius
 decomposition tractable). The portable invariant: **measure the blast radius before
 planning the work, use the measured count to choose inline / team / decompose, and
 never widen a shared type speculatively.**
 
 ---
 
-## Parameterization seams
+## What you supply
 
-[`OVERVIEW.md`](OVERVIEW.md)'s worked example already fills `«gate»` for one
-stack; the same agent pass can render `«linter»` and `«tracker»` for yours.
+Every project-specific noun in this chapter, in one place.
+[`OVERVIEW.md`](OVERVIEW.md)'s worked example already supplies the gate for one stack;
+hand the rest, such as the linter and the tracker, to the same agent pass its prompt
+describes.
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«tracker»` | the backlog system | wherever captured-failure tickets land with their evidence |
-| `«baseline-check»` | the start-session baseline step | your opening step that forces early observation of inherited failures |
-| `«linter»` / `«typechecker»` / `«test-runner»` | ESLint / `tsc` / the unit runner | your three gate checks, run cheapest-first |
-| `«disable-directive»` | the inline lint-suppression comment | your suppression syntax — permitted by exception, with a reason, never file-wide |
-| `«hook-bypass»` | the automation bypass sentinel for local hooks | the auditable env flag automated commits set to skip the *local* gate only |
-| `«ci»` | the CI workflow | the non-bypassable server-side re-run of the same checks |
-| layer set + ordering | `UI → app → domain ← content`, persistence → domain | your layers and their one-directional dependency arrows |
-| `«import-boundary-lint»` | the per-layer restricted-import rule | the lint rule that makes a cross-boundary import a build error |
-| `«coverage-tool»` + floors | the coverage instrument and per-glob thresholds | your coverage measurement and per-area floors set below current |
-| `«migration-list»` / `«version-field»` | the ordered migration array + last-applied counter | your forward-migration chain and its version pointer |
-| `«coverage-meta»` / `«coverage-reporter»` | the runtime stamp + custom reporter | the runtime-attributed migration-coverage census that fails on a gap |
-| `«backfill-check»` | the diff scan for new `?? default` reads | your guard against read-time defaults standing in for schema fields |
-| multiplicity axis + id | `playerId` | your tenant/user/account id that scopes all state |
-| `«namespace»` | the `prefix:<id>` storage key | your namespaced storage-key scheme |
-| `«storage-interface»` | the persistence adapter interface | the swappable storage contract held stable across implementations |
-| `«swap-risk-marker»` | the in-code `MULTIPLAYER-NOTE` flag | the marker for a decision that would break the storage swap |
-| `«shared-type-module»` | the central type-contract file, lead-owned | your high-blast-radius shared-type file; widening requires a speculative-pass measurement first |
-| `«require-accessor»` | the non-null assertion helper pattern | your accessor that lets consumers migrate away from a widened type without touching the type itself |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The tracker | Wherever captured-failure tickets land with their evidence (e.g. the companion backlog system). |
+| The baseline check | Your opening step that forces early observation of inherited failures (e.g. the session lifecycle's opening baseline). |
+| The linter, type checker and test runner | Your three gate checks, run cheapest-first (e.g. ESLint, `tsc` and a unit runner). |
+| The disable directive | Your inline suppression syntax: permitted by exception, with a reason, never file-wide. |
+| The hook bypass | The auditable env flag automated commits set to skip the *local* gate only. |
+| The CI | The non-bypassable server-side re-run of the same checks (e.g. a CI workflow). |
+| The layer set and ordering | Your layers and their one-directional dependency arrows (e.g. `UI → app → domain ← content`, with persistence depending only on the domain). |
+| The import-boundary lint | The lint rule that makes a cross-boundary import a build error (e.g. a per-layer restricted-import rule). |
+| The coverage tool and floors | Your coverage measurement and per-area floors set below current, per glob. |
+| The migration list and version field | Your ordered forward-migration chain and its last-applied counter. |
+| The coverage stamp and reporter | The runtime stamp a test sets and the custom reporter that aggregates it: the migration-coverage census that fails on a gap. |
+| The backfill check | Your guard against read-time defaults standing in for schema fields (e.g. a diff scan for new `?? default` reads). |
+| The multiplicity axis and its id | Your tenant, user or account id that scopes all state (e.g. `accountId`). |
+| The namespace | Your namespaced storage-key scheme (e.g. `<prefix>:<id>`). |
+| The storage interface | The swappable storage contract held stable across implementations (e.g. the persistence adapter interface). |
+| The swap-risk marker | The in-code flag for a decision that would break the storage swap (e.g. a `SWAP-RISK` comment). |
+| The shared type module | Your high-blast-radius shared-type file, lead-owned; widening it requires a speculative-pass measurement first. |
+| The require-accessor | Your non-null assertion helper, which lets consumers migrate away from a widened type without touching the type itself. |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 

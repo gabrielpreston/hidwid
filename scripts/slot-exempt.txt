@@ -12,7 +12,6 @@ claude-code-harness-doctrine.md
 cost-hygiene-doctrine.md
 debugging-discipline-doctrine.md
 directing-craft-doctrine.md
-engineering-discipline-doctrine.md
 frontend-anti-slop-doctrine.md
 measurement-discipline-doctrine.md
 multi-agent-coordination-doctrine.md
