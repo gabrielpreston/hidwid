@@ -188,7 +188,8 @@ scan() {
 	why=$(load_terms "$tmpd") || refuse "$why"
 	pat=$tmpd/pat
 
-	while read -r lref lsha rref rsha; do
+	# `|| [ -n ... ]` reads a last line that has no newline, which a bare read drops.
+	while read -r lref lsha rref rsha || [ -n "$lref" ]; do
 		line=$((line + 1))
 		case $lsha in *[!0]*) ;; *) continue ;; esac # a delete pushes no content
 		for side in local remote; do
@@ -220,7 +221,7 @@ scan() {
 		git -c core.quotePath=false grep -I -l -z -e '' "$lsha" -- >"$tmpd/files"
 		rc=$?
 		[ "$rc" -le 1 ] || refuse "git grep failed for $lref"
-		while IFS= read -r -d '' f; do
+		while IFS= read -r -d '' f || [ -n "$f" ]; do
 			p=${f#"$lsha:"}
 			out=$(set -o pipefail; git cat-file -p "$lsha:$p" |
 				awk -v MODE=blob -v S="$short" -v PATHNAME="$p" -v PAT="$pat" "$MATCH") ||

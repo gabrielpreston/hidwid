@@ -75,7 +75,8 @@ against-clean
 against-shrink
 against-exempt-grows
 against-names-grows
-against-more-markers"
+against-more-markers
+against-more-markers-no-eol"
 
 usage() {
 	echo "usage: scripts/check.sh [--root DIR | --against REF | --self-test]" >&2
@@ -110,7 +111,8 @@ against() {
 		[ -n "$out" ] && { printf '%s\n' "$out"; bad=1; }
 	done
 	if [ -f "$root/scripts/slot-exempt.txt" ]; then
-		while IFS= read -r entry; do
+		# `|| [ -n ... ]` reads a last line that has no newline, which a bare read drops.
+		while IFS= read -r entry || [ -n "$entry" ]; do
 			entry=$(printf '%s' "$entry" | "$AWK" '{ sub(/^[ \t]+/, ""); sub(/[ \t]+$/, ""); print }')
 			case $entry in '' | '#'*) continue ;; esac
 			[ -f "$root/$entry" ] || continue
@@ -180,7 +182,7 @@ self_test() {
 		fi
 		[ -d "$d/tree" ] && cp -R "$d/tree/." "$tmp/tree/"
 		if [ -f "$d/remove" ]; then
-			while IFS= read -r p; do
+			while IFS= read -r p || [ -n "$p" ]; do
 				[ -n "$p" ] && rm -rf "$tmp/tree/$p"
 			done <"$d/remove"
 		fi
