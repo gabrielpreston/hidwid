@@ -6,7 +6,7 @@
 Terms used here: the **gate** is the automated check that decides whether a change may land,
 and refuses the rest; to **land** a change is to merge it into the shared trunk; the
 **operator** is the one human who owns the project and its design decisions. This gate is
-wider than the validate step that [the glossary](../OVERVIEW.md#glossary) calls "the gate":
+wider than the validate step that [the glossary](../start/glossary.md#glossary) calls "the gate":
 lint, typecheck and test are among the checks it runs, not the whole of it.
 
 ## The idea
@@ -35,7 +35,7 @@ the assertion that was failing. With no one reading the diff, green and correct 
   gate builds, because an environment that leaks into a check is another failure it is
   built to stop. The exceptions, such as the search path the checks find their tools on,
   are disclosed.
-- **The ledger audits the gate.** The overview's [honesty ledger](../OVERVIEW.md#the-pitch)
+- **The ledger audits the gate.** The overview's [honesty ledger](../start/overview.md#the-pitch)
   records when a check fires and when it runs and finds nothing, so a check that never
   catches anything can be retired on evidence rather than by guessing.
 
@@ -72,10 +72,10 @@ check: the review that sits beside it is a promise, not a mechanism, and
 
 ## Related
 
-- [Mechanical enforcement over habit](../OVERVIEW.md#5-mechanical-enforcement-over-habit):
+- [Mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit):
   the overview's idea of turning a discipline into a structure the build checks.
-- [Running a fleet of agents unattended](../bounded-autonomy-doctrine.md): its floor forbids
+- [Running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md): its floor forbids
   any self-authorized path past the merge gate.
-- [Engineering discipline](../engineering-discipline-doctrine.md): the per-commit gate.
+- [Engineering discipline](../practice/engineering-discipline-doctrine.md): the per-commit gate.
 - [Size the ceremony to the change](size-the-ceremony.md): what a change goes through
   besides the gate.

@@ -3,7 +3,7 @@
 > **What this is.** OVERVIEW names the parts one at a time; I wrote this one to show them
 > working at once — several concurrent sessions on one disk, across a single slice of one
 > day on my own setup. The afternoon below is told in the third person because the point is
-> to watch the *sessions* catch each other, not to follow me. Read [`OVERVIEW.md`](OVERVIEW.md)
+> to watch the *sessions* catch each other, not to follow me. Read [`overview.md`](overview.md)
 > first for the names; read this to watch them run.
 
 > **How to read it.** One work item, start to finish, told three times. The first telling
@@ -13,7 +13,7 @@
 > you can see. The third changes what goes wrong.
 
 This slice only happens inside the setup the corpus assumes. If you haven't checked yours
-against [When this fits, and when it doesn't](OVERVIEW.md#when-this-fits-and-when-it-doesnt),
+against [When this fits, and when it doesn't](fit.md#when-this-fits-and-when-it-doesnt),
 do that first. The mechanisms below are welded to that shape.
 
 ## The cast
@@ -136,16 +136,16 @@ their own, in the order a real afternoon meets it.
 
 | Beat | What runs | Idea it realizes | Chapter |
 |---|---|---|---|
-| **Discovery** | A new item is filed and lands on the trunk (or a shared board) at once, so live sessions see it and it survives the session that found it | [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff) · [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [backlog-system](backlog-system-doctrine.md) · [session-lifecycle](session-lifecycle-doctrine.md) |
-| **Entry** | The router classifies the session; sync-from-trunk first; an exclusive-create claim settles a two-session race | [front door in](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [session-lifecycle](session-lifecycle-doctrine.md) · [backlog-system](backlog-system-doctrine.md) |
-| **Work** | An isolated worktree on one shared `.git`; the gate fires at every commit | [concurrency](OVERVIEW.md#2-concurrency-without-collision) · [mechanical enforcement](OVERVIEW.md#5-mechanical-enforcement-over-habit) | [worktree-git-workflow](worktree-git-workflow-doctrine.md) · [engineering-discipline](engineering-discipline-doctrine.md) |
-| **Window death** | A session vanishes mid-task; its branch + committed handoff note survive; a fresh session adopts — on claim-absence, or a liveness probe when a crash never released the claim | [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff) | [session-lifecycle](session-lifecycle-doctrine.md) · [backlog-system](backlog-system-doctrine.md) · [worktree-git-workflow](worktree-git-workflow-doctrine.md) |
-| **Close** | Two sessions hit the merge step together; one lock serializes them; the loser re-syncs and retries | [concurrency](OVERVIEW.md#2-concurrency-without-collision) | [worktree-git-workflow](worktree-git-workflow-doctrine.md) |
-| **Ship** | Finish and merge, as opposed to pause: the gate runs once at the boundary; the trunk stays green; the cost is logged and attributed | [gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [measured cost](OVERVIEW.md#6-measured-attributed-cost) | [session-lifecycle](session-lifecycle-doctrine.md) · [cost-hygiene](cost-hygiene-doctrine.md) |
+| **Discovery** | A new item is filed and lands on the trunk (or a shared board) at once, so live sessions see it and it survives the session that found it | [durable handoff](overview.md#4-durable-re-derivable-handoff) · [concurrency](overview.md#2-concurrency-without-collision) | [backlog-system](../practice/backlog-system-doctrine.md) · [session-lifecycle](../practice/session-lifecycle-doctrine.md) |
+| **Entry** | The router classifies the session; sync-from-trunk first; an exclusive-create claim settles a two-session race | [front door in](overview.md#3-one-front-door-in-one-gate-out) · [concurrency](overview.md#2-concurrency-without-collision) | [session-lifecycle](../practice/session-lifecycle-doctrine.md) · [backlog-system](../practice/backlog-system-doctrine.md) |
+| **Work** | An isolated worktree on one shared `.git`; the gate fires at every commit | [concurrency](overview.md#2-concurrency-without-collision) · [mechanical enforcement](overview.md#5-mechanical-enforcement-over-habit) | [worktree-git-workflow](../practice/worktree-git-workflow-doctrine.md) · [engineering-discipline](../practice/engineering-discipline-doctrine.md) |
+| **Window death** | A session vanishes mid-task; its branch + committed handoff note survive; a fresh session adopts — on claim-absence, or a liveness probe when a crash never released the claim | [durable handoff](overview.md#4-durable-re-derivable-handoff) | [session-lifecycle](../practice/session-lifecycle-doctrine.md) · [backlog-system](../practice/backlog-system-doctrine.md) · [worktree-git-workflow](../practice/worktree-git-workflow-doctrine.md) |
+| **Close** | Two sessions hit the merge step together; one lock serializes them; the loser re-syncs and retries | [concurrency](overview.md#2-concurrency-without-collision) | [worktree-git-workflow](../practice/worktree-git-workflow-doctrine.md) |
+| **Ship** | Finish and merge, as opposed to pause: the gate runs once at the boundary; the trunk stays green; the cost is logged and attributed | [gate out](overview.md#3-one-front-door-in-one-gate-out) · [measured cost](overview.md#6-measured-attributed-cost) | [session-lifecycle](../practice/session-lifecycle-doctrine.md) · [cost-hygiene](../practice/cost-hygiene-doctrine.md) |
 
 Two ideas never appear as a beat — [judgement stays
-human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) and [defend the
-experience in review](OVERVIEW.md#7-defend-the-experience-in-review). Those the human
+human](overview.md#1-judgement-stays-human-typing-goes-to-agents) and [defend the
+experience in review](overview.md#7-defend-the-experience-in-review). Those the human
 carries, not the loop. They surface in the third telling, the moment D stops and flags the
 wrong plan: where the machinery hands the decision back. What the human decides there is a
 ruling, written onto the ticket, so the session that rethinks the plan, and every session
@@ -155,5 +155,5 @@ after it, works from that decision instead of arguing it again.
 
 That's one slice at three depths. The first telling is the day-to-day. The second and third
 are what has to hold underneath for the first to stay effortless. Descend into a chapter
-from the [map](OVERVIEW.md#the-map) and you're reading the static definition of something
+from the [map](overview.md#the-map) and you're reading the static definition of something
 you've just watched run.

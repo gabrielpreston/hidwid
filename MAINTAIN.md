@@ -91,7 +91,7 @@ the stakes.
    - the **What you supply** section of the file you touched, if it has one, and
    - the matching paragraph in [`adapting.md`](adapting.md).
 
-   The `stakeholder-persona-template.md` angle placeholders are **authoring prompts, not
+   The `domains/stakeholder-persona-template.md` angle placeholders are **authoring prompts, not
    decisions an adopter makes**, so [`adapting.md`](adapting.md) deliberately leaves them
    out; do not chase them as missing paragraphs.
 
@@ -99,26 +99,26 @@ the stakes.
    update the navigation table and the "read it when" column in the README.
 
 6. **Re-sync the altitude headers.** The corpus carries a layered on-ramp — two sibling
-   on-ramps, [`OVERVIEW.md`](OVERVIEW.md) (the anatomy: ideas named one at a time) and
-   [`A-DAY-IN-THE-LIFE.md`](A-DAY-IN-THE-LIFE.md) (the physiology: those ideas shown in
+   on-ramps, [`start/overview.md`](start/overview.md) (the anatomy: ideas named one at a time) and
+   [`start/day-in-the-life.md`](start/day-in-the-life.md) (the physiology: those ideas shown in
    motion across one slice), plus a standardized header on each chapter; when a body
    changes, the layers above it can silently go stale. For every chapter you edited:
    - Re-check its **`TL;DR — the mechanisms`** block still matches the body's actual
      mechanisms (a removed/added Part means a removed/added bullet).
-     **One deliberate variation, checked and kept:** [`directing-craft-doctrine.md`](directing-craft-doctrine.md)
+     **One deliberate variation, checked and kept:** [`practice/directing-craft-doctrine.md`](practice/directing-craft-doctrine.md)
      heads its block `TL;DR — **the craft**`, because the chapter covers human craft rather
      than mechanisms. That is intentional prose, not drift — do not homogenize it, and do
      not let a literal header check re-flag it each refresh.
    - Re-check the **`In one line`** and **`Read this when`** lines still hold.
    - If the change touched one of the nine big ideas, re-check that idea's paragraph in
-     `OVERVIEW.md`, the chapter's `Big ideas` / `Depends on` back-links, **and** the
-     beat-index table in `A-DAY-IN-THE-LIFE.md` (it labels each beat with an idea + chapter,
+     `start/overview.md`, the chapter's `Big ideas` / `Depends on` back-links, **and** the
+     beat-index table in `start/day-in-the-life.md` (it labels each beat with an idea + chapter,
      so a renamed idea or retitled chapter stales a cell or a link there). Ideas 8–9 (the
-     unattended fleet) are deliberately absent from `A-DAY-IN-THE-LIFE.md` — that on-ramp
+     unattended fleet) are deliberately absent from `start/day-in-the-life.md` — that on-ramp
      follows a present-lead afternoon, which never meets them.
-   - If you added, removed, or retitled a chapter, update the `OVERVIEW.md` map table and
+   - If you added, removed, or retitled a chapter, update the `start/overview.md` map table and
      the chapter's row, add/remove its altitude header, and re-check the
-     `A-DAY-IN-THE-LIFE.md` beat-index links into it.
+     `start/day-in-the-life.md` beat-index links into it.
 
 7. **Run the consistency check.** A grep-level sweep that catches header drift, broken
    cross-links, and orphaned glossary terms. None of these should print anything:

@@ -48,7 +48,7 @@ boundary the agent cannot reach as the same user, and these guards do not supply
 
 ## How it relates to the constitutional floor
 
-[Running a fleet of agents unattended](../bounded-autonomy-doctrine.md) sets a
+[Running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md) sets a
 **constitutional floor**: prohibitions an unattended agent, and any process that amends its
 permissions, can never grant away. Read side by side, the two can look as if they conflict:
 that chapter's floor is a set of prohibitions nothing the agent can edit grants away, while
@@ -81,8 +81,8 @@ them in layers: a fixed floor, with graded enforcement.
 ## When it does not apply
 
 The choice is scoped, not universal. It fits one operator who owns the machine, the account
-and the agents, as in the overview's
-[trust line](../OVERVIEW.md#when-this-fits-and-when-it-doesnt): that trust posture is a
+and the agents, as in the fit page's
+[trust line](../start/fit.md#when-this-fits-and-when-it-doesnt): that trust posture is a
 solo-developer tradeoff, not a team-safe one. Least-privilege agent permissions, mandatory
 multi-reviewer sign-off, or compliance that gates every agent-written change each break the
 assumption. So does an agent the operator has reason to distrust.

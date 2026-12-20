@@ -23,7 +23,7 @@
 > values your project must supply — then check its work against the example above,
 > because an agent will cheerfully invent a value it could not infer. A prompt to adapt:
 >
-> > Read this doctrine corpus — `OVERVIEW.md` first, then `adapting.md`, then
+> > Read this doctrine corpus — `start/overview.md` first, then `adapting.md`, then
 > > the chapters they point to. It is an abstract, project-agnostic playbook for
 > > directing AI coding agents, and each chapter names things a project must supply for
 > > itself. Work out the values this project must supply: read my repo first, and ask me
@@ -43,7 +43,7 @@
 > and the merge-lock is still one machine's. If you work on a team, run cloud agents with
 > no shared disk, use a non-git VCS, or require pull requests to merge, parts of this
 > won't transfer as written — read
-> [When this fits, and when it doesn't](#when-this-fits-and-when-it-doesnt) before you
+> [When this fits, and when it doesn't](fit.md#when-this-fits-and-when-it-doesnt) before you
 > adopt anything.
 
 ## The pitch
@@ -114,68 +114,6 @@ If you direct AI agents on a codebase and have felt the coordination cost start 
 — merge collisions, lost context between sessions, work you can't account for — the
 chapters below are the defenses, each with the incident that drove it.
 
-## When this fits, and when it doesn't
-
-This corpus is one person's answer to "how do I run a fleet of coding agents without it
-turning into chaos," written down so you can see the moving parts and take what works for
-you. It is not a standard to conform to. Before you adopt a mechanism, check it against
-the setup the whole thing assumes — because some of the defenses are welded to that setup
-and quietly stop working outside it. A mechanism that silently half-works is worse than
-one you knowingly skipped.
-
-The setup it was built for: a **single developer**, running the **Claude Code CLI on a
-local machine**, with agents coordinating through **one shared git checkout** and using
-**git worktrees** for parallelism. Each line below is a way your situation might differ —
-what still transfers, what doesn't, and why.
-
-- **Concurrency — worktrees on a shared filesystem.** Fits when every session is a git
-  worktree under one `.git` on one machine. The isolation, the merge-lock, and the
-  stale-claim cleanup are single-machine, single-filesystem mechanisms (an OS file lock,
-  a local ref). Agents spread across machines, or a cloud fleet with no shared disk, need
-  different primitives for all three. The *ideas* — isolate work, serialize the merge,
-  probe liveness — carry; the *implementations* don't.
-- **Version control — git, and its atomic ref-creation.** Claiming a work item leans on
-  git's exclusive-create (`O_CREAT|O_EXCL`) ref semantics on a local filesystem, so
-  exactly one session wins a race for the same ticket. A different VCS, or git reached
-  over a network backend, needs its own atomic primitive — verify it before you trust the
-  claim model not to hand the same work to two agents.
-- **Harness — a permission-gated CLI with a heartbeat.** Pause/resume and liveness ride a
-  session heartbeat the Claude Code harness exports. Porting to a different agent (or a
-  raw API loop) is the harder half: swapping the filesystem is easy, supplying a
-  compatible liveness signal is not.
-- **One human in the loop.** Every design call, type-system lock, and integration
-  decision routes to a single, continuously-available lead who is the last word. On a
-  team, "ask the lead" turns into a bottleneck and "who owns the trunk" becomes a real
-  question this doctrine doesn't answer — the coordination model assumes exactly one
-  arbiter.
-- **Trust — broad local permissions, a layered merge.** Agents here run with wide local
-  tool access. Each merge passes the declared checks and a review by an agent that did not
-  write the change, and the human rules on design. Least-privilege agent permissions,
-  mandatory multi-reviewer sign-off, or compliance that gates every AI-written change all
-  break that assumption. The mechanics still run; the trust posture
-  is a solo-developer tradeoff, not a team-safe one.
-- **Cost — one wallet, one ledger.** The spend discipline assumes one person can see the
-  bill and judge whether a session paid for itself. A shared key across a team, or spend
-  routed through procurement with no per-session visibility, removes the signal the whole
-  cost-hygiene chapter feeds on.
-- **Merge — direct-to-trunk, not pull-request-gated.** The worktree + merge-lock flow *is*
-  the review ceremony; it merges branches straight to the trunk. If your shop *requires*
-  pull requests — enforced branch protection, required reviewers — the merge mechanics
-  don't apply as written; that's a structural mismatch, not a tuning knob. If PRs are your
-  habit but not enforced, it's an adaptation: keep the human-as-lead as the reviewer and
-  add a PR step to the close gate.
-
-These limits also show up further down, at the mechanism level — the merge-lock chapter
-notes its single-machine assumption, the claim-liveness section notes its single-
-filesystem one. This is the aggregated version: the place to decide go/no-go before you
-descend.
-
-One framing note, because the ground is moving: this is built for **local-machine-rooted**
-agents, and cloud-run agents are fast becoming the norm. Read the cloud cases above not as
-"fringe, ignore them" but as "the local-rooted mechanisms here will need cloud-native
-equivalents, and those aren't in this corpus yet." Worktree isolation, the merge-lock, and
-the liveness probe are the three that will need them first.
-
 ## The big ideas
 
 Nine ideas carry the whole corpus. Everything in the individual chapters is one of
@@ -193,12 +131,12 @@ so the human spends attention on judgement and almost none on mechanics, and so 
 agent is never the last word on whether work is correct. Most of the other six ideas
 exist to protect this one: to keep the human out of the plumbing, and to put a check
 between an agent's confidence and the trunk.
-→ realized across the [multi-agent coordination](multi-agent-coordination-doctrine.md)
+→ realized across the [multi-agent coordination](../practice/multi-agent-coordination-doctrine.md)
 chapter (the always-loaded agent brief, model-tier routing), the
-[debugging discipline](debugging-discipline-doctrine.md) (an agent's guessed fix is
+[debugging discipline](../practice/debugging-discipline-doctrine.md) (an agent's guessed fix is
 never the last word on the cause), and the review idea below. The *how* of the
 judgement the human keeps — the register they're briefed in, the altitude they set, and
-the trust they grant — is its own craft, in [directing craft](directing-craft-doctrine.md).
+the trust they grant — is its own craft, in [directing craft](../practice/directing-craft-doctrine.md).
 
 ### 2. Concurrency without collision
 
@@ -209,8 +147,8 @@ ticket something exactly one session can win, give each session its own isolated
 of the repo, and funnel the one step that genuinely must happen one-at-a-time — the
 merge back to the shared branch — through a single lock. No server, no database, no
 queue; just git refs, worktrees, and a lock file.
-→ realized in [the backlog system](backlog-system-doctrine.md) (claims as
-exclusive-create refs) and [the worktree workflow](worktree-git-workflow-doctrine.md)
+→ realized in [the backlog system](../practice/backlog-system-doctrine.md) (claims as
+exclusive-create refs) and [the worktree workflow](../practice/worktree-git-workflow-doctrine.md)
 (isolation, the merge-lock, liveness).
 
 ### 3. One front door in, one gate out
@@ -221,7 +159,7 @@ the validation gate before anything merges. Bounding work this way means the hea
 ceremony attaches only to the work that needs it, and nothing reaches the shared trunk
 without passing the same checks. The entry router and the exit gate are the two places
 the whole lifecycle is enforced.
-→ realized in [the session lifecycle](session-lifecycle-doctrine.md).
+→ realized in [the session lifecycle](../practice/session-lifecycle-doctrine.md).
 
 ### 4. Durable, re-derivable handoff
 
@@ -231,8 +169,8 @@ can vanish mid-task. So state that needs to survive a session lives in the
 records — never only in the conversation. A fresh session, started cold, can read the
 durable artifacts and pick the work up where it was left. This is what makes
 multi-session work and pause/resume safe rather than a gamble on a window staying alive.
-→ realized in [the session lifecycle](session-lifecycle-doctrine.md) (pause/resume, the
-handoff block) and [the backlog system](backlog-system-doctrine.md).
+→ realized in [the session lifecycle](../practice/session-lifecycle-doctrine.md) (pause/resume, the
+handoff block) and [the backlog system](../practice/backlog-system-doctrine.md).
 
 ### 5. Mechanical enforcement over habit
 
@@ -242,11 +180,11 @@ it costs something. So each discipline is converted into a structure the build i
 checks: a pre-commit gate, a layer-boundary lint, a coverage floor, a never-wipe
 migration contract, a self-healing hook. Violating the rule becomes a visible failure
 instead of an invisible omission.
-→ realized in [engineering discipline](engineering-discipline-doctrine.md),
-[working with the harness](claude-code-harness-doctrine.md) (the hooks that keep the gate
-alive), the [debugging discipline](debugging-discipline-doctrine.md) (the four phases and
+→ realized in [engineering discipline](../practice/engineering-discipline-doctrine.md),
+[working with the harness](../practice/claude-code-harness-doctrine.md) (the hooks that keep the gate
+alive), the [debugging discipline](../practice/debugging-discipline-doctrine.md) (the four phases and
 the three-fix stop as procedure over reflex), and the
-[rule-authoring doctrine](rule-authoring-doctrine.md) (evidence a rule's failure, match its
+[rule-authoring doctrine](../practice/rule-authoring-doctrine.md) (evidence a rule's failure, match its
 form, and harden it only where it's skipped).
 
 ### 6. Measured, attributed cost
@@ -256,7 +194,7 @@ moment a session ends. Doctrine you can't measure is unfalsifiable — you can't
 discipline that pays for itself from ceremony that doesn't. So every session leaves a
 cost trace attributed to its ticket and branch through one shared capture point, and the
 standing context every session re-reads is kept on a budget so it can't grow unnoticed.
-→ realized in [cost hygiene](cost-hygiene-doctrine.md).
+→ realized in [cost hygiene](../practice/cost-hygiene-doctrine.md).
 
 ### 7. Defend the experience in review
 
@@ -267,11 +205,11 @@ user archetypes, beside the craft reviewers, along with explicit defenses agains
 AI-generated work converging on a generic, average-of-everything look. Convergence is
 countered by an adversarial seat — a reviewer whose job is to disprove the work, not
 to concur with it.
-→ realized in [the persona-reviewer guide](stakeholder-persona-guide.md) and
-[template](stakeholder-persona-template.md), and in
-[frontend anti-slop](frontend-anti-slop-doctrine.md) and
-[prose anti-slop](prose-anti-slop-doctrine.md) — whose recipe-shaped form the
-[rule-authoring doctrine](rule-authoring-doctrine.md) explains (Part 2).
+→ realized in [the persona-reviewer guide](../domains/stakeholder-persona-guide.md) and
+[template](../domains/stakeholder-persona-template.md), and in
+[frontend anti-slop](../domains/frontend-anti-slop-doctrine.md) and
+[prose anti-slop](../domains/prose-anti-slop-doctrine.md) — whose recipe-shaped form the
+[rule-authoring doctrine](../practice/rule-authoring-doctrine.md) explains (Part 2).
 
 ### 8. Bounded autonomy under a constitutional floor
 
@@ -285,7 +223,7 @@ The contract *above* the floor is tunable, even by agents; the floor *below* it 
 a human editing code and prose in one reviewed commit. Inside that boundary, an adversarial
 **refuter** on every unattended diff replaces the review the absent human would have run —
 because self-confirmed green is the cheapest path, not proof.
-→ realized in [running a fleet of agents unattended](bounded-autonomy-doctrine.md).
+→ realized in [running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md).
 
 ### 9. Observe the fleet, interrupt on signal
 
@@ -297,7 +235,7 @@ held, so a supervisor that keys on those calls a dead session healthy; the real 
 whether its transcript still advances. Sessions **stop at a safe line** and commit rather than
 reaching the shared trunk unwatched, and a stuck one is recovered by reap-and-resume, never by
 the supervisor taking over its work. You look at the fleet when it asks for you.
-→ realized in [running a fleet of agents unattended](bounded-autonomy-doctrine.md).
+→ realized in [running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md).
 
 ## The map
 
@@ -305,101 +243,43 @@ Each chapter realizes one or more of the big ideas above:
 
 | Chapter | Realizes | One-line |
 |---|---|---|
-| [session-lifecycle](session-lifecycle-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [4](#4-durable-re-derivable-handoff) | The session spine: front door in, gate out, pause/resume |
-| [backlog-system](backlog-system-doctrine.md) | [2](#2-concurrency-without-collision) · [4](#4-durable-re-derivable-handoff) | File-per-item backlog; claims as git refs; the stage machine |
-| [work-item-curation](work-item-curation-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [5](#5-mechanical-enforcement-over-habit) | The procedure that earns the gate; abstaining is a success state |
-| [worktree-git-workflow](worktree-git-workflow-doctrine.md) | [2](#2-concurrency-without-collision) | Parallel worktrees on one repo without collision |
-| [multi-agent-coordination](multi-agent-coordination-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | When and how to spawn a team; integrate without corruption |
-| [bounded-autonomy](bounded-autonomy-doctrine.md) | [8](#8-bounded-autonomy-under-a-constitutional-floor) · [9](#9-observe-the-fleet-interrupt-on-signal) | Run agents unattended behind a floor; supervise a fleet by exception |
-| [directing-craft](directing-craft-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [6](#6-measured-attributed-cost) | The human craft under the machinery: the register you're briefed in, the altitude you set, the trust you grant |
-| [engineering-discipline](engineering-discipline-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) | Turn each habit into a gate, floor, boundary, or census |
-| [debugging-discipline](debugging-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Find the cause before you change anything; three failed fixes means stop |
-| [measurement-discipline](measurement-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Reach for the tool on stakes, not on doubt; distrust the number your own instrument printed |
-| [review-stances](review-stances-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | Name the stance before you spawn; concurrence is not refutation |
-| [rule-authoring](rule-authoring-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) · [7](#7-defend-the-experience-in-review) | Author rules that hold: evidence the failure, match the form, harden against the excuse |
-| [perishable-claims](perishable-claims-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Tag what you measured with its version; re-dating is not re-verifying |
-| [cost-hygiene](cost-hygiene-doctrine.md) | [6](#6-measured-attributed-cost) | Measure and attribute spend; budget the standing context |
-| [claude-code-harness](claude-code-harness-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Make a permission-aware harness pull its weight |
-| [frontend-anti-slop](frontend-anti-slop-doctrine.md) | [7](#7-defend-the-experience-in-review) | Break the model's default look; look before you change |
-| [prose-anti-slop](prose-anti-slop-doctrine.md) | [7](#7-defend-the-experience-in-review) | Name the failure modes of generated text; read before you write |
-| [stakeholder-persona-guide](stakeholder-persona-guide.md) | [7](#7-defend-the-experience-in-review) | Build and deploy a roster of persona reviewers |
-| [stakeholder-persona-template](stakeholder-persona-template.md) | [7](#7-defend-the-experience-in-review) | The authoring scaffold for one persona |
+| [session-lifecycle](../practice/session-lifecycle-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [4](#4-durable-re-derivable-handoff) | The session spine: front door in, gate out, pause/resume |
+| [backlog-system](../practice/backlog-system-doctrine.md) | [2](#2-concurrency-without-collision) · [4](#4-durable-re-derivable-handoff) | File-per-item backlog; claims as git refs; the stage machine |
+| [work-item-curation](../practice/work-item-curation-doctrine.md) | [3](#3-one-front-door-in-one-gate-out) · [5](#5-mechanical-enforcement-over-habit) | The procedure that earns the gate; abstaining is a success state |
+| [worktree-git-workflow](../practice/worktree-git-workflow-doctrine.md) | [2](#2-concurrency-without-collision) | Parallel worktrees on one repo without collision |
+| [multi-agent-coordination](../practice/multi-agent-coordination-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | When and how to spawn a team; integrate without corruption |
+| [bounded-autonomy](../practice/bounded-autonomy-doctrine.md) | [8](#8-bounded-autonomy-under-a-constitutional-floor) · [9](#9-observe-the-fleet-interrupt-on-signal) | Run agents unattended behind a floor; supervise a fleet by exception |
+| [directing-craft](../practice/directing-craft-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [6](#6-measured-attributed-cost) | The human craft under the machinery: the register you're briefed in, the altitude you set, the trust you grant |
+| [engineering-discipline](../practice/engineering-discipline-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) | Turn each habit into a gate, floor, boundary, or census |
+| [debugging-discipline](../practice/debugging-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Find the cause before you change anything; three failed fixes means stop |
+| [measurement-discipline](../practice/measurement-discipline-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Reach for the tool on stakes, not on doubt; distrust the number your own instrument printed |
+| [review-stances](../practice/review-stances-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [7](#7-defend-the-experience-in-review) | Name the stance before you spawn; concurrence is not refutation |
+| [rule-authoring](../practice/rule-authoring-doctrine.md) | [5](#5-mechanical-enforcement-over-habit) · [7](#7-defend-the-experience-in-review) | Author rules that hold: evidence the failure, match the form, harden against the excuse |
+| [perishable-claims](../practice/perishable-claims-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Tag what you measured with its version; re-dating is not re-verifying |
+| [cost-hygiene](../practice/cost-hygiene-doctrine.md) | [6](#6-measured-attributed-cost) | Measure and attribute spend; budget the standing context |
+| [claude-code-harness](../practice/claude-code-harness-doctrine.md) | [1](#1-judgement-stays-human-typing-goes-to-agents) · [5](#5-mechanical-enforcement-over-habit) | Make a permission-aware harness pull its weight |
+| [frontend-anti-slop](../domains/frontend-anti-slop-doctrine.md) | [7](#7-defend-the-experience-in-review) | Break the model's default look; look before you change |
+| [prose-anti-slop](../domains/prose-anti-slop-doctrine.md) | [7](#7-defend-the-experience-in-review) | Name the failure modes of generated text; read before you write |
+| [stakeholder-persona-guide](../domains/stakeholder-persona-guide.md) | [7](#7-defend-the-experience-in-review) | Build and deploy a roster of persona reviewers |
+| [stakeholder-persona-template](../domains/stakeholder-persona-template.md) | [7](#7-defend-the-experience-in-review) | The authoring scaffold for one persona |
 
 **The one reading-path that matters.** If you read three chapters in order, read
-[session-lifecycle](session-lifecycle-doctrine.md) (the spine), then
-[backlog-system](backlog-system-doctrine.md) (what the spine operates on), then
-[worktree-git-workflow](worktree-git-workflow-doctrine.md) (how the concurrency
+[session-lifecycle](../practice/session-lifecycle-doctrine.md) (the spine), then
+[backlog-system](../practice/backlog-system-doctrine.md) (what the spine operates on), then
+[worktree-git-workflow](../practice/worktree-git-workflow-doctrine.md) (how the concurrency
 underneath stays safe). Those three are the operating core; the rest are independent and
 read in any order, when their problem becomes yours.
 
 **Prefer to see it run before you read it named?** This page defines each part on its own.
-Its companion on-ramp, [**A day in the life**](A-DAY-IN-THE-LIFE.md), follows one work
+Its companion on-ramp, [**A day in the life**](day-in-the-life.md), follows one work
 item from first filing to merge, retold at three depths — the present-lead ideas (1–7)
 shown catching real falls, in the order a working afternoon meets them. (Ideas 8–9, the
 unattended fleet, live in their own chapter — a working afternoon with a human present
 doesn't meet them.) Read either first; they're built to be read together.
 
-## Glossary
-
-The shared vocabulary you'll meet across the chapters. Each term is defined fully where
-it's load-bearing; this is the quick reference.
-
-- **Session** — one bounded unit of agent work, from entry-router to close-gate. The
-  atom the lifecycle operates on.
-- **The gate** — the validate step run before every commit and at session close: lint +
-  typecheck + test. Called the merge gate at its first use in a chapter; elsewhere,
-  required checks or a quality gate. Referenced everywhere; defined in the engineering
-  chapter.
-- **Ruling** — a decision the human made and recorded, which sessions then follow rather
-  than decide again.
-- **Epic** — a parent item that groups child tickets under one outcome. It is never claimed
-  or worked itself. Once every child ticket is closed, a delivered epic closes as done
-  through its close check, and one that delivered nothing is retired instead. Defined in
-  the backlog chapter.
-- **Close check** — an epic's own condition for closing: a stanza that re-reads the epic's
-  intent against its roster of child tickets and says whether anything went unowned. Not
-  the session's close gate, which runs the gate at the end of a session.
-- **Claim** — a record that exactly one session owns a work item, implemented as an
-  exclusive-create git ref so two sessions can't both win it.
-- **Worktree** — an isolated working copy of the repo sharing one `.git` database; one
-  per concurrent session.
-- **Trunk / base branch** — the shared branch sessions sync from and merge back into
-  (e.g. `main`).
-- **Land** — reach the trunk under the merge-lock, either as a branch merged back once the
-  gate has passed, or, where work items live in the project tree, as a newly filed work
-  item cherry-picked there on its own commit.
-  Elsewhere this is a merge, a land or a submit.
-- **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
-  the one moment concurrency must be funnelled to one writer.
-- **Liveness** — the probe that tells a dead session's abandoned claim from a live
-  session's held one, so stale work can be reclaimed safely.
-- **Ready-check** — the ordered pre-work check a session passes before touching code.
-- **Release-on-pause** — ending a session mid-work by dropping the claim but keeping the
-  branch, so a fresh session can adopt and continue from durable state.
-- **Persona reviewer** — a read-only agent that reacts to an artifact as a specific user
-  archetype would, beside the craft reviewers.
-- **Seat** — a role in the work or in a review, held by the human or by an agent: the
-  director's seat the human sits in, a persona reviewer's seat, the adversarial seat whose
-  job is to disprove the work.
-- **Constitutional floor** — the small set of human-only prohibitions an unattended agent,
-  and any process that amends its permissions, can never grant away; changed only by a human
-  in a reviewed commit. Defined in the bounded-autonomy chapter.
-- **Unattended / autonomous session** — an agent session that takes a work item, builds,
-  tests, and tries to land it with no human watching; confined by a permission scope and the
-  floor.
-- **Liveness is progress, not presence** — the rule that a session is "alive" only if its
-  transcript is still advancing, not merely because its process runs or its claim is held —
-  the signal that distinguishes a working session from a hung one.
-- **Stop at a safe line** — the default that an unattended session commits and pauses rather
-  than merging to the shared trunk itself; reaching the trunk needs an explicit, un-self-
-  grantable authorization.
-- **Reap-and-resume** — recovering a stuck unattended session by killing it and releasing its
-  claim, then resuming its committed branch in a fresh session — never by the supervisor
-  taking the work over in place.
-
 ---
 
 New to the corpus? You're in the right place — descend into a chapter from the map above
 when its problem is yours. Adapting it to your project? Every decision is gathered in
-[`adapting.md`](adapting.md); maintenance and re-publish steps are in
-[`MAINTAIN.md`](MAINTAIN.md).
+[`adapting.md`](../adapting.md); maintenance and re-publish steps are in
+[`MAINTAIN.md`](../MAINTAIN.md).

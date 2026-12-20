@@ -13,7 +13,7 @@
 - A parallel **value** ledger records what the spend *produced*, emitted when each ceremony concludes — with absence, zero and *deliberately-suppressed* as three distinct values, and a write-down path so the instrument cannot drift toward "everything ran."
 
 **Read this when** spend is unexplained and you want it measured, not guessed.
-**Big ideas:** [measured, attributed cost](OVERVIEW.md#6-measured-attributed-cost)
+**Big ideas:** [measured, attributed cost](../start/overview.md#6-measured-attributed-cost)
 **Depends on:** [review stances](review-stances-doctrine.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline-doctrine.md) (the denominator rules every ledger rate inherits)
 
 ---
@@ -535,7 +535,7 @@ longest-lived and most-cached. Two standing moves:
 ## What you supply
 
 Matching the capture script and the cost tool to whatever you actually run is work an
-agent can do from your scripts — [`OVERVIEW.md`](OVERVIEW.md) has the prompt.
+agent can do from your scripts — [`start/overview.md`](../start/overview.md) has the prompt.
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -554,7 +554,7 @@ agent can do from your scripts — [`OVERVIEW.md`](OVERVIEW.md) has the prompt.
 | The effort lever | Your harness's reasoning or effort dial, if it has one: a cost lever with an intelligence floor. |
 | The escalation trigger | Your measured per-session cost threshold for graduating from a flat log to live monitoring. |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

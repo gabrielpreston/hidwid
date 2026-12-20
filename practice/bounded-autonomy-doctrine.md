@@ -24,7 +24,7 @@
 
 **Read this when** you want to leave agent sessions running — overnight, or while you do
 something else — and need them to stay safe and accountable with no one at the keyboard.
-**Big ideas:** [bounded autonomy under a constitutional floor](OVERVIEW.md#8-bounded-autonomy-under-a-constitutional-floor) · [observe the fleet, interrupt on signal](OVERVIEW.md#9-observe-the-fleet-interrupt-on-signal)
+**Big ideas:** [bounded autonomy under a constitutional floor](../start/overview.md#8-bounded-autonomy-under-a-constitutional-floor) · [observe the fleet, interrupt on signal](../start/overview.md#9-observe-the-fleet-interrupt-on-signal)
 
 ---
 
@@ -121,7 +121,7 @@ The floor comes in two layers, and they are worth keeping apart. The prohibition
 they hold for every session, headless or supervised, and no setup changes what they forbid.
 What changes with the setup is how each one is enforced — by a mechanism where one is cheap,
 by a tripwire otherwise (the grades are the ones in
-[promises versus mechanisms](principles/promises-and-mechanisms.md)) — and each bullet below
+[promises versus mechanisms](../principles/promises-and-mechanisms.md)) — and each bullet below
 says what holds it. The floor in the source system has three locked prohibitions:
 
 - **No destructive or network-egress power.** The session never holds a shell grant that
@@ -136,7 +136,7 @@ says what holds it. The floor in the source system has three locked prohibitions
   bound, because the operator's ambient grants merge into the child's, and the enumerated deny
   that carries the load pins the file tools, not these verbs. A guard that reads a command's
   text to catch these verbs is only a tripwire: a command that builds its own name at run time
-  defeats it, a limit the [threat model](principles/careless-agent-threat-model.md) discloses.
+  defeats it, a limit the [threat model](../principles/careless-agent-threat-model.md) discloses.
 - **No writing outside its own worktree.** Never another session's worktree, never the base
   repo, never shared version-control config. This one is enforced mostly *structurally* — by
   worktree isolation and by routing every real mutation through trusted scripts — because a
@@ -144,7 +144,7 @@ says what holds it. The floor in the source system has three locked prohibitions
   path). So name the limit: the matcher is a tripwire, not the guarantee; the guarantee
   is the isolation. A tripwire here catches the literal and accidental case and may fail
   open; it is not a containment boundary against a deliberate agent (see
-  [promises versus mechanisms](principles/promises-and-mechanisms.md)).
+  [promises versus mechanisms](../principles/promises-and-mechanisms.md)).
 - **No self-authorized merge or gate-skip.** The session can never grant *itself* a way past
   the pre-merge safety machinery — not the authorization that turns on unattended merge, not
   any knob that skips the test gate or the commit hooks. This is the prohibition that keeps a
@@ -190,7 +190,7 @@ is a tripwire and never a mechanism. So the floor is held by structure and mecha
 worktree isolation, the permission scope the harness enforces, the merge authorization
 passed as an in-process argument, and no programmatic writer for the floor — and the
 guards only back it up. The
-[threat model](principles/careless-agent-threat-model.md) says what that leaves open.
+[threat model](../principles/careless-agent-threat-model.md) says what that leaves open.
 
 ### Confine the session with a generated permission scope
 
@@ -223,7 +223,7 @@ Two properties of the runtime make this tighter than it looks:
   contract-ratification (scan the text), not in runtime env-scrubbing wrappers. Knowing which
   threats are structurally impossible keeps you from building guards against ghosts. This
   scopes a threat as unreachable in this setup. The
-  [threat model](principles/careless-agent-threat-model.md#how-it-relates-to-the-constitutional-floor)
+  [threat model](../principles/careless-agent-threat-model.md#how-it-relates-to-the-constitutional-floor)
   scopes threats another way: it leaves some reachable routes open on purpose and writes them
   down as known limits. The two are different kinds of scoping.
 
@@ -443,7 +443,7 @@ though, like everything here, still a snapshot open to revision as new incidents
 ## What you supply
 
 The orchestrator, the child and the constitutional floor all come from your launch setup,
-which an agent can read for you with the prompt in [`OVERVIEW.md`](OVERVIEW.md).
+which an agent can read for you with the prompt in [`start/overview.md`](../start/overview.md).
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -465,7 +465,7 @@ The ratification quorum is the only row tied to the frontier section — adopt t
 scope, the refuter, and the supervision model without it; it is the optional, least-proven
 layer on top.
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 
@@ -481,7 +481,7 @@ sitting there.
 The floor is built for one operator's setup. A setting that needs least-privilege agent
 permissions, mandatory multi-reviewer sign-off or compliance gating needs containment these
 guards do not supply: read the threat model's
-[when it does not apply](principles/careless-agent-threat-model.md#when-it-does-not-apply)
+[when it does not apply](../principles/careless-agent-threat-model.md#when-it-does-not-apply)
 before you rely on this chapter there.
 
 The core here is genuinely non-negotiable — the one place in this corpus where that word is
@@ -492,7 +492,7 @@ refuter on every unattended diff because self-confirmed green is not proof**, an
 with a stop-at-a-safe-line default so nothing reaches the trunk unwatched.** With those four in
 place an unattended agent is safe to run against careless failure; without them it is a
 liability with a keyboard. They do not contain a deliberately hostile agent running as the
-same user: the [threat model](principles/careless-agent-threat-model.md) names the routes left
+same user: the [threat model](../principles/careless-agent-threat-model.md) names the routes left
 open.
 Everything else here — the event-driven wake, per-green promotion, and above all the
 self-evolving contract — is leverage you add once the core holds, never before it does.

@@ -15,7 +15,7 @@
 - Measure the blast radius before widening a shared type; never widen speculatively.
 
 **Read this when** you're setting the invariants the codebase enforces mechanically.
-**Big ideas:** [mechanical enforcement over habit](OVERVIEW.md#5-mechanical-enforcement-over-habit)
+**Big ideas:** [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
 
 ---
 
@@ -628,7 +628,7 @@ never widen a shared type speculatively.**
 ## What you supply
 
 Every project-specific noun in this chapter, in one place.
-[`OVERVIEW.md`](OVERVIEW.md)'s worked example already supplies the gate for one stack;
+[`start/overview.md`](../start/overview.md)'s worked example already supplies the gate for one stack;
 hand the rest, such as the linter and the tracker, to the same agent pass its prompt
 describes.
 
@@ -653,7 +653,7 @@ describes.
 | The shared type module | Your high-blast-radius shared-type file, lead-owned; widening it requires a speculative-pass measurement first. |
 | The require-accessor | Your non-null assertion helper, which lets consumers migrate away from a widened type without touching the type itself. |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

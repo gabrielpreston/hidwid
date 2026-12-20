@@ -12,7 +12,7 @@
 - An auditable bypass seam lets automated merges skip the per-commit gate.
 
 **Read this when** multiple worktrees share one `.git` and must not collide.
-**Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision)
+**Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision)
 **Depends on:** [backlog system](backlog-system-doctrine.md) (claims it keeps live)
 
 ---
@@ -414,7 +414,7 @@ TTY-detection would wrongly bypass them too.
 ## What you supply
 
 Every project-specific noun in this chapter, in one place. Most are single constants
-at a script top; two are injected callbacks. [`OVERVIEW.md`](OVERVIEW.md)'s worked
+at a script top; two are injected callbacks. [`start/overview.md`](../start/overview.md)'s worked
 example already supplies a base branch (`main`); hand the rest, such as the lock
 directory and the liveness callback, to the same agent pass its prompt describes.
 
@@ -441,7 +441,7 @@ acquired with exclusive-create git refs — is **not redefined here.** See *the 
 the [backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
 through the liveness callback and otherwise treats it as a black box.
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

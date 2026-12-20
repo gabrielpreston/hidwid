@@ -26,7 +26,7 @@
 **Read this when** you have the safety machinery working and the fleet is running, and the
 bottleneck has quietly moved from *"is this safe?"* to *"can I still direct this?"* — when the
 work is landing but you can no longer hold what it's doing in your head.
-**Big ideas:** [judgement stays human](OVERVIEW.md#1-judgement-stays-human-typing-goes-to-agents) · [measured, attributed cost](OVERVIEW.md#6-measured-attributed-cost) · [bounded autonomy](bounded-autonomy-doctrine.md)
+**Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [measured, attributed cost](../start/overview.md#6-measured-attributed-cost) · [bounded autonomy](bounded-autonomy-doctrine.md)
 
 ---
 
@@ -277,7 +277,7 @@ Two consequences worth internalizing if you're on either side of this seat:
 | The **refuter** | The independent disprove-stance critic under autonomy: a read-only, cross-context reviewer prompted to break the diff. |
 | The commit fence | The negative-scope clause on delegated work (e.g. "read-only; leave edits for the lead to commit"). |
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

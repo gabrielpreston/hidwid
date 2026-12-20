@@ -12,7 +12,7 @@
 - A follow-up becomes its own item before the parent closes, or the archive swallows it.
 
 **Read this when** you're designing how a session starts, hands off, and ends.
-**Big ideas:** [front door in / gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
+**Big ideas:** [front door in / gate out](../start/overview.md#3-one-front-door-in-one-gate-out) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
 **Depends on:** [backlog system](backlog-system-doctrine.md) · [worktree workflow](worktree-git-workflow-doctrine.md)
 
 ---
@@ -344,7 +344,7 @@ Two principles bind the gate-runs at both ends together:
 
 The first five rows, from the router flows to the branch-name rule, are ones a coding
 agent can work out from your own front door, with the prompt in
-[`OVERVIEW.md`](OVERVIEW.md).
+[`start/overview.md`](../start/overview.md).
 
 | What you supply | What it is, and how to choose it |
 |---|---|
@@ -365,7 +365,7 @@ agent can work out from your own front door, with the prompt in
 The two opt-in modules are separable: the lifecycle works without them, and a
 project with no cost instrumentation or no factoring pass drops them cleanly.
 
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
 ---
 

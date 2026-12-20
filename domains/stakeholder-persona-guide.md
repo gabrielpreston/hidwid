@@ -1,5 +1,8 @@
 # How to instantiate and dispatch a stakeholder-persona reviewer
 
+> **From a game project.** This chapter came out of one game's work. The method carries
+> to any product with this kind of surface; read the examples as one case, not the rule.
+
 > **In one line.** Build a roster of read-only persona reviewers and deploy them in a
 > review — when to spawn, what they may see, how to keep them honest, what to run them on.
 
@@ -11,7 +14,7 @@
 - A clear boundary with craft reviewers: they ask "would I care?", not "is it well-built?"
 
 **Read this when** you want engagement and UX defended in review, not just correctness.
-**Big ideas:** [defend the experience in review](OVERVIEW.md#7-defend-the-experience-in-review)
+**Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 **Depends on:** [persona template](stakeholder-persona-template.md) (the form each persona fills)
 
 ---

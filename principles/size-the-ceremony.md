@@ -12,7 +12,7 @@ that dispatches the other agents and runs the lands; a **ruling** is a decision 
 ## The idea
 
 Ceremony here means what a change goes through besides being written: design passes, attack
-passes, review rounds, follow-up notes. The [overview](../OVERVIEW.md#the-pitch) names the
+passes, review rounds, follow-up notes. The [overview](../start/overview.md#the-pitch) names the
 trap: defences accrete, each added the day something went wrong, and it gets hard to tell
 which still earn their place. The rules below size the ceremony to what the change is.
 
@@ -69,7 +69,7 @@ question to the premise, and to the operator.
 
 - [The threat model is careless agents](careless-agent-threat-model.md): the triage rule for
   adversarial findings.
-- [Review stances](../review-stances-doctrine.md): what to ask a reviewer once the round is
+- [Review stances](../practice/review-stances-doctrine.md): what to ask a reviewer once the round is
   sized.
-- [One front door in, one gate out](../OVERVIEW.md#3-one-front-door-in-one-gate-out): the
+- [One front door in, one gate out](../start/overview.md#3-one-front-door-in-one-gate-out): the
   overview's case for attaching heavy ceremony only to the work that needs it.
