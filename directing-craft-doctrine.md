@@ -39,10 +39,11 @@ perfectly safe fleet that you have nonetheless lost the ability to steer, becaus
 reports has drifted out of your reach, or because you're spending drawing-board rigor on
 throwaway tooling and shipping invariants on vibes.
 
-It is project-agnostic doctrine pulled from a working implementation, where one developer
-directs up to a few concurrent agent sessions against a single codebase. Wherever a concrete
-noun appears — a report format, a gate command, a trust flag — it is a **`«slot»`** you fill
-for your own setup. The parameterization table near the end collects every slot.
+It is project-agnostic doctrine drawn from a working implementation, where one developer
+directs up to a few concurrent agent sessions against a single codebase. It names the things
+a setup must supply for itself, such as a report format, a gate command or a trust flag, and
+leaves each value to you. The *What you supply* section near the end collects them in one
+place.
 
 **Why this is a chapter and not a personality note.** It reads like temperament — "communicate
 clearly, trust carefully" — and that framing is exactly why it stays unwritten and gets
@@ -100,7 +101,7 @@ Two failure modes, opposite directions, both real:
 The register that works sits between them and has a shape, not just a tone. Adopt the frame of
 **an individual contributor briefing a director**: plain words always, enough context per item
 to make a call, depth available the moment you ask for it but never spent by default. Concretely,
-the `«report-register»` that survived live calibration:
+the report register that survived live calibration:
 
 - **Scannable, per-item, no prose paragraphs** for anything covering more than one unit of work
   — a compact block or row per item, anchored on a stable identifier, so parallel streams stay
@@ -262,19 +263,21 @@ Two consequences worth internalizing if you're on either side of this seat:
 
 ---
 
-## Parameterization seams
+## What you supply
 
-| `«slot»` | What it is | Example binding |
-|---|---|---|
-| `«report-register»` | The agreed shape of how the fleet reports to you | scannable per-item blocks, bold ID + status tag + one-line attention, depth-on-tap |
-| `«deep-dive-trigger»` | The verbal cue that unlocks exhaustive/teaching output | "conduct a deep dive" / "teach me this" |
-| `«drawing-board-trigger»` | The cue that forces full rigor on load-bearing work | "I don't want a bandaid — back to the drawing board" |
-| `«lean-categories»` | Work classes that default to lean/defer altitude | process, tooling, scripts, ceremony |
-| `«rigor-categories»` | Work classes that default to drawing-board altitude | invariants, safety gates, persistence, autonomy-authority, design |
-| `«proven-in-anger»` | The dated trust-graduation event for a mechanism | a named real-world trial, recorded with its date |
-| `«safe-default»` | The conservative behavior that holds until graduation | unattended sessions do not merge; pause at a safe line |
-| `«refuter»` | The independent disprove-stance critic under autonomy | read-only cross-context reviewer prompted to break the diff |
-| `«commit-fence»` | The negative-scope clause on delegated work | "read-only; leave edits for the lead to commit" |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The report register | The agreed shape of how the fleet reports to you (e.g. scannable per-item blocks: bold id + status tag + one-line attention, depth on tap). |
+| The deep-dive trigger | The verbal cue that unlocks exhaustive or teaching output (e.g. "conduct a deep dive" / "teach me this"). |
+| The drawing-board trigger | The cue that forces full rigor on load-bearing work (e.g. "I don't want a bandaid — back to the drawing board"). |
+| The lean categories | Work classes that default to lean or defer altitude (e.g. process, tooling, scripts, ceremony). |
+| The rigor categories | Work classes that default to drawing-board altitude (e.g. invariants, safety gates, persistence, autonomy-authority, design). |
+| The **proven-in-anger** event | The dated trust-graduation event for a mechanism: a named real-world trial, recorded with its date. |
+| The safe default | The conservative behavior that holds until graduation (e.g. unattended sessions do not merge; they pause at a safe line). |
+| The **refuter** | The independent disprove-stance critic under autonomy: a read-only, cross-context reviewer prompted to break the diff. |
+| The commit fence | The negative-scope clause on delegated work (e.g. "read-only; leave edits for the lead to commit"). |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
@@ -309,11 +312,11 @@ to adopt or a standard to conform to. Check it against your own situation before
   don't need — the refuter still earns its place, the rest may not.
 - **The category rule in §2 is a starting partition, not a law.** Your product's risk surface
   decides which classes deserve the drawing board. A regulated or safety-critical domain will
-  pull far more into `«rigor-categories»`; a pure prototype may collapse the distinction
+  pull far more into the rigor categories; a pure prototype may collapse the distinction
   entirely and ship everything. Re-derive the split for your stakes; don't inherit this one.
 - **The register in §1 is *a* register that worked for one director, not the register.** A
   reader who thinks concrete-first, or who supervises by dashboard rather than by summary, will
-  bind `«report-register»` to something different. Keep the *mechanism* — deliberately fix and
+  choose a different report register. Keep the *mechanism* — deliberately fix and
   re-calibrate how the fleet reports to you — and discard the specific format.
 
 What transfers is not the temperament. It is the recognition that once the typing is handled, the

@@ -9,7 +9,6 @@
 MAINTAIN.md
 PARAMETERIZATION.md
 debugging-discipline-doctrine.md
-directing-craft-doctrine.md
 frontend-anti-slop-doctrine.md
 measurement-discipline-doctrine.md
 perishable-claims-doctrine.md
