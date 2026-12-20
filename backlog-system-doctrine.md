@@ -25,10 +25,10 @@ state lives in that file's **frontmatter**, and "who is working on it" lives in 
 grep-resistant-but-tool-readable, and **safe for many concurrent worktrees on one
 repo** without a server, a database, or a lock daemon.
 
-This is project-agnostic doctrine extracted from a working implementation. Wherever
-a concrete noun appears (an ID prefix, a directory name, a section heading), it is
-called out as a **`«slot»`** you fill for your own project. The parameterization
-table near the end collects every slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names the
+things a project must supply for itself, such as its id prefix, its directory names
+and its section headings, and leaves each value to you. The *What you supply* section
+near the end collects them in one place.
 
 A companion runnable tool ships the verbs described here as a single CLI (referred
 to throughout as **`bl`**, the "backlog" tool — rename to taste).
@@ -62,14 +62,14 @@ keeping the backlog as plain files a human can read, edit, and diff.
 
 | Part | Where it lives | What it answers |
 |---|---|---|
-| **The item file** | `«BACKLOG_DIR»/«ID».md` | What is the work? (prose body) |
+| **The item file** | `<backlog-dir>/<id>.md` | What is the work? (prose body) |
 | **Frontmatter** | YAML block at the file top | What stage / priority / dependencies? |
-| **The claim** | `refs/claims/«ID»` git ref | Who is working on it right now? |
-| **The terminal archive** | `«SHIPPED_DIR»/«ID».md` | What shipped, and on which branch? |
+| **The claim** | `refs/claims/<id>` git ref | Who is working on it right now? |
+| **The terminal archive** | `<shipped-dir>/<id>.md` | What shipped, and on which branch? |
 
 Stage, priority, and dependencies move by **editing frontmatter in place** — never
 by moving the file between folders. The file moves exactly once, at the end of its
-life, from `«BACKLOG_DIR»` to `«SHIPPED_DIR»`.
+life, from the backlog directory to the shipped directory.
 
 ---
 
@@ -86,8 +86,8 @@ triage → designing → ready → in-progress → (terminal)
 - **ready** — specified, decomposed, and claimable. This is the *only* stage the
   "what's next?" picker draws from.
 - **in-progress** — claimed and being worked. Set by the claim verb.
-- **terminal** — shipped, deferred, or superseded. The file has moved to
-  `«SHIPPED_DIR»` and dropped its `stage` field (see *Terminal items*).
+- **terminal** — shipped, deferred, or superseded. The file has moved to the
+  shipped directory and dropped its `stage` field (see *Terminal items*).
 
 The ladder is deliberately short. The load-bearing transition is
 **designing → ready**, because that is where the *decomposition gate* fires (below).
@@ -110,12 +110,12 @@ and typed. A representative schema:
 
 ```yaml
 ---
-id: «PREFIX»-0            # canonical id; also the filename stem
+id: <prefix>-<n>          # canonical id; also the filename stem
 title: <one line>
 schemaVersion: 1          # frontmatter schema version (see Migrations)
 stage: <triage|designing|ready|in-progress>
-priority: <0–«CAP»>       # higher = sooner; sparse integers
-requires: [«PREFIX»-0]    # ids that must be terminal before this is eligible
+priority: <integer>       # higher = sooner; sparse integers, 0 to a chosen ceiling
+requires: [<id>]          # ids that must be terminal before this is eligible
 conflict-with: []         # ids that must not be *claimed* concurrently
 supersedes: []            # ids this replaces
 informs: []               # arc/relationship links (and parent↔child links)
@@ -126,15 +126,15 @@ parentKind: arc-tracker   # optional: typed parent-item kind (see Parent items)
 
 Rules that keep the schema honest:
 
-- **The full filename stem is the canonical id, verbatim.** `«PREFIX»-42.md` *is*
-  item `«PREFIX»-42`. A suffixed archive filename keeps its **whole** stem as the id
-  — `«PREFIX»-42-some-slug.md` is the id `«PREFIX»-42-some-slug`, and `requires:`
-  references it by that full stem, *not* a truncated `«PREFIX»-42`. Treat the stem
-  as opaque; an anchored `«PREFIX»-<digits>` pattern is a *sanity filter* for
-  skipping non-item files, never a truncation extractor. Above all, never derive an
+- **The full filename stem is the canonical id, verbatim.** The file T-7.md *is*
+  item `T-7`. A suffixed archive filename keeps its **whole** stem as the id — the
+  file T-7-some-slug.md is the id `T-7-some-slug`, and `requires:` references it by
+  that full stem, *not* a truncated `T-7`. Treat the stem as opaque; an anchored
+  `<prefix>-<digits>` pattern is a *sanity filter* for skipping non-item files,
+  never a truncation extractor. Above all, never derive an
   id with `split('-')[0]` (that yields the prefix alone and silently breaks every
   dependency check).
-- **`id` carries a typed prefix.** The `«PREFIX»` registry (your domains: features,
+- **`id` carries a typed prefix.** The **id prefix** registry (your domains: features,
   infra, content, …) is a configurable set. New ids are minted by scanning all
   known ids — across the backlog dir, the shipped archive, **and** live claim refs
   — and taking the next free number, never by counting files.
@@ -143,8 +143,8 @@ Rules that keep the schema honest:
 
 ### Terminal items
 
-On ship, an item file moves to `«SHIPPED_DIR»` and its frontmatter is trimmed to a
-fixed **whitelist** — the fields that still mean something after shipping
+On ship, an item file moves to the shipped directory and its frontmatter is trimmed
+to a fixed **whitelist** — the fields that still mean something after shipping
 (`id`, `title`, `schemaVersion`, the dependency arrays, plus `shipped-on: <branch>`
 and an optional `terminal: deferred|superseded`; absence of `terminal` means
 shipped). Working-state fields (`stage`, `priority`, the gate-override flag) are
@@ -186,12 +186,12 @@ carrying `shipped-on`/`terminal`, which catches the hand-edited door.
 
 ## The git-ref claim model (the crux)
 
-A claim is **not** a frontmatter field. It is a git ref at `refs/claims/«ID»`,
+A claim is **not** a frontmatter field. It is a git ref at `refs/claims/<id>`,
 created atomically:
 
 ```
-git update-ref --create-reflog -m "session:«SESSION_UUID»" \
-    refs/claims/«ID» <HEAD-sha> 0000…0000
+git update-ref --create-reflog -m "session:<session-uuid>" \
+    refs/claims/<id> <HEAD-sha> 0000…0000
 ```
 
 The trailing all-zeros old-value is the load-bearing trick: `update-ref` with an
@@ -251,8 +251,8 @@ that was never released because the session died before it could.
 ## Forward-only frontmatter migrations
 
 The frontmatter schema *will* change (a new field, a renamed key). Old item files
-on disk and on long-lived branches must keep parsing. The pattern mirrors
-save-game migration:
+on disk and on long-lived branches must keep parsing. The pattern mirrors an
+application's migration of its stored data:
 
 - An ordered **migration array**: index `N` is a pure function `fm → fm` that
   upgrades a schema-`N` frontmatter object to schema-`N+1`.
@@ -264,7 +264,7 @@ save-game migration:
   through the whole chain on every load. A version *above* the current max is a hard
   error (a file from the future). A configurable **minimum-version floor** (default
   0, i.e. no floor) lets you hard-fail or wipe files too old to migrate, mirroring
-  save-game migration — raise it only as a deliberate break-glass.
+  stored-data migration — raise it only as a deliberate break-glass.
 
 This runs at *parse* time, in memory, every load — so every consumer (the picker,
 the validator, the listing) sees a uniform current-schema object regardless of what
@@ -355,7 +355,7 @@ The single most valuable rule in the system. Promotion from **designing → read
 fails unless the spec is genuinely one session of work. Concretely, the gate
 rejects a spec that is too big to be one claimable unit:
 
-- The `«SPEC_SECTION»` (e.g. `## Spec`) must exist.
+- The **spec section** (e.g. `## Spec`) must exist.
 - It must have **≤ 4 top-level bullets**.
 - It must contain **no sequenced-pass keywords** (`Pass N`, `Step N`, `Phase N`,
   "first/second pass" …) **leading a top-level item or a sub-heading**. These signal
@@ -367,22 +367,22 @@ rejects a spec that is too big to be one claimable unit:
 
 > Implementation note: in the reference tool these are **hardcoded constants** —
 > the section names are string literals in the gate function (`## Intent`,
-> `## Spec`) and the keyword blocklist is a single regex. They are genuine
-> parameterization seams (the table below lists them), but adapting them is a
-> *source edit at extraction time*, not a runtime config toggle. Pull them into a
-> config object only if you expect to vary them after extraction.
+> `## Spec`) and the keyword blocklist is a single regex. They are genuinely yours to
+> supply (*What you supply* below lists them), but changing them there is a *source
+> edit*, not a runtime config toggle. Pull them into a config object only if you
+> expect to vary them from one deployment to the next.
 
 When the gate fails, the fix is **decomposition** — split the item into children
 (below), each its own claimable unit. Decomposition is the *default exit shape* of
 the designing stage, not an exception.
 
-The triage → designing gate is lighter: it just requires an `«INTENT_SECTION»`
+The triage → designing gate is lighter: it just requires an **intent section**
 (e.g. `## Intent`) so an item can't reach designing as a bare title.
 
 ### Children
 
 A `new-child` verb mints letter-suffixed children of a parent
-(`«PREFIX»-88` → `«PREFIX»-88a`, `«PREFIX»-88b`, …), one per supplied title. Each
+(`T-8` → `T-8a`, `T-8b`, …), one per supplied title. Each
 child links back to the parent via `informs:`, and the parent's `informs:` gains
 each child — so an *arc-tracker* parent closes when they all ship. An optional
 **chain** mode additionally sets each child's `requires:` to the previous child,
@@ -448,7 +448,7 @@ original local state.
 ### The handoff block
 
 A multi-session item carries a small, re-derivable **handoff block** in its body
-(call it `«RESUME_SECTION»`, e.g. `## Resume`) with three labelled parts:
+(under a **resume section** heading, e.g. `## Resume`) with three labelled parts:
 
 - **Done.** Committed work so far (with SHAs where it helps).
 - **Next.** The single next concrete action.
@@ -518,7 +518,7 @@ branch to close as usual.
 
 ### The trunk-leak caveat
 
-The trunk branch (`«BASE_BRANCH»`, e.g. `main`) is the one branch where an
+The trunk branch (the **base branch**, e.g. `main`) is the one branch where an
 `in-progress` stage is always spurious: the in-progress flip is meant to live only
 on a feature branch, so if it reached the trunk, a merge carried it there by
 accident. Cross-branch consumers should treat an `in-progress` item on the trunk as
@@ -553,21 +553,20 @@ so one run surfaces the whole mess rather than one error at a time.
 
 ## IDs are provenance, not identifiers
 
-A work-item id (`«PREFIX»-42`) is a *project-management* handle. Keep it out of
+A work-item id (`T-7`) is a *project-management* handle. Keep it out of
 **codebase identifiers** — the names of source files, test files, and the
 `describe`/`test` labels inside them. A reader should learn what a module or test
 covers from its name, not by translating an id back into "what that work was." This
 keeps a clean seam between the tracker and the code.
 
-- **Names describe intent, not tickets.** `failureCooldownInjury.test.ts`, not
-  `«PREFIX»24Balance.test.ts`; `describe('whyCantScout', …)`, not
-  `describe('«PREFIX»-31 — …', …)`.
+- **Names describe intent, not tickets.** `retryBackoff.test.ts`, not
+  `T7Retry.test.ts`; `describe('retry backoff', …)`, not `describe('T-3 — …', …)`.
 - **One durable exception: a real sequence number that indexes a structure.** A
   migration's index (`migration65BackfillTimestamps.ts`) is a legitimate
   identifier — the index anchors a real array position. The redundant part to drop
   is the *ticket* id, not the structural number.
 - **Ids stay welcome as provenance** — in comments, commit messages, and the
-  terminal archive (`«SHIPPED_DIR»/«ID».md`, never deleted), so an id in a comment
+  terminal archive (`<shipped-dir>/<id>.md`, never deleted), so an id in a comment
   is a durable, greppable link to the *why*.
 - **The boundary in one line:** codebase identifiers say *what*; the ids that link
   to *why* live in comments, commits, and the archive.
@@ -578,38 +577,40 @@ anything. Intent-named identifiers read on their own.
 
 ---
 
-## Parameterization seams (binding → agnostic)
+## What you supply
 
-Fill `«PREFIX»` and `«BACKLOG_DIR»` yourself, or let a coding agent bind them
-against your repo — [`OVERVIEW.md`](OVERVIEW.md) shows the prompt.
+Everything project-specific in this chapter is one of the things below. Lift the
+doctrine around them verbatim and supply your own value for each. You can work them
+out yourself, or let a coding agent read your repo and propose them —
+[`OVERVIEW.md`](OVERVIEW.md) has a prompt for that.
 
-Everything project-specific is one of these slots. Lift the doctrine verbatim;
-fill these for your project.
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The **id prefix** registry | The set of id domains (features / infra / content / …). Id-minting and validation read it. |
+| The backlog directory | Where active item files live. |
+| The shipped directory | The terminal archive, where an item file moves once, at ship, and stays. |
+| The **base branch** | The trunk you merge from (e.g. `main`), and the branch the trunk-leak check reads. |
+| The **spec section** and **intent section** | The pair of section headings the promotion gates fire against (e.g. `## Spec` and `## Intent`). |
+| Decomposition keywords | The sequenced-pass keyword blocklist the designing → ready gate scans for, anchored to the start of an item or a sub-heading. |
+| The **resume section** | The heading of the multi-session handoff block (e.g. `## Resume`). The warning on its absence is opt-in. |
+| The priority ceiling | The highest priority validation accepts (e.g. 99). |
+| The session id source | The env var your harness exports per session (e.g. a Claude Code-style session-id variable). The claim's reflog stamp and the liveness probe read it. |
+| The liveness heartbeat source | The per-session artifact whose mtime proves a claim is live (e.g. the harness's transcript `.jsonl`). **Harness-coupled, not a constant swap.** |
 
-| Slot | What it is | Where it binds today |
-|---|---|---|
-| `«PREFIX»` registry | The set of id domains (features / infra / content / …) | id-minting + validation |
-| `«BACKLOG_DIR»` | Active items directory | file-top constant in the tool |
-| `«SHIPPED_DIR»` | Terminal archive directory | file-top constant in the tool |
-| `«BASE_BRANCH»` | The trunk to merge from / detect leaks on | merge + trunk-leak checks |
-| `«SPEC_SECTION»` / `«INTENT_SECTION»` | The section-name pair the promotion gates fire against | `canPromote` |
-| Decomposition keywords | The sequenced-pass keyword blocklist, anchored to item/heading-leading position | the designing→ready gate |
-| `«RESUME_SECTION»` | The multi-session handoff block heading | the resume-block warning (opt-in) |
-| `«CAP»` | Priority ceiling (e.g. 99) | priority validation |
-| `«SESSION_UUID»` source | Env var the harness exports per session (reference: a Claude-Code-style session-id var) | claim reflog stamp + liveness |
-| Liveness heartbeat source | The per-session artifact whose mtime proves a claim is live (reference: the harness transcript `.jsonl`) — **harness-coupled, not a constant swap** | the liveness probe |
-| Claim namespace | `refs/claims/<id>` | already generic — no change needed |
+The claim namespace, `refs/claims/<id>`, is already project-neutral and needs no
+change. In the reference implementation most of the rest are **hardcoded
+constants** (string literals, a regex, file-top path constants, function-parameter
+defaults) rather than entries in a single config object — so changing one is a
+source edit. Centralize them into a config object only if you expect to vary them
+from one deployment to the next.
 
-The claim namespace is already project-neutral. In the reference implementation
-most of these slots are **hardcoded constants** (string literals, a regex, file-top
-path constants, function-parameter defaults) rather than entries in a single config
-object — so swapping them is a source edit at extraction time. Centralize them into
-a config object only if you expect to vary them per-deployment after the lift.
-
-One slot is *not* a simple constant swap: the **liveness heartbeat source** (the
+One of them is *not* a simple constant swap: the **liveness heartbeat source** (the
 per-session artifact whose mtime proves a claim is live) is coupled to the host
 harness. See *Claim liveness* — a consumer on a different harness must supply its
 own heartbeat artifact or fall back to claim-absence only.
+
+Every chapter's list, gathered in one place, is in
+[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
 
 ---
 
