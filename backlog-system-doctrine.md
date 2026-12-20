@@ -344,7 +344,7 @@ validator enforce the right rule per kind instead of leaving it to prose.
 
 | Kind | How its children link | Lives at | Close |
 |---|---|---|---|
-| **epic** | each child ticket names it (`arc:`, and its own `informs:`) | the live backlog, at any open stage | Never claimed and never handed out as work: its work *is* its child tickets. Once **every child ticket is terminal** the validator says the epic is ready to close, and it closes only through its **close check**: a stanza that re-reads the epic's intent against its roster of child tickets and says whether anything it named went unowned. |
+| **epic** | each child ticket names it (`arc:`, and its own `informs:`) | the live backlog, at any open stage | Never claimed and never handed out as work: its work *is* its child tickets. Once **every child ticket is terminal** the validator says the epic is ready to close, or ready to retire if none of them delivered anything. A delivered epic closes as done only through its **close check**: a stanza that re-reads the epic's intent against its roster of child tickets and says whether anything it named went unowned. An epic that delivered nothing is retired instead (deferred or decided), with no close check. |
 | **record** | *down* at its children | terminal (archived) | An incident/record parent — a *record*, not work; never claimed or worked. It goes into the terminal archive **on creation** while its children stay live in the backlog. A record parent sitting in the active backlog is a validation error. |
 
 A third kind once existed, a planning epic that sat at `designing` and wrote a rollout

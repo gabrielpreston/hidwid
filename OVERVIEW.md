@@ -353,8 +353,9 @@ it's load-bearing; this is the quick reference.
 - **Ruling** — a decision the human made and recorded, which sessions then follow rather
   than decide again.
 - **Epic** — a parent item that groups child tickets under one outcome. It is never claimed
-  or worked itself; once every child ticket is closed, it closes through its close check.
-  Defined in the backlog chapter.
+  or worked itself. Once every child ticket is closed, a delivered epic closes as done
+  through its close check, and one that delivered nothing is retired instead. Defined in
+  the backlog chapter.
 - **Close check** — an epic's own condition for closing: a stanza that re-reads the epic's
   intent against its roster of child tickets and says whether anything went unowned. Not
   the session's close gate, which runs the gate at the end of a session.

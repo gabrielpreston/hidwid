@@ -199,8 +199,9 @@ merge is **refused with the base ref byte-identical**. A stale base costs you a 
 land, never an ungated one. Recovery is mechanical: release the lock, sync the base in,
 re-acquire, re-run. A stronger land also moves the grading off the session: a trusted
 runner builds its own checkout of the exact commit and runs the checks the base declares,
-with the tools release the base pins, so the verdict never comes from the session's own
-tree or its own copy of the checks.
+with the tools release the base pins, so the verdict never comes from the session's
+checkout or from a check list it chose. The branch's own check code still runs, so a
+reviewer reads edits to it.
 
 **Give it no bypass token.** The instinct to add one is wrong here for a pleasing reason:
 the states a bypass would unlock — an `-s ours` reconcile, a hand-resolved out-of-band
