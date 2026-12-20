@@ -334,7 +334,7 @@ and give each a **budget**, measured in the unit the *writer feels at edit time*
 |---|---|---|
 | Standing instruction file(s) | lines | session-start warning when exceeded |
 | Each rule / policy file | lines | session-start warning when exceeded |
-| Memory / knowledge **index** | **bytes** (entries only as an advisory signal) | session-start warning; **never an automatic shed** — see below |
+| Memory / knowledge **index** | the **loader's own limit**, in the loader's own units (its lines and its size), never an entry count | session-start warning as the index nears that limit (e.g. from 80% of it); **never an automatic shed** — see below |
 | Shared agent brief | lines | warning; cost is *multiplied* by team size |
 
 Pick the numbers off a **calibration datum** — the largest file that genuinely
@@ -352,10 +352,12 @@ advice.**
 caps the surface it injects does not fail loudly when a file exceeds the cap: it loads
 *part* of the file. Every entry past the cutoff is simply absent, and nothing in the
 session says so. The reader — you, or an agent — sees a well-formed index and has no way
-to know it is truncated. So budget the unit the **loader** enforces (bytes or tokens), not
-the unit that is easiest to count. An entry count is still a useful *advisory* signal
-about shape, but it is not the governing budget, and treating it as one measures the wrong
-thing right up until the tail goes missing.
+to know it is truncated. So budget the unit the **loader** enforces (its lines and its
+size, or tokens; a loader can cap more than one, and stops at whichever it reaches
+first), not the unit that is easiest to count, and set no number of your own: warn while
+the index sits near the loader's limit (from about 80% of it), and say the tail is dropped
+past it. An entry count measures the wrong thing, and a second, picked number beside the
+loader's fires every session and trains the reader to skip the warning.
 
 **Do not let an over-budget index trigger an automatic shed.** The instinct — the index is
 too big, so evict the least-used entries — is the wrong repair, and it is dangerous in a
@@ -366,9 +368,10 @@ most for.
 
 The right repair is to shorten the **index lines** — one line per item, the hook only —
 and push detail into the linked file. That keeps every entry reachable while cutting the
-bytes. Make shedding a deliberate human act with the usage data in front of you, and have
-the tooling propose a **de-list** slate (keeps the file, removes the index line) rather
-than a delete.
+bytes. Make shedding a deliberate human act, and answer an over-limit index with a
+**de-list** (keeps the file, removes the index line) rather than a delete. Pick what to
+de-list by judgment about what a session would miss, not by read counts: a good index
+line is one nobody needs to open, so usage ranks it last.
 
 ### Aggregate corpus ceiling — per-file budgets times an unbounded file count is still unbounded
 
@@ -431,8 +434,9 @@ Two enforcement points, deliberately different in force:
   **write time, paired with the add**. Two rules: (1) before writing a new
   standing-knowledge entry, check whether an existing one is now stale or redundant
   and remove it *in the same change* — the add does not ship without the shed; (2)
-  if the index exceeds its entry cap, archive the lowest-value entries (to a dated
-  archive file, never a rolling one) before the new entry is admitted.
+  while the index warning fires, de-list index lines (the files stay) before the new
+  entry is admitted; archive a file (to a dated archive file, never a rolling one) only
+  when it is wrong or retired.
 
 The warning is the *observable signal*; the paired shed is the *structural gate*.
 Neither alone holds the line — the warning is ignorable and the shed only fires when
