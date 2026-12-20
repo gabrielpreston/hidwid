@@ -24,14 +24,14 @@ being the average of everything the model has seen. The defenses below are not
 about taste; they are about **breaking the default and forcing observation**, so
 that the pixels that ship are ones someone (or some process) actually evaluated.
 
-This is project-agnostic doctrine extracted from a working implementation.
-Wherever a concrete noun appears — a palette direction, a font name, a viewport
-list, a port script — it is called out as a **`«slot»`** you fill for your own
-project; the [parameterization table](#parameterization-seams) near the end
-collects every slot in one place, and a [strip-these-bindings](#what-to-strip)
-section lists the source project's expression so you don't inherit it by accident.
+This is project-agnostic doctrine drawn from a working implementation. It names
+the things a project must supply for itself, such as its palette direction, its
+font names and the viewports it captures, and leaves each value to you. The
+[*What you supply*](#what-you-supply) section near the end collects them in one
+place, and a [what-to-strip](#what-to-strip) section lists what to leave behind
+from any source project so you don't inherit its expression by accident.
 
-It is the **player-facing-surface companion** to the
+It is the **user-facing-surface companion** to the
 [engineering-discipline doctrine](./engineering-discipline-doctrine.md): that doc
 converts correctness norms into build-enforced invariants (the lint/type/test
 gate, layer boundaries, coverage floors). This doc covers the one class of change
@@ -97,7 +97,7 @@ review, which is the exact moment slop ships.
 
 ### Why prohibitions fail and concretes work
 
-Telling a model "don't use «its-default-palette»" or "make it less generic" does
+Telling a model "don't use your default palette" or "make it less generic" does
 not produce variety — it produces *a different fixed default*. Negative,
 directional instructions push the model from one attractor to another; they never
 push it off attractors entirely. Two levers actually work, both concrete:
@@ -182,12 +182,12 @@ is truly pixel-identical, prove it: capture, change, recapture, diff.
    snapshot** for any *functional* question (is the element present? is the role
    right? does keyboard nav work?) — it is far cheaper than an image. Escalate to
    a **screenshot** only for questions that require visual judgement (layout,
-   color, hierarchy). For design comparison, capture the relevant `«viewport-set»`
+   color, hierarchy). For design comparison, capture the relevant set of viewports
    and both themes when a color/contrast/hierarchy decision is in scope.
 3. **Read each capture and write a sentence or two of observation notes** — what
    currently works that the change must preserve, what is weak that the change is
    trying to fix, and anything the pixels show you that the spec did not mention.
-4. **Stash the evidence ephemerally** (a scratch/`«tmp»` path), never in the repo.
+4. **Stash the evidence ephemerally** (a scratch or temp path), never in the repo.
    Before/after diff artifacts are session evidence, not committed assets — the
    repository stays free of them.
 5. **Then edit.** After the change lands, recapture at the same viewports/themes
@@ -266,52 +266,54 @@ intermediate results stay out of the orchestrator; only conclusions flow upward.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-`«token-source»` and `«house-default»` bind to your actual design tokens — which
-an agent can read straight from your project, per [`OVERVIEW.md`](OVERVIEW.md).
+Your token source and your model's house default come from your actual design
+tokens and from what your model produces unprompted; an agent can read the first
+straight from your project, per [`OVERVIEW.md`](OVERVIEW.md).
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«model-tell-block»` | the current model's verbatim anti-slop snippet | a short, *model-current* instruction banning today's actual tells — re-audited each tier change |
-| `«house-default»` | the warm-cream / serif-display / terracotta default of the source model | whatever your current model converges on unprompted — discover it, then warn against it by name |
-| `«token-source»` | the live CSS variable ramp + redesign artifacts | your authoritative, concrete source of palette/type tokens the model must cite, not reconstruct |
-| `«display-font»` / `«body-font-chain»` | the project's chosen display face + reading-optimized fallback chain | your two-surface type policy (distinctive display, legible body/data) |
-| `«player-facing»` | "a returning playtester notices within 30s" | your own threshold for what counts as a user-visible change |
-| `«run-the-app»` | the dev-server + `dev-port` / `ensure-dev-port` scripts | however you launch a seeded instance of the running product |
-| `«fixture-bridge»` | the in-page test bridge / seed-URL params | your deterministic state-injection mechanism |
-| `«viewport-set»` | design-comparison screenshots: desktop 1920×1080 + mobile 390×844 (visual-regression baselines, a separate artifact, add a mid-size viewport e.g. 768×1024) | the viewports your audience actually uses |
-| `«theme-set»` | light + dark | the themes you ship |
-| `«snapshot»` / `«screenshot»` | accessibility-tree snapshot vs. PNG capture | your cheap-structural vs. expensive-visual capture tools |
-| `«tmp»` | the `/tmp/...-ui-before/` scratch path | any out-of-repo location for ephemeral before/after evidence |
-| `«rubric»` | the 7-dimension design-audit rubric | your named, severity-tagged evaluation dimensions |
-| `«cycle-cap»` | max 3 edit cycles | your hard iteration ceiling before handing back to a human |
-| `«verdict-subagent»` | a throwaway isolated subagent returning one line | your disposable verification context that returns a string, not pixels |
-| `«stale-transform-check»` | curl the dev-server transform + restart as stopgap | your way to confirm served bytes reflect disk when a change looks invisible |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The anti-slop block | A short, *model-current* instruction banning today's actual tells; re-audited each time the model tier changes. |
+| The house default | Whatever your current model converges on unprompted (one model tier's was a warm cream background, a serif display face and a terracotta accent): discover it, then warn against it by name. |
+| The token source | Your authoritative, concrete source of palette and type tokens, such as a live CSS variable ramp, which the model must cite, not reconstruct. |
+| The display font and body font chain | Your two-surface type policy: a distinctive display face, and a reading-optimized fallback chain for body and data. |
+| The user-facing threshold | Your own test for what counts as a user-visible change (this chapter's default: someone returning to the product would notice within about 30 seconds). |
+| How you run the app | However you launch a seeded instance of the running product. |
+| The fixture bridge | Your deterministic state-injection mechanism, such as an in-page test bridge or seed parameters in the URL. |
+| The viewport set | The viewports your audience actually uses (e.g. desktop 1920×1080 and mobile 390×844 for design comparison, plus a mid-size one such as 768×1024 for visual-regression baselines, which are a separate artifact). |
+| The theme set | The themes you ship (e.g. light and dark). |
+| The snapshot and screenshot tools | Your cheap structural capture (an accessibility-tree snapshot) and your expensive visual one (an image capture). |
+| The scratch path | Any out-of-repo location for ephemeral before/after evidence. |
+| The rubric | Your named, severity-tagged evaluation dimensions (Part 3 lists seven). |
+| The cycle cap | Your hard iteration ceiling before handing back to a human (default 3 edit cycles). |
+| The verdict subagent | Your disposable verification context that returns a string, not pixels. |
+| The stale-transform check | Your way to confirm the served bytes reflect disk when a change looks invisible (fetch the dev server's transformed source; restart it as the stopgap). |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
 ## What to strip
 
-This doctrine is the *method*. The source project's *expression* is not portable —
-do not carry these across, and replace them with your own where a slot calls for
-it:
+This doctrine is the *method*. A source project's *expression* is not portable —
+whatever project you lift a mechanism from, do not carry these across, and replace
+them with your own where this chapter asks you to supply one:
 
-- **A specific palette direction** (the source uses a "parchment-and-ink,
-  ledger-first" warm/bookish look). This is expression, and — pointedly — it
-  nearly coincides with the source model's generic default, which is precisely why
-  the source must *specify* it rather than imply it. Your project supplies its own
-  `«house-default»` warning and `«token-source»`.
-- **Genre / IP visual-vocabulary clauses** (the source bans a particular
-  tabletop-system's iconography and pastiche). Adopt the *discipline* — invent your
-  own visual grammar rather than borrowing a recognizable one — but the specific
-  banned vocabulary is the source's domain, not yours.
+- **A specific palette direction.** A source project's look is expression, and if it
+  happens to coincide with its model's generic default, that is precisely why the
+  source had to *specify* it rather than imply it. Your project supplies its own
+  house-default warning and token source.
+- **Genre or IP visual-vocabulary clauses** (a ban on one recognizable system's
+  iconography and pastiche, say). Adopt the *discipline* — invent your own visual
+  grammar rather than borrowing a recognizable one — but a specific banned
+  vocabulary belongs to its source's domain, not yours.
 - **Named token systems and design-artifact references** (specific CSS variable
-  names, redesign-handoff docs). Point your `«token-source»` slot at your own
-  authoritative tokens.
-- **Concrete tooling nouns** (`dev-port` scripts, particular MCP screenshot tools,
-  exact `/tmp` paths). These are the `«run-the-app»`, `«screenshot»`, and `«tmp»`
-  slots — fill with your stack's equivalents.
+  names, redesign-handoff docs). Point your token source at your own authoritative
+  tokens.
+- **Concrete tooling nouns** (port scripts, particular screenshot tools, exact
+  temp paths). These are how you run the app, your screenshot tool and your scratch
+  path: fill them with your stack's equivalents.
 
 ---
 

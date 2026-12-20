@@ -1,25 +1,9 @@
 # Files still allowed to carry slot markers, one path per line from the repository root.
 #
-# scripts/check.sh fails on a slot marker in any file not listed here, and on any entry here
-# that names a missing file or a file with no marker left. On every pull request CI also runs
-# it with --against the base branch, which fails on a line the base's copy lacks and on an
-# exempt file holding more markers than at the base. So the list only shrinks: the prose
-# rewrite removes each file's markers and its line in the same change, and when the list is
-# empty the check refuses every slot marker everywhere.
-MAINTAIN.md
-PARAMETERIZATION.md
-bounded-autonomy-doctrine.md
-claude-code-harness-doctrine.md
-cost-hygiene-doctrine.md
-debugging-discipline-doctrine.md
-directing-craft-doctrine.md
-engineering-discipline-doctrine.md
-frontend-anti-slop-doctrine.md
-measurement-discipline-doctrine.md
-multi-agent-coordination-doctrine.md
-perishable-claims-doctrine.md
-prose-anti-slop-doctrine.md
-review-stances-doctrine.md
-rule-authoring-doctrine.md
-stakeholder-persona-guide.md
-stakeholder-persona-template.md
+# The list is empty. The prose rewrite removed every slot marker (U+00AB or U+00BB, the double
+# angle quotes) from every file, and each file's line with it. scripts/check.sh fails on a slot
+# marker in any file not listed here, so with the list empty it refuses every marker
+# everywhere; it also fails on an entry naming a missing file or a file with no marker left.
+# On every pull request CI also runs it with --against the base branch, which fails on any
+# line added back here (GROWN) and on an exempt file holding more markers than at the base
+# (MORESLOTS). The file stays, comments only: the check reads it as an empty list.

@@ -30,8 +30,8 @@ supplies a fluent answer, so no uncertainty fires, so nothing triggers the looku
 second produces the *opposite* sensation — you ran the command, so the verification step
 feels discharged. Both ship.
 
-This chapter introduces almost no project nouns. Its slots are `«gate»` (your validate
-step) and `«doc-tool»` (whatever authoritative lookup your environment provides for
+This chapter introduces almost no project nouns. It asks you for the gate (your validate
+step) and a doc tool (whatever authoritative lookup your environment provides for
 library and API questions — a documentation MCP server, a vendored doc snapshot, or the
 vendor's own site). Where your project has a domain-specific verification checklist,
 treat this as the general discipline behind it.
@@ -75,7 +75,7 @@ notwithstanding:
 2. **A version-, syntax-, or flag-specific external command**, where the API drifts
    across releases. CLI flags, URLs tied to a distribution or release, config keys.
 3. **A library, framework or API claim** — names, signatures, configuration, migration
-   steps. Use `«doc-tool»` *even when you think you know*.
+   steps. Use the doc tool *even when you think you know*.
 4. **A freshness-sensitive fact** — pricing, limits, "the current default," "the latest
    version," anything dated.
 5. **A cost or performance number you are about to design a gate around.** "This takes
@@ -95,7 +95,7 @@ several documents is not either*, because they may all be quoting one unmeasured
 original. Observed: three work items in one arc each asserted that a particular scan cost
 *minutes*; none had run it. Measured, it was **1.5 seconds**. A refusal branch built on
 that number would have permanently disabled the instrument it was meant to protect, on
-any machine lacking a particular cache — and it would have shipped green, with the `«gate»`
+any machine lacking a particular cache — and it would have shipped green, with the gate
 fully passing. It was killed by a reviewer who ran the command.
 
 ### Category 6: the tell is a claim about a category backed by one example
@@ -254,7 +254,7 @@ That is the entire justification for keying the trigger on the observable catego
 than on judgement. The judgement is present. It is just downstream of the error.
 
 The same asymmetry holds for Part 2, in a crueller form: nobody ever corrects you, because
-the instrument keeps printing numbers and the `«gate»` keeps passing. The only symptom is
+the instrument keeps printing numbers and the gate keeps passing. The only symptom is
 a rate moving the wrong way, and by the time you notice, the decisions built on it have
 shipped. Which is why the denominator question — *what exactly is in the bottom of this
 fraction, and did it complete?* — has to be asked at authoring time, by the person who

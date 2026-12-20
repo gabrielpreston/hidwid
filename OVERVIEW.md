@@ -7,10 +7,10 @@
 > **This is written abstract-first, on purpose — and it's meant to be compiled, not
 > read raw.** I think about this work from the general shape down, so that's how it's
 > written. Each chapter names the things a project must supply for itself, such as its
-> base branch or its linter, and where a chapter still writes one in an older notation,
-> read it as the plain noun it stands for. That makes it portable, but if you think
-> concrete-first, it's hard to hold in your head — you end up translating "the linter"
-> and "the base branch" into your own stack on every line. So don't. Here is one
+> base branch or its linter, and leaves the values to you. Leaving them out is what makes
+> it portable, but if you think concrete-first, it's hard to hold in your head — you end
+> up translating "the linter" and "the base branch" into your own stack on every line.
+> So don't. Here is one
 > chapter's worth of those values already supplied for a plain stack — a solo developer
 > on GitHub Actions, using npm, merging to `main`. The base branch is `main`. The gate is
 > `npm run lint && tsc --noEmit && npm test`, run before every commit, and the linter it
@@ -23,7 +23,7 @@
 > values your project must supply — then check its work against the example above,
 > because an agent will cheerfully invent a value it could not infer. A prompt to adapt:
 >
-> > Read this doctrine corpus — `OVERVIEW.md` first, then `PARAMETERIZATION.md`, then
+> > Read this doctrine corpus — `OVERVIEW.md` first, then `adapting.md`, then
 > > the chapters they point to. It is an abstract, project-agnostic playbook for
 > > directing AI coding agents, and each chapter names things a project must supply for
 > > itself. Work out the values this project must supply: read my repo first, and ask me
@@ -343,8 +343,6 @@ it's load-bearing; this is the quick reference.
 
 - **Session** — one bounded unit of agent work, from entry-router to close-gate. The
   atom the lifecycle operates on.
-- **Slot** — a project-specific noun a chapter leaves for you to supply. Lift the doctrine
-  around it verbatim; supply your own value.
 - **The gate** — the validate step run before every commit and at session close: lint +
   typecheck + test. Referenced everywhere; defined in the engineering chapter.
 - **Ruling** — a decision the human made and recorded, which sessions then follow rather
@@ -388,6 +386,6 @@ it's load-bearing; this is the quick reference.
 ---
 
 New to the corpus? You're in the right place — descend into a chapter from the map above
-when its problem is yours. Adapting it to your project? Every slot is catalogued in
-[`PARAMETERIZATION.md`](PARAMETERIZATION.md); maintenance and re-publish steps are in
+when its problem is yours. Adapting it to your project? Every decision is gathered in
+[`adapting.md`](adapting.md); maintenance and re-publish steps are in
 [`MAINTAIN.md`](MAINTAIN.md).

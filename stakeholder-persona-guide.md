@@ -21,8 +21,8 @@ Companion to `stakeholder-persona-template.md`. The template tells you how to
 and *deploy* them in a review — when to spawn, what to let them see, how to keep
 them honest, and what to run them on.
 
-This is project-agnostic. Substitute your own domain's surfaces wherever a slot
-appears.
+This is project-agnostic. Substitute your own domain's surfaces wherever the
+guide names one.
 
 ---
 
@@ -192,13 +192,13 @@ ends at the honest reaction.
 1. Identify an archetype whose failure your craft reviewers can't see.
 2. Confirm it doesn't overlap an existing persona's lane (check "what you
    ignore" across the roster).
-3. Fill every `«slot»` in `stakeholder-persona-template.md` — specific axiology,
+3. Fill every placeholder in `stakeholder-persona-template.md` — specific axiology,
    vivid backstory, concrete quit triggers.
 4. Decide single-pass vs. two-pass (does this archetype experience the artifact
    at more than one moment of its journey?).
 5. Set the model tier (mid/economy by default) and read-only tooling per your
    harness.
 6. Validate by re-deriving a persona you already trust (see the template
-   appendix) — if the template can't reproduce it, a slot is missing.
+   appendix) — if the template can't reproduce it, a placeholder is missing.
 7. Calibrate against a surface with known real-user feedback before granting it
    a standing review seat.

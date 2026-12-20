@@ -23,10 +23,10 @@ How a **lead** agent delegates work to **subagents** — when to spawn them, how
 which model tier, how they coordinate, and how their output is integrated back — without
 the team degrading into noise, duplicated work, or confident-but-wrong consensus.
 
-This is project-agnostic doctrine extracted from a working implementation. Wherever a
-concrete noun appears (an agent name, a protected file, a gate command), it is a
-**`«slot»`** you fill for your own project. The parameterization table near the end
-collects every slot in one place.
+This is project-agnostic doctrine drawn from a working implementation. It names the
+things a project must supply for itself, such as its agent names, its protected files
+and its gate command, and leaves each value to you. The *What you supply* section near
+the end collects them in one place.
 
 It assumes a host that can spawn subagents, each in its own context window, optionally
 in an isolated worktree. It keeps only the *when-to-isolate* decision; for the worktree
@@ -66,8 +66,8 @@ integrate it.
 
 ## Layer 1 — the subagent constitution
 
-Every subagent, regardless of role, inherits one shared rule file (call it
-`«constitution»`). A role-specific brief stacks expertise on top; where the brief
+Every subagent, regardless of role, inherits one shared rule file (call it the
+**constitution**). A role-specific brief stacks expertise on top; where the brief
 conflicts with the constitution, **the brief wins** (the specific overrides the
 general). The constitution's portable invariants:
 
@@ -77,13 +77,13 @@ general). The constitution's portable invariants:
   exception). This is the single most important invariant — it keeps the lead the sole
   author of history.
 - **Protected files are off-limits.** A small set of shared, high-blast-radius files
-  (`«protected-files»` — e.g. the central type contract, the top-level wiring file) may
+  (the protected files — e.g. the central type contract, the top-level wiring file) may
   not be edited by any subagent. Need a change there? Stop and report it up; the lead
   makes it. This prevents N agents racing on the one file everything imports.
 - **Stay in declared write scope.** An agent edits only the files its brief lists.
   Anything else is a scope violation it must surface, not silently fix.
 - **Run the validation gate before reporting done.** The project's gate
-  (`«gate»` — e.g. lint → typecheck → test, fastest-feedback-first) must pass; "done
+  (e.g. lint → typecheck → test, fastest-feedback-first) must pass; "done
   with failures" is not done.
 - **Report structure, not prose.** On completion: files changed and why, any
   protected-file changes needed, scope violations noticed, test count before/after if
@@ -132,7 +132,7 @@ line count suggests — and it strands every note, rule and memory that *prescri
 thing being removed, none of which any test will fail on. Budget a removal as a sweep, not
 as a small diff, and sweep the prose corpus alongside the code.
 
-Cap the team at a small number (`«team-cap»` — e.g. 5–7); cost scales linearly, so the
+Cap the team at a small number (the team cap — e.g. 5–7); cost scales linearly, so the
 cap is a budget, not a capability limit. Recommended per-commit line ceilings scale with
 layer count (e.g. 1 layer → ~150 lines, 3 layers → ~300, 4+ → split by agent) — guidance
 to keep a single agent's diff reviewable, not a hard block.
@@ -169,7 +169,7 @@ mapping:
 |---|---|---|
 | **mechanical** (cheapest) | no architectural reasoning | bulk edits, data entry, grep/search transforms |
 | **technical** (mid) | scoped, clear-boundary work | test authoring, config, scoped research |
-| **reasoning** (default, costly) | cross-layer integration, design | the lead, subsystem agents, simulation logic |
+| **reasoning** (default, costly) | cross-layer integration, design | the lead, subsystem agents, core domain logic |
 | **apex** (rare, lead-only) | a wrong call costs many sessions | adversarial plan review, architecture touching protected files |
 
 A reactive **review lens** (a fixed-archetype reviewer — see the companion
@@ -279,7 +279,7 @@ goes stale silently — see [perishable claims](perishable-claims-doctrine.md).
 Every spawn prompt carries, in order:
 
 1. **Working directory** (and isolation flag if the agent commits — see below).
-2. **CWD enforcement** — "before any file op, run: cd «path»".
+2. **CWD enforcement** — "before any file op, run: `cd <path>`".
 3. **Constitution + role brief** (inline for a generic agent that doesn't auto-load one).
 4. **Team context** — who else is working, on what.
 5. **Overlap resolution** — what to do when scopes touch.
@@ -364,7 +364,7 @@ steps that the lock cannot detect.
 The defense is a **declaration-based batch selector**:
 
 - Work items declare the single-author surfaces they will touch in their
-  frontmatter (`«single-author-touches»`).
+  frontmatter (the single-author declaration).
 - A swarm-batch query hands out a concurrent batch with **at most one work item
   per declared surface** — so two items touching the same file are never in flight
   together.
@@ -455,28 +455,30 @@ separates team-fit from workflow-fit.
 
 ---
 
-## Parameterization seams
+## What you supply
 
-An agent that has read your repo can resolve `«team menu»` and
-`«protected-files»` on its own, the way [`OVERVIEW.md`](OVERVIEW.md)'s prompt asks.
+An agent that has read your repo can work out the team menu and the protected files on
+its own, the way [`OVERVIEW.md`](OVERVIEW.md)'s prompt asks.
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«constitution»` | the shared agent-foundation rule file | the rule file every subagent inherits |
-| `«team menu»` | the named specialist + persona roster | your defined set of agent roles + their write scopes |
-| `«protected-files»` | the central type contract + top-level wiring file | your high-blast-radius shared files, edit-locked to the lead |
-| `«gate»` | lint → typecheck → test | your pre-report validation commands, fastest-first |
-| `«layer-rules»` | the enforced import-boundary block | your architecture's dependency rules (or omit if none) |
-| `«team-cap»` | 5–7 agents | your per-session team-size budget |
-| model tiers | `haiku`/`sonnet`/`opus` + apex | your tier aliases → current-best-in-class models |
-| `«isolation»` | per-agent worktree flag | how a shell-holding agent gets its own working copy — and what your VCS still shares between them (companion doctrine) |
-| `«single-author-touches»` | the `touches:` frontmatter field | the declaration of single-author surfaces a work item will edit; drives the swarm batch selector |
-| code-navigation module | the `lsmcp` LSP-bridge section | **opt-in**: an AST-exact "who uses X?" tool, if you have one |
-| UI-discipline module | the pre-change-screenshot protocol | **opt-in**: for UI-touching agents — capture before-state, then review across your audience's viewports (e.g. desktop + mobile); drop entirely if you ship no UI |
+| What you supply | What it is, and how to choose it |
+|---|---|
+| The **constitution** | The rule file every subagent inherits (e.g. a shared agent-foundation rule file). |
+| The team menu | Your defined set of agent roles and their write scopes, such as named specialists and persona reviewers. |
+| The **protected files** | Your high-blast-radius shared files, edit-locked to the lead (e.g. the central type contract and the top-level wiring file). |
+| **The gate** | Your pre-report validation commands, fastest-first (e.g. lint → typecheck → test). |
+| The layer rules | Your architecture's dependency rules, such as an enforced import-boundary block (or omit them if you have none). |
+| The team cap | Your per-session team-size budget (e.g. 5–7 agents). |
+| The model tiers | Your tier aliases, each mapped to the current best-in-class model (e.g. `haiku` / `sonnet` / `opus`, plus an apex tier). |
+| The isolation flag | How a shell-holding agent gets its own working copy (e.g. a per-agent worktree flag) — and what your VCS still shares between them (companion doctrine). |
+| The single-author declaration | The declaration of single-author surfaces a work item will edit (e.g. a `touches:` frontmatter field); it drives the swarm batch selector. |
+| The code-navigation module | **Opt-in**: an AST-exact "who uses X?" tool, such as an LSP bridge, if you have one. |
+| The UI-discipline module | **Opt-in**: for UI-touching agents — capture the before-state (a pre-change screenshot), then review across your audience's viewports (e.g. desktop + mobile); drop it entirely if you ship no UI. |
 
-The two `opt-in` modules are deliberately separable: the constitution works without
+The two opt-in modules are deliberately separable: the constitution works without
 them, and a project with no UI or no LSP bridge drops them cleanly rather than carrying
 dead rules.
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
