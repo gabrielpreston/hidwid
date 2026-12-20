@@ -41,8 +41,8 @@ from a fresh one** by reading. Both are confident declarative prose in a file yo
 and the reader has no way to tell that one was measured against a version three releases
 back.
 
-The slots are `«family»` (the thing whose version matters — your harness, your model
-tier, your platform) and `«version-probe»` (however you read the currently-running
+What you supply is the family (the thing whose version matters — your harness, your
+model tier, your platform) and the version probe (however you read the currently-running
 version).
 
 ---
@@ -73,7 +73,7 @@ start, which is the only reliable trigger.
 Adjacent to the claim, in a comment your renderer ignores, record three things:
 
 ```
-<!-- «family»-calibration: <tool/model> <version>, measured <date> via <how> — <what the probe showed>; re-verify on a version bump -->
+<!-- <family>-calibration: <tool/model> <version>, measured <date> via <how> — <what the probe showed>; re-verify on a version bump -->
 ```
 
 Four properties earn their keep:
@@ -90,7 +90,7 @@ Four properties earn their keep:
 
 ### Classify, don't just count
 
-A useful scan reads the running version via `«version-probe»`, compares each marker
+A useful scan reads the running version via the version probe, compares each marker
 against it, and sorts the results rather than reporting "N markers, M stale":
 
 | Class | Meaning | Obligation |

@@ -9,7 +9,6 @@
 MAINTAIN.md
 PARAMETERIZATION.md
 frontend-anti-slop-doctrine.md
-perishable-claims-doctrine.md
 prose-anti-slop-doctrine.md
 rule-authoring-doctrine.md
 stakeholder-persona-guide.md
