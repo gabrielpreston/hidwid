@@ -4,11 +4,12 @@
 > floor of prohibitions that nothing the agent can edit grants away — and supervise a
 > handful of them at once by watching for the exceptions, not by watching the terminals.
 
-**TL;DR — the mechanisms**
+**TL;DR — the mechanisms and the practices beside them**
 - A **constitutional floor**: a small set of human-only prohibitions the agent, and any
   process that amends the agent's permissions, can never grant away.
 - Confine each unattended session with a **generated permission scope** — an allowlist plus
-  an enumerated write-deny — so its file and shell tools can't reach past its own worktree.
+  an enumerated write-deny — so its built-in file tools can't write past its own worktree
+  and its shell runs only what the allowlist names.
   The generated file is a **lower bound** on the grant: measured, the ambient permission
   store and the ambient hooks both **merge in** rather than being replaced, which is why the
   enumerated deny is the load-bearing half.
@@ -163,8 +164,8 @@ inspects only capabilities misses the instructions that compose capabilities int
 
 ### The floor is constitutional, not statistical — and only a human moves it
 
-The separation that makes autonomous self-evolution safe rather than
-privilege-laundering-by-committee: the contract is the **learned** layer (it may be amended,
+The separation that makes autonomous self-evolution safe against careless failure, rather
+than privilege-laundering-by-committee: the contract is the **learned** layer (it may be amended,
 even by agents, within the floor), and the floor is the **constitutional** layer (below the
 learned layer, changed only by a human). There is deliberately *no programmatic writer* for the
 floor. It moves only when a human edits the prohibition set in code *and* the prose that
@@ -185,8 +186,10 @@ un-loosened for long. A vague cue is a request to *solve* the friction, and the 
 always exists without touching the guard.
 
 The same lesson grades every guard. A guard within an agent's reach, running as the same user,
-is a tripwire and never a mechanism. So the floor is held by structure — worktree isolation,
-and no programmatic writer for the floor — and the guards only back it up. The
+is a tripwire and never a mechanism. So the floor is held by structure and mechanism —
+worktree isolation, the permission scope the harness enforces, the merge authorization
+passed as an in-process argument, and no programmatic writer for the floor — and the
+guards only back it up. The
 [threat model](principles/careless-agent-threat-model.md) says what that leaves open.
 
 ### Confine the session with a generated permission scope
@@ -484,8 +487,8 @@ before you rely on this chapter there.
 The core here is genuinely non-negotiable — the one place in this corpus where that word is
 literal, not emphasis. If you adopt nothing else: **a constitutional floor no amendment can
 breach** (with self-authorized merge and gate-skip inside it), **a per-session permission scope
-that confines file and shell tools to the worktree**, **a refuter on every unattended diff
-because self-confirmed green is not proof**, and **liveness measured as progress, not presence,
+that pins the built-in file tools to the worktree and the shell to an allowlist**, **a
+refuter on every unattended diff because self-confirmed green is not proof**, and **liveness measured as progress, not presence,
 with a stop-at-a-safe-line default so nothing reaches the trunk unwatched.** With those four in
 place an unattended agent is safe to run against careless failure; without them it is a
 liability with a keyboard. They do not contain a deliberately hostile agent running as the
