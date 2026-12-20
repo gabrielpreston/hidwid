@@ -121,9 +121,8 @@ to anyone using that model.
 
 ## Maintenance & provenance
 
-This corpus is a **snapshot**, refreshed on demand before each publish — not a
-continuously-synced mirror of its source rules. See [`MAINTAIN.md`](MAINTAIN.md)
-for the refresh-before-publish checklist.
+How a change is checked and merged, how the implementation map is reconciled, and how a tag
+is cut are in [`maintaining.md`](maintaining.md).
 
 **Pin to a tag, not to `main`.** Each refresh is published as a dated tag
 (`vYYYY-MM`, e.g. `v2026-09`). Because this is a snapshot rather than a live
