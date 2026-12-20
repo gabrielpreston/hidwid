@@ -26,10 +26,10 @@ plausible edit aimed at a symptom masks the real defect, often while breeding a 
 one. The cost of a wrong fix is not just the wasted turn; it is a codebase that now has
 two problems wearing one set of clothes.
 
-This is project-agnostic doctrine extracted from a working discipline (itself adapted
-from a published debugging skill). It introduces almost no project nouns: its one slot
-is `«gate»` (your validate step — lint + typecheck + test, defined in the
-[engineering doctrine](./engineering-discipline-doctrine.md)). Where your project has a
+This is project-agnostic doctrine drawn from a working discipline (itself adapted
+from a published debugging skill). It introduces almost no project nouns: the one thing
+it asks you to supply is the gate (your validate step — lint + typecheck + test, defined
+in the [engineering doctrine](./engineering-discipline-doctrine.md)). Where your project has a
 *runtime-specific* debugging checklist — a browser/e2e harness with its own state-
 interrogation steps — treat this as the **general** discipline behind it: reach for the
 runtime checklist first for that class of failure, and fall back to the four phases here
@@ -146,23 +146,23 @@ the intervention:
 
 ---
 
-## Parameterization seams
+## What you supply
 
-Even this chapter's lone `«gate»` binding is a candidate for the
-compile-it-for-me prompt in [`OVERVIEW.md`](OVERVIEW.md).
+This chapter asks for almost nothing by design — the discipline is cognitive, not
+configured. Even its one value, the gate, is one the adapt prompt in
+[`OVERVIEW.md`](OVERVIEW.md) can work out for you.
 
-This chapter is almost slot-free by design — the discipline is cognitive, not
-configured. The one binding:
+| What you supply | What it is, and how to choose it |
+|---|---|
+| **The gate** | The validate step phase 4 runs to confirm the fix with fresh evidence (e.g. lint → typecheck → test; defined in the engineering doctrine). |
 
-| Slot | Source binding | Agnostic form |
-|---|---|---|
-| `«gate»` | lint → typecheck → test | the validate step phase 4 runs to confirm the fix with fresh evidence (defined in the engineering doctrine) |
-
-Two **companions** rather than slots: a *runtime-specific* debugging checklist (a
+Two **companions** rather than values to supply: a *runtime-specific* debugging checklist (a
 browser/e2e harness's state-interrogation steps), used first for its class of failure
 with these four phases behind it; and the *failure-ownership* posture from the
 engineering doctrine, which decides what to do with a failing test that isn't the one
 you came to fix (fix / capture / surface — the three-fix rule routes to *surface*).
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 

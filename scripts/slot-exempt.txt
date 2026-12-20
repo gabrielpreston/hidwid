@@ -8,7 +8,6 @@
 # empty the check refuses every slot marker everywhere.
 MAINTAIN.md
 PARAMETERIZATION.md
-debugging-discipline-doctrine.md
 frontend-anti-slop-doctrine.md
 measurement-discipline-doctrine.md
 perishable-claims-doctrine.md
