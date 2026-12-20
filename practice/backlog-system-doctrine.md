@@ -33,6 +33,9 @@ near the end collects them in one place.
 A companion runnable tool ships the verbs described here as a single CLI (referred
 to throughout as **`bl`**, the "backlog" tool — rename to taste).
 
+What hidwid-tools, one implementation of this method, does for this chapter is mapped in
+[`implementations.md`](../implementations.md).
+
 ---
 
 ## Why this shape

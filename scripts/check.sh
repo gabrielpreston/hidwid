@@ -11,7 +11,8 @@
 # Exit 0: clean. Exit 1: defects, one line each as "path:line: TAG detail". Exit 2: a usage or
 # environment error. A one-line summary of what was checked goes to stderr.
 #
-# The arms, by the tag each defect carries:
+# The pages read are every *.md file and the root llms.txt. The arms, by the tag each defect
+# carries:
 #   LINK        a relative Markdown link whose target does not exist, at any directory depth
 #               (`../start/x.md` is resolved from the linking page's own directory; a link that
 #               climbs out of the tree is dead too)
@@ -23,7 +24,7 @@
 #               wherever they live
 #   NOGLOSSARY  no glossary was found at all, so the ORPHAN arm would pass by reading nothing
 #   HEADER      a chapter (*-doctrine.md, stakeholder-persona-guide.md or -template.md, at any
-#               depth) lacks one of the four header elements MAINTAIN.md names
+#               depth) lacks one of the four header elements maintaining.md names
 #   SLOT        a slot marker (U+00AB or U+00BB, the double angle quotes) in any file not
 #               listed in scripts/slot-exempt.txt
 #   SLOTEXEMPT  an exempt-list entry naming a missing file, or a file with no marker left
@@ -63,6 +64,7 @@ link-moved
 link-climbs
 anchor-renamed
 name-missing
+llms-dead-link
 glossary-orphan-file
 glossary-overview
 glossary-orphan-overview

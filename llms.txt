@@ -1,0 +1,52 @@
+# hidwid
+
+> A method for one person directing a team of AI coding agents across many concurrent worktrees of one repository: the mechanisms that keep that safe and fast, and the reasons each one earns its place. It is prose to read and adapt; nothing here runs. Each chapter names what a project must supply for itself. hidwid-tools, a separate repository that is private for now, implements it, and implementations.md maps the two.
+
+The files below are Markdown in this repository; links are relative to the repository root. Pin a tag, not main.
+
+## Start here
+
+- [README](README.md): what this is, who it is for, and a table of every chapter with when to read it.
+- [Overview](start/overview.md): the pitch, the nine big ideas, and the map of which chapter realizes which idea.
+- [A day in the life](start/day-in-the-life.md): one work item from filing to merge, told at three depths.
+- [When this fits](start/fit.md): the setup the method assumes, and where each assumption breaks.
+- [Glossary](start/glossary.md): the terms the chapters use.
+
+## Principles
+
+- [The gate is the product](principles/gate-is-the-product.md): the part that decides what may land is the thing being built.
+- [Promises versus mechanisms](principles/promises-and-mechanisms.md): say of every rule whether something enforces it or someone keeps it.
+- [Size the ceremony to the change](principles/size-the-ceremony.md): match the review to the change, and stop when rounds repeat.
+- [The threat model is careless agents](principles/careless-agent-threat-model.md): what the gate and the guards stop, and what is out of scope.
+
+## Practice: one chapter per mechanism
+
+- [Session lifecycle](practice/session-lifecycle-doctrine.md): one front door in, one gate out, pause and resume.
+- [Backlog system](practice/backlog-system-doctrine.md): one file per work item, claims as git refs, the stage machine.
+- [Work-item refinement](practice/work-item-curation-doctrine.md): the procedure that makes an item ready to be worked.
+- [Worktree and git workflow](practice/worktree-git-workflow-doctrine.md): parallel worktrees on one repository without collision.
+- [Multi-agent coordination](practice/multi-agent-coordination-doctrine.md): when and how to spawn a team, and integrate its work.
+- [Bounded autonomy](practice/bounded-autonomy-doctrine.md): running agents unattended behind a floor, and supervising a fleet.
+- [Directing craft](practice/directing-craft-doctrine.md): the human craft of directing the fleet.
+- [Engineering discipline](practice/engineering-discipline-doctrine.md): the invariants the codebase enforces mechanically.
+- [Debugging discipline](practice/debugging-discipline-doctrine.md): find the cause before changing anything.
+- [Measurement discipline](practice/measurement-discipline-doctrine.md): verify before asserting, and distrust your own instrument.
+- [Review stances](practice/review-stances-doctrine.md): name the stance before a review; concurrence is not refutation.
+- [Rule authoring](practice/rule-authoring-doctrine.md): write rules that change behaviour.
+- [Perishable claims](practice/perishable-claims-doctrine.md): date what you measured; re-dating is not re-verifying.
+- [Cost hygiene](practice/cost-hygiene-doctrine.md): measure and attribute spend.
+- [Claude Code harness](practice/claude-code-harness-doctrine.md): make a permission-aware harness pull its weight.
+
+## Domains: applied to one kind of output
+
+- [Frontend anti-slop](domains/frontend-anti-slop-doctrine.md): user-facing UI that does not look generated.
+- [Prose anti-slop](domains/prose-anti-slop-doctrine.md): user-facing prose that does not read as generated.
+- [Stakeholder persona guide](domains/stakeholder-persona-guide.md): a roster of read-only persona reviewers.
+- [Stakeholder persona template](domains/stakeholder-persona-template.md): the scaffold for one persona.
+
+## Adopt it, or change this repository
+
+- [Adapting](adapting.md): every decision a project makes when it adopts the chapters, in one place.
+- [Implementations](implementations.md): what hidwid-tools does for each chapter, at the release it names.
+- [Maintaining](maintaining.md): how a change is checked and merged, and how a tag is cut.
+- [AGENTS.md](AGENTS.md): the rule for an agent reading or changing this repository.

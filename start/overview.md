@@ -281,5 +281,6 @@ doesn't meet them.) Read either first; they're built to be read together.
 
 New to the corpus? You're in the right place — descend into a chapter from the map above
 when its problem is yours. Adapting it to your project? Every decision is gathered in
-[`adapting.md`](../adapting.md); maintenance and re-publish steps are in
-[`MAINTAIN.md`](../MAINTAIN.md).
+[`adapting.md`](../adapting.md); how this repository is checked and tagged is in
+[`maintaining.md`](../maintaining.md), and what hidwid-tools implements of each chapter is in
+[`implementations.md`](../implementations.md).
