@@ -134,7 +134,7 @@ The fix is a **precedence chain**, most-authoritative first:
    have removed.
 2. **The live claim/marker** pointing at the current commit — covers a pre-ship
    (still-live) session, and a graceful-exit hook firing before any ship.
-3. **A terminal-record fallback** — match the shipped work-item by branch in the
+3. **A terminal-record fallback** — match the closed work-item by branch in the
    terminal store. Backstop for a graceful exit *after* a ship with neither the
    variable nor the claim in scope. (Read the match deterministically — e.g. an
    exact branch-line match, **no modification-time sort**, because a sync step

@@ -142,7 +142,7 @@ on the trunk while you worked — its stage edited back, or any sibling's merge 
 a stale copy onto the trunk — then **merging the trunk *in* can overwrite your
 branch-local in-progress flip with the trunk's copy.** The symptom is nasty:
 "what's my active item?" now reports *nothing*, even though your claim ref is still
-live, and a manual stage restore is needed before you can ship.
+live, and a manual stage restore is needed before you can close the item.
 
 The fix is to make `sync` **idempotently re-assert branch-local state after the
 merge**: once the merge commit lands, for any item with a live claim on this branch,

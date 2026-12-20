@@ -9,7 +9,7 @@
 - A single close gate runs validation, then merges as an explicit commitment.
 - Pause/resume carries multi-session work across a dead window without losing the thread.
 - The land criterion is the **engineering gate alone** — the trunk is staging, so a half-state that merely looks unfinished is no reason to hold a branch back.
-- A follow-up becomes its own item before the parent ships, or the archive swallows it.
+- A follow-up becomes its own item before the parent closes, or the archive swallows it.
 
 **Read this when** you're designing how a session starts, hands off, and ends.
 **Big ideas:** [front door in / gate out](OVERVIEW.md#3-one-front-door-in-one-gate-out) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
@@ -193,7 +193,8 @@ before the merge, never "ships with a known red."
 
 ### Ship or pause — two terminal shapes
 
-A close is one of two things; decide before doing the rest:
+A close is one of two things; decide before doing the rest. (Here *ship* means finish and
+merge, as opposed to pause.)
 
 - **Ship** — the item's work is done. Run the full tail (record what shipped →
   serialize → merge to base → publish). This is the default.
@@ -232,11 +233,11 @@ session knows the hold is deliberate rather than forgotten.
 
 The unit of tracked work is a **backlog item**, never a section in a body. A
 `## Follow-ups` heading is provenance — it records what you noticed and why — and **nothing
-scans it once the parent ships**, because the archive's body-collapse removes exactly that
+scans it once the parent closes**, because the archive's body-collapse removes exactly that
 kind of scaffolding.
 
 So a genuine follow-up must be filed as its **own item**, linked back and named by id in
-the bullet, **before the parent ships**. After the ship it is prose in an archive nobody
+the bullet, **before the parent closes**. After the close it is prose in an archive nobody
 queries.
 
 This is cheap to enforce mechanically: have the validator emit a non-blocking nudge on any
@@ -303,7 +304,7 @@ Run only on the *ship* branch:
    capture, compaction checkpoints — is a separable concern owned by the
    [cost-hygiene companion](./cost-hygiene-doctrine.md); this doctrine only notes
    that those steps live in the tail.)
-4. **Serialize the merge under a lock**, then ship-the-item → sync base → merge →
+4. **Serialize the merge under a lock**, then close-the-item → sync base → merge →
    push → release the lock. The lock and merge mechanics are the
    [worktree companion](./worktree-git-workflow-doctrine.md); the item-transition
    (move to terminal, collapse the body, delete the claim) is the

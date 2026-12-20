@@ -11,7 +11,7 @@
 - Typed parent items (epic / record) model the work-about-work.
 - Tooling parses committed frontmatter across branches; a raw grep is not the read path.
 - **One** relation field carries ordering; the soft `informs` link carries no direction — measured, not assumed.
-- The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at ship is a revival hazard.
+- The archive is never deleted, and reviving from it re-arms the gates on **two** channels — every field made durable at close is a revival hazard.
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](OVERVIEW.md#2-concurrency-without-collision) · [durable handoff](OVERVIEW.md#4-durable-re-derivable-handoff)
@@ -65,7 +65,7 @@ keeping the backlog as plain files a human can read, edit, and diff.
 | **The item file** | `<backlog-dir>/<id>.md` | What is the work? (prose body) |
 | **Frontmatter** | YAML block at the file top | What stage / priority / dependencies? |
 | **The claim** | `refs/claims/<id>` git ref | Who is working on it right now? |
-| **The terminal archive** | `<shipped-dir>/<id>.md` | What shipped, and on which branch? |
+| **The terminal archive** | `<shipped-dir>/<id>.md` | What closed, and on which branch? |
 
 Stage, priority, and dependencies move by **editing frontmatter in place** — never
 by moving the file between folders. The file moves exactly once, at the end of its
@@ -153,17 +153,17 @@ Rules that keep the schema honest:
 
 ### Terminal items
 
-On ship, an item file moves to the shipped directory and its frontmatter is trimmed
-to a fixed **whitelist** — the fields that still mean something after shipping
+On close, an item file moves to the shipped directory and its frontmatter is trimmed
+to a fixed **whitelist** — the fields that still mean something after the close
 (`id`, `title`, `schemaVersion`, the dependency arrays, plus `shipped-on: <branch>`
 and an optional `terminal: deferred|superseded|decided`; absence of `terminal` means
 shipped). Working-state fields (`stage`, `priority`, the gate-override flag) are
-dropped — they have no post-ship meaning. The body is collapsed too: a **designated
-set of ephemeral section headings** is stripped so the archive records *what
-shipped*, not the scaffolding around it. The reference set drops an open-questions
+dropped — they have no post-close meaning. The body is collapsed too: a **designated
+set of ephemeral section headings** is stripped so the archive records *what the
+item delivered*, not the scaffolding around it. The reference set drops an open-questions
 section always and rewrites a history section to a one-line "shipped on `<branch>`"
 stamp. It keeps the spec section under every terminal kind, so the archive still says
-what was specified. Any working section you want gone post-ship must be an explicit
+what was specified. Any working section you want gone post-close must be an explicit
 member of that strip set.
 
 Terminal files are **never deleted.** The archive is the project's durable memory.
@@ -173,11 +173,11 @@ archived item back into the live backlog is a legitimate, recurring operation. D
 hand and you import the archive's state into a fresh design cycle, which is a specific and
 non-obvious hazard:
 
-> **Every field you make durable at ship becomes a revival hazard.** The moment you widen
+> **Every field you make durable at close becomes a revival hazard.** The moment you widen
 > the terminal whitelist to keep a gate-attendance marker — *this item's review pass
 > fired*, *this item was granted an override* — you have created a path by which a revived
 > item arrives carrying a **fired-pass claim and a bypass token it never re-earned**. Before
-> the widening, ship erased them and revival was self-cleaning.
+> the widening, the close erased them and revival was self-cleaning.
 
 So a `revive` verb must re-arm the gates on **both** channels, and the second is easy to
 miss:
@@ -185,7 +185,7 @@ miss:
 - the **frontmatter** strip set (the attendance markers, plus `shipped-on` and `terminal`), and
 - the stale **body stanza** — a committed review block that the promote gate reads for
   presence. In the reference implementation this is the **larger** channel by roughly
-  20×, precisely because body-collapse-on-ship was never designed to drop it.
+  20×, precisely because body-collapse-on-close was never designed to drop it.
 
 Land a revived item at the *first* stage, unconditionally. A revived item has no
 priority, so it ranks at the default bucket, and a **deferred** one carries an explicit
@@ -292,7 +292,7 @@ Three relationship fields, three distinct meanings:
   the picker) until every id in `requires` is **terminal** (shipped). This is the
   ordering primitive.
 - **`conflict-with: [ids]`** — a mutual-exclusion lock. An item is blocked while any
-  id in `conflict-with` is **claimed** (not shipped — *claimed*). Use it for two
+  id in `conflict-with` is **claimed** (not closed — *claimed*). Use it for two
   items that touch the same volatile surface and shouldn't be in flight together.
 - **`informs: [ids]`** — a soft link, no gating effect on its own. Not even a typed
   **parent** (below) reads it: an epic finds its child tickets by their own `arc:`
@@ -317,7 +317,7 @@ The validator enforces the graph's integrity:
 - **No cycles** — `requires` edges are checked for cycles via a depth-first
   three-color walk; a cycle is a hard error.
 - **No duplicate ids** — two files claiming the same id, or a backlog id colliding
-  with a shipped id, is a hard error (this is the failure a parallel-id-minting race
+  with a closed item's id, is a hard error (this is the failure a parallel-id-minting race
   produces, so guard it explicitly).
 
 ### Eligibility, in one place
@@ -362,7 +362,7 @@ someone forgets.
 > **Migrating off a boolean.** If you started with a `coordinator: true` boolean (the
 > epic case), introduce `parentKind` and add a forward frontmatter migration
 > (above) that rewrites `coordinator: true` to the epic kind. Old items
-> migrate forward on load; the boolean is retired without touching shipped files.
+> migrate forward on load; the boolean is retired without touching archived files.
 
 ---
 
@@ -471,7 +471,7 @@ A multi-session item carries a small, re-derivable **handoff block** in its body
   intentionally not on the trunk until phase N").
 
 It is working state, not a contract — intended to be ephemeral, so add its heading
-to the ship-time strip set (above) if you want it guaranteed gone on ship. Keep it
+to the close-time strip set (above) if you want it guaranteed gone on close. Keep it
 terse: it is a pointer back into durable state (commits, the dependency graph), not
 a transcript. The validator surfaces its *absence* on an in-progress item as a
 **non-blocking notice**, nudging the handoff without ever gating on it. The pause verb
@@ -609,7 +609,7 @@ out yourself, or let a coding agent read your repo and propose them —
 |---|---|
 | The **id prefix** registry | The set of id domains (features / infra / content / …). Id-minting and validation read it. |
 | The backlog directory | Where active item files live. |
-| The shipped directory | The terminal archive, where an item file moves once, at ship, and stays. |
+| The shipped directory | The terminal archive, where an item file moves once, at close, and stays. |
 | The **base branch** | The trunk you merge from (e.g. `main`), and the branch the trunk-leak check reads. |
 | The **spec section** and **intent section** | The pair of section headings the promotion gates fire against (e.g. `## Spec` and `## Intent`). |
 | Decomposition keywords | The sequenced-pass keyword blocklist the designing → ready gate scans for, anchored to the start of an item or a sub-heading. |

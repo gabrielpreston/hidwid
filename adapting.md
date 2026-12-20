@@ -74,7 +74,7 @@ The [backlog system](backlog-system-doctrine.md),
 
 **Ids and where items live.** Decide the id prefix registry (the set of id domains that
 minting and validation read), the directory active items live in, and the shipped
-directory an item moves to once, at ship. The id prefix is not the commit-type prefix that
+directory an item moves to once, at close. The id prefix is not the commit-type prefix that
 [`OVERVIEW.md`](OVERVIEW.md)'s worked example names; keep the two apart.
 
 **The section names.** Decide the spec and intent section headings the promotion gates fire
