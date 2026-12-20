@@ -365,7 +365,8 @@ it's load-bearing; this is the quick reference.
 - **Trunk / base branch** — the shared branch sessions sync from and merge back into
   (e.g. `main`).
 - **Land** — reach the trunk under the merge-lock, either as a branch merged back once the
-  gate has passed, or as a newly filed work item cherry-picked there on its own commit.
+  gate has passed, or, where work items live in the project tree, as a newly filed work
+  item cherry-picked there on its own commit.
   Elsewhere this is a merge, a land or a submit.
 - **Merge-lock** — the single-holder lock that serializes the merge-back-to-trunk step,
   the one moment concurrency must be funnelled to one writer.
