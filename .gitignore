@@ -1,3 +1,7 @@
 .DS_Store
 *.swp
 Thumbs.db
+
+# Local Claude Code session state: lane worktrees and per-machine settings.
+.claude/worktrees/
+.claude/settings.local.json
