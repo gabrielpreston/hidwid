@@ -6,8 +6,10 @@
 **Reconciled with hidwid-tools v0.17.1 on 2026-12-20.**
 
 This repository says how the method works and why. hidwid-tools is one implementation of it:
-a board of work items, a dispatcher, a gate of declared checks a branch must pass before it
-lands, and a ledger of what the ceremony costs. That repository is private for now, so the
+a board of work items, a gate of declared checks a branch must pass before it lands, a
+ledger of what the ceremony costs, and a service that, on Linux, restarts each project's
+agent server after a crash. The dispatcher that started agents with no human attached is
+retired. That repository is private for now, so the
 paths below cannot be opened yet. Each names a file, a directory or a doc section there, at
 the release in the header, and never a line.
 

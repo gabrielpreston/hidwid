@@ -1,11 +1,11 @@
 # Refining a work item: the procedure that earns the gate, and why abstaining is a success
 
-> **In one line.** The promote gate checks a spec mechanically; this is the repeatable
+> **In one line.** The mark-ready step checks a spec mechanically; this is the repeatable
 > procedure that produces one worth checking — nine steps, every judgement step carrying
 > an explicit exit, ending by submitting itself to the gate rather than declaring victory.
 
 **TL;DR — the mechanisms**
-- **Mark ready through the gate verb, never around it.** The verb re-derives readiness and refuses anything short — *that refusal is the gate*, so a hand-edited stage or a force-promote destroys the only control in the system.
+- **Mark ready through the gate verb, never around it.** The verb re-derives readiness and refuses anything short — *that refusal is the gate*, so a hand-edited stage or a forced move past the check destroys the only control in the system.
 - **Derive, don't store.** The procedure adds no new marker or stage; every output is ordinary committed state a status command reads back mechanically.
 - **Abstain toward the human.** Every judgement step has an explicit abstain exit, and abstain is the **default on doubt** — a refiner who proceeds past doubt to a confident wrong spec has failed the unit even when the output looks complete.
 - The two review passes sit **inside** the procedure, at steps 5 and 6, in opposite stances.

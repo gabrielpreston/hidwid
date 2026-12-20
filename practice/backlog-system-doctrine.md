@@ -15,7 +15,7 @@
 
 **Read this when** you need a concurrent-safe backlog without a server or a database.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision) · [durable handoff](../start/overview.md#4-durable-re-derivable-handoff)
-**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that produces an item worth promoting through this machine)
+**Depends on:** [work-item refinement](work-item-curation-doctrine.md) (the procedure that makes an item ready for this machine to hand out)
 
 ---
 
@@ -109,9 +109,12 @@ ladder and its stages were reshaped more than once as real collisions surfaced (
 `parentKind` migration below is one such reshape); treat it as what converged, not a
 design fixed up front.
 
-Stage transitions are made by the tool's `promote` verb, which runs the gate for
-the *current* stage before advancing. A human can also hand-edit the field; the
-tool's validation pass will still hold the invariants at check time.
+Stage transitions go through the tool, which runs the check for the current stage
+before advancing. The step to ready has a verb of its own, which re-derives every
+readiness condition and refuses on any failure (see
+[work-item refinement](work-item-curation-doctrine.md)). A stage edited by hand skips
+those checks, so the stage is not edited by hand. That rule is a promise; a guard that
+refuses raw writes to the items can back it as a tripwire against a careless edit.
 
 ---
 
@@ -186,7 +189,7 @@ So a `revive` verb must re-arm the gates on **both** channels, and the second is
 miss:
 
 - the **frontmatter** strip set (the attendance markers, plus `shipped-on` and `terminal`), and
-- the stale **body stanza** — a committed review block that the promote gate reads for
+- the stale **body stanza** — a committed review block that the mark-ready check reads for
   presence. In the reference implementation this is the **larger** channel by roughly
   20×, precisely because body-collapse-on-close was never designed to drop it.
 
@@ -371,7 +374,7 @@ someone forgets.
 
 ## Decomposition: the designing → ready gate
 
-The single most valuable rule in the system. Promotion from **designing → ready**
+The single most valuable rule in the system. The step from **designing → ready**
 fails unless the spec is genuinely one session of work. Concretely, the gate
 rejects a spec that is too big to be one claimable unit:
 
@@ -413,7 +416,7 @@ separate `new-record` verb mints a *record* parent straight into the terminal ar
 (it is archived on creation) while leaving its children live in the backlog. An epic is
 the only kind the child-spawning path creates.
 
-### Coverage-add items: enumerate the debt before promoting
+### Coverage-add items: enumerate the debt before marking ready
 
 One class of item resists the decomposition gate because its true size is *hidden at
 groom time*. A **coverage-add item** is any item whose deliverable is "apply
@@ -426,7 +429,7 @@ area.
 
 Two obligations make that cost visible *before* the item is handed out:
 
-- **Enumerate at groom time.** Before promoting a coverage-add item designing →
+- **Enumerate at groom time.** Before marking a coverage-add item
   ready, run the instrument over the area **once** and paste its violations into the
   spec as a checklist. The instrument already exists as a runnable tool in the cases
   that matter, so the run is cheap; it converts a session-time surprise into a
@@ -442,7 +445,7 @@ Two obligations make that cost visible *before* the item is handed out:
   from the spec) and "bring the whole area instrument-clean and add the gate" (cost =
   latent debt) are *different units of work*. A title written for the one-liner that
   silently bundles the sweep hides the sweep's cost from estimation and scheduling.
-  When both live in one designing item, split before promoting: one item for the
+  When both live in one designing item, split before marking ready: one item for the
   named instance, one for the sweep with its debt enumerated as above.
 
 ---
@@ -614,7 +617,7 @@ out yourself, or let a coding agent read your repo and propose them —
 | The backlog directory | Where active item files live. |
 | The shipped directory | The terminal archive, where an item file moves once, at close, and stays. |
 | The **base branch** | The trunk you merge from (e.g. `main`), and the branch the trunk-leak check reads. |
-| The **spec section** and **intent section** | The pair of section headings the promotion gates fire against (e.g. `## Spec` and `## Intent`). |
+| The **spec section** and **intent section** | The pair of section headings the stage checks fire against (e.g. `## Spec` and `## Intent`). |
 | Decomposition keywords | The sequenced-pass keyword blocklist the designing → ready gate scans for, anchored to the start of an item or a sub-heading. |
 | The **resume section** | The heading of the multi-session handoff block (e.g. `## Resume`). The validator notes its absence on an in-progress item without blocking; the pause verb refuses an item that lacks it. |
 | The priority buckets | The few ordered values an item's priority may take, lowest first (e.g. low, normal, high, now), and the one an item with no priority ranks at. |

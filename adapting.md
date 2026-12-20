@@ -18,10 +18,11 @@ invent a value it could not infer, and this list is where you catch one.
 
 ## Across every chapter
 
-**The gate.** Decide your validate step: lint, typecheck and test, run before every commit
-and at session close. Every chapter that names the gate means this one definition, so
-decide it once. [Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes
-in it and why the cheapest check runs first, and
+**The gate.** Decide the checks a branch must pass to land, declare them in one place read
+from the trunk, and decide where they also run early: at session start and before close.
+Every chapter that names the gate means this one definition, so decide it once.
+[Engineering discipline](practice/engineering-discipline-doctrine.md) says what goes in it
+and why the cheapest check runs first, and
 [measurement discipline](practice/measurement-discipline-doctrine.md) warns that the gate keeps
 passing while an instrument a decision rests on is wrong.
 
@@ -30,9 +31,13 @@ also the branch the trunk-leak check reads. The [backlog](practice/backlog-syste
 [worktree](practice/worktree-git-workflow-doctrine.md) and
 [session](practice/session-lifecycle-doctrine.md) chapters all lean on it.
 
-**CI.** Decide what re-runs the gate on the server. The engineering chapter's reason is
-that local hooks are necessary but not sufficient: CI is the backstop that never honours
-the local bypass.
+**The second layer.** Decide what grades a change where a local bypass cannot reach it: a
+server-side run, or the land step itself, which runs the checks the trunk declares on the
+exact commit. The engineering chapter's reason is that local hooks are necessary but not
+sufficient. Either form is a mechanism against a careless agent; a session whose
+credential can push the trunk directly can still go around the land, a gap
+[promises versus mechanisms](principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
+states openly.
 
 **Version control.** The corpus assumes git. [`start/fit.md`](start/fit.md)'s
 [when this fits](start/fit.md#when-this-fits-and-when-it-doesnt) section says what a
@@ -50,9 +55,10 @@ the divergent, coverage-seeking front and the convergent, disproving back.
 most sessions, and that it is a different skill from adjudication, so there is a case for
 choosing its tier for range rather than reusing the back's.
 
-**The promote gate.** Decide the point in your work-item lifecycle where a proposal stops
-being cheap to change. The review-stances chapter puts the coverage review there: earlier,
-there is nothing to be blind about; later, its findings are expensive.
+**The mark-ready step.** Decide the point in the work-item lifecycle where a proposal
+stops being cheap to change, which is where refinement marks an item ready. The
+review-stances chapter puts the coverage review there: earlier, there is nothing to be
+blind about; later, its findings are expensive.
 
 **The family and the version probe.** Decide the thing whose version makes a claim
 perishable (your harness, your model tier, your platform) and how you read the version
@@ -77,7 +83,7 @@ minting and validation read), the directory active items live in, and the shippe
 directory an item moves to once, at close. The id prefix is not the commit-type prefix that
 [`start/overview.md`](start/overview.md)'s worked example names; keep the two apart.
 
-**The section names.** Decide the spec and intent section headings the promotion gates fire
+**The section names.** Decide the spec and intent section headings the stage checks fire
 against, the resume section that holds a multi-session handoff, and the decomposition
 keywords the designing-to-ready gate scans for. Refinement carries the same spec and intent
 pair over from the backlog chapter.

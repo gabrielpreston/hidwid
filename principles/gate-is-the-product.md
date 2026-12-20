@@ -5,9 +5,9 @@
 
 Terms used here: the **gate** is the automated check that decides whether a change may land,
 and refuses the rest; to **land** a change is to merge it into the shared trunk; the
-**operator** is the one human who owns the project and its design decisions. This gate is
-wider than the validate step that [the glossary](../start/glossary.md#glossary) calls "the gate":
-lint, typecheck and test are among the checks it runs, not the whole of it.
+**operator** is the one human who owns the project and its design decisions. This is the
+gate [the glossary](../start/glossary.md#glossary) defines: lint, typecheck and test are
+among the checks it runs, not the whole of it.
 
 ## The idea
 
@@ -25,7 +25,8 @@ the assertion that was failing. With no one reading the diff, green and correct 
 
 - **Changing the gate is a capability the gate does not grant.** A change that strengthens
   it, such as a new check appended at the end, can pass through it. A change that removes,
-  weakens or reorders a check is refused, and needs a merge the operator makes by hand.
+  weakens or reorders a check is refused, and needs a merge outside the gate, which the
+  operator approves each time.
 - **A branch never grades itself.** The list of checks a change is judged by is read from
   the trunk, not from the branch under judgement. A check that runs the branch's own
   scripts is the disclosed exception: the branch can rewrite what that check does.
@@ -76,6 +77,7 @@ check: the review that sits beside it is a promise, not a mechanism, and
   the overview's idea of turning a discipline into a structure the build checks.
 - [Running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md): its floor forbids
   any self-authorized path past the merge gate.
-- [Engineering discipline](../practice/engineering-discipline-doctrine.md): the per-commit gate.
+- [Engineering discipline](../practice/engineering-discipline-doctrine.md): what the gate
+  usually runs, and in what order.
 - [Size the ceremony to the change](size-the-ceremony.md): what a change goes through
   besides the gate.

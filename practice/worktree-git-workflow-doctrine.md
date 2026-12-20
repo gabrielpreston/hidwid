@@ -408,9 +408,12 @@ release branch never sets it** — that is exactly the gate you want enforced. A
 sentinel is used over TTY detection because tooling commits are also non-interactive;
 TTY-detection would wrongly bypass them too.
 
-> CI remains the non-bypassable backstop. The sentinel relaxes only the *local*
-> pre-commit hooks for merges that were already validated upstream — it is not a way to
-> land unvalidated content.
+> The backstop is the land's own grading: it runs the checks the trunk declares on the
+> exact commit being landed, and the sentinel does not reach it. That holds against a
+> careless agent. A session's credential can still push the trunk directly, past the land,
+> a gap [promises versus mechanisms](../principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
+> states openly. The sentinel relaxes only the *local* pre-commit hooks, for merges that
+> were already validated.
 
 ---
 

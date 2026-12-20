@@ -1,8 +1,8 @@
 # Maintaining this repository
 
-> **In one line.** How a change reaches `main`, what checks it, how the map of the
-> implementation is reconciled, and how a tag is cut. Each part says what happens and why;
-> none of it is a recipe to copy.
+> **In one line.** How a change reaches `main`, what checks it, how its text is written, how
+> the map of the implementation is reconciled, and how a tag is cut. Each part says what
+> happens and why; none of it is a recipe to copy.
 
 This repository was a snapshot, drawn from one working project's rules, genericized, and
 refreshed by hand before each publish. That source is retired. This repository is now where
@@ -70,6 +70,43 @@ the README's navigation table changes with it. When a chapter's body changes, th
 it are re-read: its TL;DR block, the overview's paragraph for any big idea it touches and the
 overview's map table, and the beat table in [`start/day-in-the-life.md`](start/day-in-the-life.md).
 Ideas 8 and 9 are absent from that beat table on purpose: the day it follows has a human present.
+
+## How the text is written
+
+This section is the voice guide: the rules a page's text follows, as a list a reviewer can
+check a change against. Nothing checks them mechanically; each is a promise the author and
+the reviewer keep. Pages written before the guide break some of them, and are brought to it
+as they are rewritten.
+
+Every page is impersonal except [the overview's pitch](start/overview.md#the-pitch), which
+is the author speaking. The four pages in `principles/` are the model, and each chapter
+follows their shape: the idea, why it holds, what it gives up, and when it does not apply.
+
+- **Person.** No "I" or "we" outside the pitch, and "you" only in the pitch or inside a
+  quoted prompt.
+- **One idea to a sentence.** The failure comes first, then the rule, then what the rule
+  costs.
+- **Tense.** Past tense for what happened, present tense for what is done now. A passage
+  about a retired practice says that it is retired in its first sentence.
+- **Punctuation and bold.** No em dash, and no stand-in for one: an en dash, a double hyphen
+  or a spaced hyphen. Bold marks only the lead-in of a list item or a term being defined,
+  never words inside a paragraph.
+- **One word for one thing.** A thing takes the word [the glossary](start/glossary.md) gives
+  it, and only that word. A new word is glossed where it first appears and gets a glossary
+  entry. The repository is a "method" made of "chapters", never a "doctrine", a "corpus" or a
+  "playbook"; the chapter file names predate this rule.
+- **No stock moves.** No maxim to close a paragraph, and no "not X but Y" unless someone
+  claimed X. None of "the single most", "genuinely", "worth internalizing" or "load-bearing".
+  No opening or closing paragraph pasted from another page.
+- **Grades and tools.** A rule's grade (mechanism, tripwire or promise, as
+  [promises versus mechanisms](principles/promises-and-mechanisms.md) defines them) is said
+  once. A chapter names a tool only to point at [`implementations.md`](implementations.md),
+  and carries no command line, field name or path of that tool.
+- **Once, and dated.** A chapter states each rule once in its body; its summary may repeat
+  it. A claim about a tool or a model carries the version or the date it was measured at.
+- **Absolutes.** A rule that says "never" or "always" says whether a mechanism or a promise
+  holds it. A claim that something cannot happen names whom it holds against: a careless
+  agent, not a deliberate one.
 
 ## The pre-push scan
 
