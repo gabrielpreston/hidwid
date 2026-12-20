@@ -363,8 +363,7 @@ agent can work out from your own front door, with the prompt in
 The two opt-in modules are separable: the lifecycle works without them, and a
 project with no cost instrumentation or no factoring pass drops them cleanly.
 
-Every chapter's list, gathered in one place, is in
-[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 

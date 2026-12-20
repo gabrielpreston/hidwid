@@ -609,8 +609,7 @@ per-session artifact whose mtime proves a claim is live) is coupled to the host
 harness. See *Claim liveness* — a consumer on a different harness must supply its
 own heartbeat artifact or fall back to claim-absence only.
 
-Every chapter's list, gathered in one place, is in
-[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 

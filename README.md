@@ -11,10 +11,9 @@ A portable corpus of doctrine for running a software project where **one person
 directs a team of AI coding agents** across many concurrent worktrees, under a
 permission-aware CLI harness. It is the distilled, project-agnostic form of a
 working playbook — the *mechanisms* and the *why*. Each chapter names the things a
-project must supply for itself, such as its base branch or its linter, and where a
-chapter still writes one in an older notation, read it as the plain noun it stands for.
-None of this began as a spec: each mechanism was pulled from a running project after a
-specific pain forced it in, and the corpus keeps growing as new pain surfaces.
+project must supply for itself, such as its base branch or its linter. None of this
+began as a spec: each mechanism was pulled from a running project after a specific pain
+forced it in, and the corpus keeps growing as new pain surfaces.
 
 It is **prose to read and adapt**: there is no runnable tool here. Where the
 doctrine describes a CLI (`bl`, the backlog tool) or a script,
@@ -79,13 +78,13 @@ independent and read in any order.
 | [`review-stances-doctrine.md`](review-stances-doctrine.md) | The two review stances — divergent/coverage at design time, convergent/disprove at verdict time — why tightening a coverage prompt lowers recall, and the self-graded-metric trap that voids a ceremony's own effectiveness field | You are about to put a design, plan or diff in front of a reviewer and have not decided what you are asking them to do |
 | [`cost-hygiene-doctrine.md`](cost-hygiene-doctrine.md) | Measuring per-session/per-ticket cost, the single shared capture point, prompt-cache preservation, effort tiers, context-management commands | Spend is unexplained and you want it measured and attributed, not guessed |
 | [`claude-code-harness-doctrine.md`](claude-code-harness-doctrine.md) | Working *with* a permission-aware harness: allowlist-friendly commands, self-healing hooks, the run-until-verifiable loop, tool-to-job matching (structured editor / batch substitute / symbol nav) | You're tuning how agents act under a gated CLI and its hooks |
-| [`frontend-anti-slop-doctrine.md`](frontend-anti-slop-doctrine.md) | Look-before-you-change UI screenshots, the model's default house style and how to break it, the two-surface font policy | An agent is producing player-/user-facing UI and you want it to not look generated |
-| [`prose-anti-slop-doctrine.md`](prose-anti-slop-doctrine.md) | The structural failure modes of generated text, the re-auditable lexical appendix, the read-aloud pass, per-voice calibration | An agent is producing player-/user-facing prose and you want it to not read as generated |
+| [`frontend-anti-slop-doctrine.md`](frontend-anti-slop-doctrine.md) | Look-before-you-change UI screenshots, the model's default house style and how to break it, the two-surface font policy | An agent is producing user-facing UI and you want it to not look generated |
+| [`prose-anti-slop-doctrine.md`](prose-anti-slop-doctrine.md) | The structural failure modes of generated text, the re-auditable lexical appendix, the read-aloud pass, per-voice calibration | An agent is producing user-facing prose and you want it to not read as generated |
 | [`rule-authoring-doctrine.md`](rule-authoring-doctrine.md) | The meta-doctrine for authoring rules: evidence it (name the real failure it prevents), form it (discipline → prohibit, shaping → recipe; why prohibitions backfire), enforce it (harden a skipped rule with a rationalization table) | You're writing a rule, or one you wrote isn't changing the behavior you wanted |
 | [`perishable-claims-doctrine.md`](perishable-claims-doctrine.md) | Dating what you measured: calibration markers next to harness/model claims, the standing-claim vs historical-record split, the two honest discharges, and why re-dating without re-probing destroys information | Your docs assert something about a tool or model's behaviour and will outlive the version you measured |
 | [`stakeholder-persona-guide.md`](stakeholder-persona-guide.md) | How to build and deploy a roster of read-only persona reviewers beside your craft reviewers | You want engagement/UX defended in review, not just correctness |
-| [`stakeholder-persona-template.md`](stakeholder-persona-template.md) | The authoring template for a single persona reviewer | You're writing one persona and need the slot-by-slot scaffold |
-| [`PARAMETERIZATION.md`](PARAMETERIZATION.md) | The consolidated catalogue of every value the chapters leave for your project to supply, grouped by concern | You're adapting the doctrine and need everything you must supply in one place |
+| [`stakeholder-persona-template.md`](stakeholder-persona-template.md) | The authoring template for a single persona reviewer | You're writing one persona and need the blank-by-blank scaffold |
+| [`adapting.md`](adapting.md) | The decisions the chapters leave for your project, grouped by concern, each with what its chapter says the choice trades | You're adapting the doctrine and need everything you must decide in one place |
 
 ## What your project supplies
 
@@ -93,18 +92,16 @@ No chapter assumes your project's specifics. Where a mechanism needs something o
 project can provide — its base branch, its linter, the prefix its work-item ids carry,
 the command that validates a commit — the chapter names that thing and leaves the value
 to you. The doctrine around each name is meant to be lifted **verbatim**; you supply the
-concrete value from your own project. Each file ends with its own *parameterization* /
-*adapt this* section listing what it asks you to supply and where each one binds in a
-reference implementation.
+concrete value from your own project. Most chapters end with a *What you supply* section
+listing what they ask of your project; the rest name it in their own text.
 
 One of these recurs everywhere: **the gate**, your validate step (lint, typecheck and
 test), defined in the engineering doctrine and referenced across the corpus. Decide once
 what your gate is, and read that into every chapter that names it.
 
-The full catalogue — grouped by concern, with what to supply for each and which chapter
-defines it — lives in **[`PARAMETERIZATION.md`](PARAMETERIZATION.md)**. Reach for it when
-you're porting a mechanism into your own project; each chapter also carries its own
-*adapt-this* section for what it introduces.
+Every decision, grouped by concern, with what the chapter that explains it says the
+choice trades, is in **[`adapting.md`](adapting.md)**. Reach for it when you're porting a
+mechanism into your own project.
 
 ## What's not here
 
@@ -134,6 +131,6 @@ mirror, `main` moves in jumps — a tag is the unit to cite, return to, and diff
 against when you next update. Tags are never rewritten; a correction ships as the
 next tag.
 
-This corpus was extracted from the `doctrine/` directory of a working project. That
+This corpus was drawn from the `doctrine/` directory of a working project. That
 source is retired: this repository is now where the method is written, and a separate
 tools repository is where it is implemented.

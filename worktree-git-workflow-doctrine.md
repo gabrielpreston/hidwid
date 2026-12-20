@@ -433,8 +433,7 @@ acquired with exclusive-create git refs — is **not redefined here.** See *the 
 the [backlog-system doctrine](./backlog-system-doctrine.md); this workflow consumes it
 through the liveness callback and otherwise treats it as a black box.
 
-Every chapter's list, gathered in one place, is in
-[`PARAMETERIZATION.md`](PARAMETERIZATION.md).
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](adapting.md).
 
 ---
 
