@@ -35,9 +35,9 @@ an output worth checking. A project can run the gate without the procedure — a
 at first — which is how a board fills with specs that pass every structural check and
 still cannot be worked.
 
-Slots: `«SPEC_SECTION»` and `«INTENT_SECTION»` carry over from the backlog
-chapter; `«ratify»` is your gate verb, and `«mutex»` is whatever prevents two curators
-working the same item at once.
+You supply four things here: the **spec section** and **intent section**, which carry
+over from the backlog chapter; the **ratify** verb, which is your gate verb; and the
+**mutex**, whatever prevents two curators working the same item at once.
 
 ---
 
@@ -95,10 +95,10 @@ and visibly non-punitive, or it will never be taken.
    is weak evidence, not a clearance. Mandatory abstain if the intent is thin or the
    underlying question is undecided.
 
-2. **Research, holding the `«mutex»`.** Scale the depth to the stakes. The output is
+2. **Research, holding the mutex.** Scale the depth to the stakes. The output is
    context for the spec, not a document.
 
-3. **Draft the `«SPEC_SECTION»` within the gate's budget.** Over budget is not a drafting
+3. **Draft the spec section within the gate's budget.** Over budget is not a drafting
    problem to be compressed — it is the gate telling you this is more than one item.
    **Decomposition is the default exit**, not the exception. Split it into a parent plus
    children, each independently claimable.
@@ -125,8 +125,8 @@ and visibly non-punitive, or it will never be taken.
 8. **Set the priority band.** A wrong band is cheap and gets re-ranked; an **absent** one
    blocks readiness and strands the item invisibly.
 
-9. **Verify readiness, then `«ratify»`.** Emit the checklist, invoke the verb, release the
-   `«mutex»`. **If ratify refuses, that is the answer** — abstain. Do not force it.
+9. **Verify readiness, then ratify.** Emit the checklist, invoke the verb, release the
+   mutex. **If ratify refuses, that is the answer** — abstain. Do not force it.
 
 ---
 
