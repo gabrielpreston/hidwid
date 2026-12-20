@@ -86,9 +86,11 @@ around it.
   on catching it, and that is most of what this turned out to be. Each session works in
   its own isolated copy of the repo; claiming a piece of work is something exactly one
   session can win; the one step that must happen one-at-a-time — the merge back to the
-  shared branch — goes through a single lock. Nothing an agent does mid-session can reach
-  the trunk unchecked, so the safety lives in the shape of the system rather than in how
-  closely you watch it.
+  shared branch — goes through a single lock. Work reaches the trunk through the land's
+  checks, and the guards stop the careless routes around them that they know; a deliberate
+  agent can still get past them, and
+  [the threat model](../principles/careless-agent-threat-model.md) says so. So the safety
+  lives in the shape of the system rather than in how closely you watch it.
 - **Prune your own ceremony.** The defenses accrete — a gate, a review pass, a handoff
   note, each one added the day something went wrong. The trap is losing track of which are
   still earning their place and which you now run out of habit. So this one keeps a built-in
@@ -128,10 +130,11 @@ without you becomes the problem.
 The division of labor everything else serves. Agents generate, search, refactor, and
 draft at volume; the human holds the parts that don't delegate well — taste, the call
 on whether something is right, and the decision to ship. The whole system is arranged
-so the human spends attention on judgement and almost none on mechanics, and so an
-agent is never the last word on whether work is correct. Most of the other six ideas
-exist to protect this one: to keep the human out of the plumbing, and to put a check
-between an agent's confidence and the trunk.
+so the human spends attention on judgement and almost none on mechanics. No agent is the
+last word on its own work: each change passes the declared checks and a review by an
+agent that did not write it, and the human rules on design. Most of the other ideas exist
+to protect this one: to keep the human out of the plumbing, and to put a check between an
+agent's confidence and the trunk.
 → realized across the [multi-agent coordination](../practice/multi-agent-coordination-doctrine.md)
 chapter (the always-loaded agent brief, model-tier routing), the
 [debugging discipline](../practice/debugging-discipline-doctrine.md) (an agent's guessed fix is
@@ -154,13 +157,19 @@ exclusive-create refs) and [the worktree workflow](../practice/worktree-git-work
 
 ### 3. One front door in, one gate out
 
-Every unit of agent work — a **session** — enters through a single router that
-classifies what kind of work it is, and exits through a single close ceremony that runs
-the validation gate before anything merges. Bounding work this way means the heavy
-ceremony attaches only to the work that needs it, and nothing reaches the shared trunk
-without passing the same checks. The entry router and the exit gate are the two places
-the whole lifecycle is enforced.
-→ realized in [the session lifecycle](../practice/session-lifecycle-doctrine.md).
+Every unit of agent work, a **session**, starts the same way and ends the same way. It
+starts from a ready item, a claim and a clean baseline, and it ends with a review and then
+a land that grades the branch with the checks the trunk declares. Bounding work this way
+lets the heavy ceremony attach only to the work that needs it, while every land passes
+the same checks. The start and the land are the two places the lifecycle is enforced.
+
+Two steps bracket a session. Before it, refinement turns a one-line item into one ready
+to build: an intent and a spec, a review by an agent that did not write the spec, then
+the step that marks it ready; a claim refuses an item that has not been marked ready.
+At its end, the land review has an agent that did not write the change read the diff and
+try to disprove it; that review is a promise, not a mechanism.
+→ realized in [the session lifecycle](../practice/session-lifecycle-doctrine.md) and
+[work-item refinement](../practice/work-item-curation-doctrine.md).
 
 ### 4. Durable, re-derivable handoff
 
@@ -214,6 +223,10 @@ to concur with it.
 
 ### 8. Bounded autonomy under a constitutional floor
 
+Ideas 8 and 9 record how unattended sessions were run and what that taught. The system
+they came from has since retired its unattended runs; the floor in idea 8 applies to every
+session.
+
 Ideas 1–7 assume a human lead in the loop. Pull that lead out — let a session take a work
 item, build it, test it, and try to land it with no one watching — and its judgement has to
 be replaced by something structural, because there is no one to fall back on. The defense is
@@ -237,6 +250,21 @@ whether its transcript still advances. Sessions **stop at a safe line** and comm
 reaching the shared trunk unwatched, and a stuck one is recovered by reap-and-resume, never by
 the supervisor taking over its work. You look at the fleet when it asks for you.
 → realized in [running a fleet of agents unattended](../practice/bounded-autonomy-doctrine.md).
+
+## The principles
+
+Four short pages state the positions the chapters rest on. They read best after the nine
+ideas and before any chapter.
+
+- [The gate is the product](../principles/gate-is-the-product.md): the part that decides
+  what may land is the thing being built, and the rest feeds it or audits it.
+- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): each rule says
+  whether something enforces it or someone only keeps it.
+- [Size the ceremony to the change](../principles/size-the-ceremony.md): review is
+  matched to what a change is, and stops when its rounds repeat.
+- [The threat model is careless agents](../principles/careless-agent-threat-model.md): the
+  gate and the guards are built to stop honest mistakes, and deliberate subversion by an
+  agent running as the same user is out of scope, and disclosed.
 
 ## The map
 
