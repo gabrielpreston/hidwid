@@ -2,7 +2,8 @@
 
 > **In one line.** Convert each engineering discipline from a habit anyone can skip into
 > a structure the build itself enforces, so that a violation is a visible failure rather
-> than a silent omission, and name the one check no build runs as a promise.
+> than a silent omission, and name the one check the land does not read as a promise the
+> lead keeps.
 
 **TL;DR**
 - Transitive ownership: a failure a session sees is its own to fix, capture or surface,
@@ -406,6 +407,9 @@ Two numbers are kept apart.
 - **The aspirational target** is where the area should end up. It is documented and not
   gated, so it pulls effort without failing builds on the way.
 
+A coverage run that instruments zero tests, because a filter excluded them all, can report a
+vacuous green. The gate fails loudly on "ran but measured nothing" rather than passing.
+
 ### When a test is owed
 
 Whether or not a project keeps floors, new tests are tied to events, not to a vague "add
@@ -417,12 +421,9 @@ coverage" backlog:
 - Every bug fix gets a regression test that proves the fix holds. This is the one that
   compounds, because it turns each bug into permanent protection against its own recurrence.
 
-Where floors are kept, a dedicated hardening pass now and then, or before a major release,
-targets the under-covered complexity the floors do not force: the parameter-combination
-explosions and state-transition matrices where bugs hide.
-
-A coverage run that instruments zero tests, because a filter excluded them all, can report a
-vacuous green. The gate fails loudly on "ran but measured nothing" rather than passing.
+Now and then, or before a major release, a dedicated hardening pass targets the
+under-covered complexity that these tests and any floors do not force: the
+parameter-combination explosions and state-transition matrices where bugs hide.
 
 ### Why it holds
 
