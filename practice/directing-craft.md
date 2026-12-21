@@ -323,7 +323,7 @@ being directed for that boundary to be tested.
 
 This is one operator's answer to staying in command of a fleet that can no longer be read line by
 line, written down so the moving parts are visible. It is not a personality to adopt or a standard
-to conform to, and each idea above says the assumption it rests on.
+to conform to, and the ideas that rest on an assumption say which one under their own headings.
 
 ## Related
 
