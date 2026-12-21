@@ -118,13 +118,7 @@ Each item costs a real fraction of a session before anyone builds it.
 
 ### When it does not apply
 
-Not on day one. The procedure earns its cost only when someone other than the author
-eventually works the item, and when the board is large enough for a badly shaped item to hide
-in. A five-item list that one person holds in mind needs none of it. The time to adopt it is
-the first time its symptom shows: an item claimed and found, in its first twenty minutes, to be
-two items, or to rest on a stale premise, or to wait on a question not yet put to the one person
-who could answer it. That discovery is the cost the procedure moves earlier, to a moment when
-it is cheap.
+A five-item list that one person holds in mind needs none of this procedure.
 
 ## Abstaining is a success
 

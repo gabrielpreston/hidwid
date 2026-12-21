@@ -34,9 +34,7 @@ read "unclaimed", both write "claimed" on their own branches, and the conflict s
 at merge, after both did the work. And a stage changed on one branch is invisible to a
 sibling worktree reading its own checkout, which hands the same item out again. The parts
 below are the smallest set that answers all three while the backlog stays plain files a
-person can read, edit and diff. Four of them make it safe for concurrent sessions: one file
-per item, its state in the file's frontmatter, claims as exclusive-create refs, and one pure
-eligibility function. The rest is ergonomics on top of those four.
+person can read, edit and diff.
 
 hidwid-tools is one implementation of this method, as one command-line tool. What it does
 for this chapter is mapped in [`implementations.md`](../implementations.md).
@@ -100,10 +98,7 @@ as work.
 
 ### When it does not apply
 
-The shape pays when two or more agents or people work one repository at once and a shared
-index would conflict, or when work routinely spans sessions and needs a durable handoff that
-can be re-derived. A solo, single-stream backlog gains little from it over a flat list,
-though the decomposition check and the terminal archive are worth borrowing even then.
+A solo, single-stream backlog gains little from the file-per-item shape over a flat list.
 
 ## Where items live: the board first
 
