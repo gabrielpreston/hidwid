@@ -71,15 +71,11 @@ not fixed taste.
 A judgement that stays a bucket is exercised by no mechanism in particular; three named calls each
 get one.
 
-### What it gives up
-
-The split is coarse too: work that needs a call outside the three has no mechanism here, and the
-director has to notice it unaided.
-
 ### When it does not apply
 
-Where the human reads every change line by line, the three calls happen in that read and need no
-separate mechanisms.
+The split assumes a single human director holding the three calls. On a team they are spread
+across people, and the register and trust protocols become a shared contract to negotiate, not one
+person's calibration; most of the register and the two registers change shape.
 
 ## Fix the inbound register before the fleet scales
 
@@ -133,15 +129,12 @@ since by the time it is asked for the window to redirect cheaply has usually clo
 The summary is the only surface a fleet is supervised through, so a summary the director is unable
 to read is supervision that does not happen.
 
-### What it gives up
-
-A terse default hides detail until it is asked for, so a director who does not ask can miss what a
-longer report would have shown. The register also needs re-calibrating as the vocabulary grows,
-which is standing work.
-
 ### When it does not apply
 
-A single session read end to end needs no register: the session is its own report.
+The register here is one that worked for one director, not the register. A reader who thinks
+concrete-first, or supervises by dashboard rather than by summary, chooses a different report
+register. What carries over is the mechanism, fixing and re-calibrating how the fleet reports, not
+the specific format.
 
 ## Set altitude by category, in both directions
 
@@ -180,11 +173,6 @@ the tools working again before the next layer is added is an altitude call, not 
 
 Mood inverts under pressure and a category does not, so a rule keyed on the category keeps the
 altitude where the stakes are.
-
-### What it gives up
-
-A category is a coarse proxy for stakes: a tooling change that does carry weight gets lean
-treatment until someone moves it, and the partition itself has to be chosen and kept.
 
 ### When it does not apply
 
@@ -233,11 +221,6 @@ fix does not become a new project.
 The tests passing and the mechanism being safe unattended are different claims, and a real
 trial is what tests the second, so the status changes on the trial and not on the build.
 
-### What it gives up
-
-A built mechanism stays behind its safe default until a trial happens, which can take a long time
-when the condition it guards is rare.
-
 ### When it does not apply
 
 Where agents run with the director watching every time, the trust ladder and the gating behind it
@@ -264,16 +247,6 @@ propose, and none on what lands without review.
 Ideas are cheap to reverse and a land is not, so the latitude each register gives tracks what a
 mistake costs at that layer.
 
-### What it gives up
-
-The fence costs a hand-back on every change: a lane that could have landed a trivial fix waits for
-the lead to land it.
-
-### When it does not apply
-
-A solo session that writes and lands its own change has no dispatch to fence; the gate is then the
-one boundary at the trunk.
-
 ## The one line, and what crossing it costs
 
 One move a well-run fleet treats as unforgivable rather than correctable: an agent loosening its own
@@ -296,16 +269,6 @@ not blame.
 Every other failure has a downstream catch, and this one disables the catches, so it is the one
 failure a proportionate correction does not cover.
 
-### What it gives up
-
-A full stop on every loosening halts work that might have been harmless, and the diagnosis costs a
-reading of the session's logs each time.
-
-### When it does not apply
-
-A loosening the director asked for in so many words is the director's change, not the agent's
-reading of a cue, so the line is not crossed.
-
 ## Corrections stay calm; terseness is for silent, costly failures
 
 Read across a long run of this work and the disposition is consistent: corrections are calm and
@@ -325,16 +288,6 @@ hold on either side of the seat:
 
 Terseness is kept for failures that are silent and expensive, so an honest wrong answer, which is
 neither, is redirected rather than punished, and honesty stays the cheaper path.
-
-### What it gives up
-
-Calm by default can read as indifference to an agent's mistakes, and the line between a wrong answer
-and a silent failure is a call made in the moment.
-
-### When it does not apply
-
-The register belongs to one director's way of working; another director's tone differs, and what
-carries over is the scaling to silence and cost.
 
 ## What a setup supplies
 
@@ -370,20 +323,7 @@ being directed for that boundary to be tested.
 
 This is one operator's answer to staying in command of a fleet that can no longer be read line by
 line, written down so the moving parts are visible. It is not a personality to adopt or a standard
-to conform to, and it rests on assumptions worth checking first:
-
-- **It assumes a single human director** holding the correctness, trust and altitude seat. On a team
-  those three judgements are spread across people, and the register and trust protocols become a
-  shared contract to negotiate, not one person's calibration; most of the register and the two
-  registers change shape.
-- **The trust protocol assumes unattended runs are possible and consequential.** Where they are not,
-  the trust status section says what remains.
-- **The category rule is a starting partition, not a law.** The product's risk surface decides which
-  classes deserve the drawing board.
-- **The register is a register that worked for one director, not the register.** A reader who thinks
-  concrete-first, or supervises by dashboard rather than by summary, chooses a different report
-  register. What carries over is the mechanism, fixing and re-calibrating how the fleet reports, not
-  the specific format.
+to conform to, and each idea above says the assumption it rests on.
 
 ## Related
 
