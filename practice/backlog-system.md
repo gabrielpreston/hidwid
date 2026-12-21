@@ -98,20 +98,12 @@ in the file and changed in place leaves one place to read it and one diff to rev
 ladder with one claimable stage means an item that is not yet specified cannot be handed out
 as work.
 
-### What it gives up
-
-Every reader needs a parser: state in frontmatter is plain to a person and opaque to a text
-search, so the tool becomes the only reliable reader. The archive only grows. And each field
-the close keeps is one more thing revival has to clear, so the terminal record and the revive
-step change together or the revive step goes stale.
-
 ### When it does not apply
 
 The shape pays when two or more agents or people work one repository at once and a shared
 index would conflict, or when work routinely spans sessions and needs a durable handoff that
 can be re-derived. A solo, single-stream backlog gains little from it over a flat list,
-though the decomposition check and the terminal archive are worth borrowing even then. A
-project whose items carry no stages has no ladder to keep.
+though the decomposition check and the terminal archive are worth borrowing even then.
 
 ## Where items live: the board first
 
@@ -153,13 +145,7 @@ skips the lock on the grounds that it was too small to need it.
 ### What it gives up
 
 A board is one more repository to keep and back up, and a host that is not its writer waits
-on a request for every board change. An in-tree item filed on its own costs a commit and a
-wait for the merge-lock of its own.
-
-### When it does not apply
-
-A project whose items one person edits on one host gets nothing from the one-writer rule, and
-one whose work never spans branches never meets the stranded item.
+on a request for every board change.
 
 ## The claim: an exclusive-create ref
 
@@ -210,17 +196,13 @@ already keeps is one no session has to remember to write.
 ### What it gives up
 
 A claim is local to its host, so two hosts do not see each other's claims, and their people
-have to say what they are working on. The exclusivity holds only across worktrees that share
-one object store. The liveness verdict rests on a record the harness owns, so a change to the
-harness can silently change what "live" means, and the threshold trades a slow reclaim against
-reclaiming a session that was only waiting.
+have to say what they are working on.
 
 ### When it does not apply
 
 The claim model assumes git's create-only ref update on a local filesystem. A different
 version-control system, or git reached over a network backend, has to supply its own atomic
-primitive, verified before it is trusted, as [when this fits](../start/fit.md) says. A
-project where only one session ever runs at a time has no race to settle.
+primitive, verified before it is trusted, as [when this fits](../start/fit.md) says.
 
 ## The dependency graph and eligibility
 
@@ -287,11 +269,6 @@ does not rewire the items that already required it. The validator's whole-graph 
 time on a large backlog, which is why the invariant suite below keeps them out of its fast
 tier.
 
-### When it does not apply
-
-A backlog with no parallel work and no items that have to land in order needs only a list,
-and a project with no parent items has no kind to type.
-
 ## Decomposition before ready
 
 The step from designing to ready refuses a spec that is too large to be one session of work.
@@ -346,19 +323,6 @@ after a branch exists. The check is mechanical, so it holds without anyone remem
 its refusal points at the one fix, a split. Enumerating a coverage-add item turns a surprise
 during the session into a budgeted list.
 
-### What it gives up
-
-The check reads the spec's shape, not its content: a large item written as four dense items
-passes, and a wordy single-session one is refused until it is split or excused. Each split
-adds items to refine, every child going through refinement on its own. And enumerating a
-coverage-add item costs a full run of the instrument before any work is planned.
-
-### When it does not apply
-
-A project where one person plans and builds each item in one sitting has no handoff for the
-check to protect. A point fix whose cost the spec already shows is not a coverage-add item,
-and needs no enumeration.
-
 ## Release on pause and adopt
 
 Work that spans sessions needs a way to put an item down so that a fresh session, in another
@@ -389,15 +353,6 @@ item paused rather than abandoned.
 Everything a fresh session needs is in durable, shared places: the branch, the item and its
 handoff block. Nothing depends on the old worktree surviving, so a closed window or a crashed
 session costs nothing the commits did not already hold.
-
-### What it gives up
-
-Nothing checks that the handoff block is true or current, only that it exists. A paused item
-stays in progress, so it is out of the picker until someone adopts it on purpose.
-
-### When it does not apply
-
-An item finished in one session never pauses, and needs no handoff block.
 
 ## Reading state, and the invariant suite
 
@@ -435,17 +390,6 @@ A parser that skips non-items does not mistake an example for a live item, and a
 every branch sees work this checkout has not merged. A suite that reports everything at
 once turns a repair into one pass, not one run per error.
 
-### What it gives up
-
-Every reader goes through the tool, so a bug in its parser misleads all of them at once.
-Reading every branch costs time on a large repository, which is why the index is cached for
-the life of one process and why the fast tier skips it.
-
-### When it does not apply
-
-On a shared board the cross-branch read is not needed, since the board holds the one stage. A
-backlog small enough to read whole has little use for tiers.
-
 ## Ids are provenance, not identifiers
 
 A work-item id is a handle for managing the work. It stays out of the code's own names: the
@@ -465,15 +409,6 @@ work was.
 The tracker churns: ids are superseded, renamed and merged, so a codebase that embedded them
 makes a reader look each one up before a name means anything. Names that describe intent read
 on their own, and the ids that explain why stay one search away.
-
-### What it gives up
-
-The link from a file to the item that created it moves out of the name, into the commits and
-comments, so finding it takes a search instead of a glance.
-
-### When it does not apply
-
-A project with no tracker ids has nothing to keep out of its names.
 
 ## What a project supplies
 
