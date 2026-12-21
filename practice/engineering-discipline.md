@@ -8,7 +8,8 @@
 **TL;DR**
 - Transitive ownership: a failure a session sees is its own to fix, capture or surface,
   whoever caused it, and a success it claims needs fresh evidence, not confidence.
-- One gate, a fixed and ordered set of checks every change passes before it lands, run when
+- One gate, a fixed and ordered set of checks every change passes before it lands through the
+  land path, run when
   a session opens and before it closes. A rule that goes inert reports nothing, which reads
   like a rule finding nothing.
 - A local hook gives fast feedback; the layer a local bypass does not reach is a server-side
@@ -159,11 +160,11 @@ deliberately at the start rather than discovered at the close.
 
 ## The gate
 
-Nothing lands until a fixed, ordered set of checks passes. The same checks run when a session
-opens and before it closes, so a failure is seen early; in between, commits are as frequent
-as the work needs. The gate is where the standing invariants are enforced on every change,
-and its strength is that it is non-optional and uniform: the same checks, in the same order,
-on every land.
+Nothing lands through the land path until a fixed, ordered set of checks passes. The same
+checks run when a session opens and before it closes, so a failure is seen early; in between,
+commits are as frequent as the work needs. The gate is where the standing invariants are
+enforced on every land through the land path, and its strength is that it is non-optional
+and uniform: the same checks, in the same order, on every land.
 
 A representative triad, cheapest first so the fastest feedback comes first:
 
@@ -307,9 +308,9 @@ a change to a test-reachable affordance merges.
 
 ### Why it holds
 
-The gate is the one place every change passes, so an invariant enforced there is enforced on
-every change, whoever wrote it and however much pressure they were under. Ordering the checks
-by cost gives the fastest feedback first. The second layer exists because the first can be
+The gate is the one place every land through the land path passes, so an invariant enforced
+there is enforced on every such land, whoever wrote it and however much pressure they were
+under. Ordering the checks by cost gives the fastest feedback first. The second layer exists because the first can be
 skipped, and the merge-time suite exists because a check after the merge arrives too late.
 
 ### What it gives up
@@ -338,9 +339,9 @@ answer. Nothing in the land reads this comparison, so it is a promise the lead k
 
 Compiling and static analysis for every target can run on one host, so they belong among the
 declared checks. A test that needs the platform's own behaviour does not run there, so a break
-that shows on the second platform alone passes every check the first one runs. Comparing with
-the trunk's last run there separates a test the branch broke from one that was already
-failing, which transitive ownership handles.
+that only the second platform's own tests would show passes every check the first host runs.
+Comparing with the trunk's last run there separates a test the branch broke from one that was
+already failing, which transitive ownership handles.
 
 ### What it gives up
 

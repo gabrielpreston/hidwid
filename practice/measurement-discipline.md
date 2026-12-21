@@ -264,7 +264,7 @@ quoting it.
 
 ### A rate that moves sharply
 
-For every trap in this half of the chapter, a rate that moves sharply is a claim about the
+For any instrument whose output is a rate, a rate that moves sharply is a claim about the
 reader first, before it is a claim about the world. Suspect the instrument.
 
 ### Why it holds

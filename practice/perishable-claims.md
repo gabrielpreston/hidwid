@@ -16,8 +16,8 @@
   visible.
 - Dated records are tagged as records when they are written: history is not an obligation,
   but it looks like one once it ages.
-- Unparseable markers are reported and never gated on. A malformed comment does not block
-  unrelated work.
+- Unparseable markers should be reported and never gated on: a malformed comment must not
+  block unrelated work.
 
 **Read this when** documentation asserts something about a tool's behaviour, a model's
 characteristics or a platform's limits, and is expected to outlive the version it was measured
@@ -132,8 +132,8 @@ inferred later by someone reading it cold.
 
 ### Why it holds
 
-The scan's report is useful in proportion to how much of it is obligation. Records that are not
-tagged swell it with history, and a report that is mostly noise stops being read.
+History is not an obligation, but it looks like one once it ages, and only the person writing a
+section knows which of the two it is.
 
 ## The two honest discharges
 
