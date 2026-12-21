@@ -58,8 +58,7 @@ branch. Three things go wrong once more than one is active.
 
 Four operations solve the three: sync, finalize, the merge-lock and reaping. Each is a plain
 git step a person can run and read by hand. There is no server, no separate CI run and no merge
-queue: the land does the grading. The workflow pays for itself once two or more sessions work
-one repository in parallel and land on a shared trunk.
+queue: the land does the grading.
 
 ## A branch named from the item's id
 
@@ -122,7 +121,7 @@ direction, and the two stay separate steps.
 ### When it does not apply
 
 A project that does not serialize its lands can drop the merge commit and rebase or
-fast-forward instead. In a single linear worktree the habit is still cheap to keep.
+fast-forward instead.
 
 ## Finalize: the resume point after a conflict
 
@@ -234,9 +233,9 @@ A stale trunk costs a refused land, then a sync and a second land.
 
 ### When it does not apply
 
-A project that lands through a forge, with branch protection that requires the check on a branch
-up to date with the trunk, gets the same property another way. The fast-forward rule is for a
-land run from the session's own machine.
+Where pull requests are required (enforced branch protection, required reviewers), the merge
+mechanics do not apply as written; [the fit page](../start/fit.md) calls that a structural
+mismatch, not a tuning knob.
 
 ## Reaping: reclaim dead worktrees without losing work
 
@@ -302,8 +301,7 @@ commits.
 
 ### When it does not apply
 
-For a single linear worktree reaping is more machinery than needed, though its data-loss
-guards are still worth borrowing.
+For a single linear worktree reaping is more machinery than needed.
 
 ## The stash stack is shared
 
@@ -373,8 +371,8 @@ states openly. The signal relaxes only the local commit hooks, for merges alread
 
 ### What it gives up
 
-A merge commit made by the automated steps is not re-checked by the local hooks; whatever they
-would catch on the merge result alone waits for the land's grading.
+A merge commit made by the automated steps is not re-checked by the local hooks; the land's
+grading is the backstop.
 
 ## What a project supplies
 

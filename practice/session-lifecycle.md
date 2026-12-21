@@ -62,8 +62,7 @@ Left unstructured, a session has two failure modes, and both compound across a t
 The two halves share one gate. At open the session runs it as a baseline, proving it inherited a
 clean tree, so any failure it meets later is its own. Before the close it runs it again, as a
 pre-check. The verdict that counts comes from the land, which grades the branch with the checks
-the trunk declares. The workflow pays off once more than one session runs against one repository,
-solo or in a team; for a throwaway script in a scratch repository it is overhead.
+the trunk declares.
 
 ## The front door: classify, then route
 
