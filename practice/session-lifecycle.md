@@ -234,7 +234,8 @@ deliberate rather than forgotten.
 ## Follow-ups and findings
 
 A follow-up becomes its own work item before the parent closes, or it is lost. A review finding
-gets one disposition on its item, as [review stances](review-stances.md) sets out.
+gets one disposition on its item, as [the glossary](../start/glossary.md)'s entry for a finding
+says.
 
 ### Why it holds
 
@@ -267,10 +268,9 @@ what it is, as [size the ceremony to the change](../principles/size-the-ceremony
 ### Why it holds
 
 The declared checks see what they were written to see. A reader that did not write the change,
-told to break it, can catch the rest: in one release, two defects passed the author's own checks
-and the fresh reviewer caught them. A separate pass on how the code is
-factored, sized to the diff, stays optional and advisory; if it changes the tree, the checks run
-again.
+told to break it, can catch defects they miss: in one release, two defects passed the author's
+own checks and the fresh reviewer caught them. A separate pass on how the code is factored, sized
+to the diff, stays optional and advisory; if it changes the tree, the checks run again.
 
 ## The close order
 
@@ -283,13 +283,14 @@ On a ship, the close runs in one order, and the land is its last step.
 3. **Record what landed:** release notes for users if anything is user-visible (the project's
    rubric decides), and a one-line changelog entry regardless.
 4. **Write down a lasting rule.** If the session learned a lasting rule, it is written down now,
-   and a stale one is deleted when a new one is added, so the set of rules stays bounded. The
-   instrumentation side of the close, such as cost capture and compaction checkpoints, is the
-   [cost-hygiene companion](cost-hygiene.md)'s; this chapter notes only that those steps live
-   here.
-5. **Close the item on the branch.** The move to its terminal record, the collapse of its body
-   and the deletion of its claim (the [backlog companion](backlog-system.md)) are committed on
-   the branch first, so the trunk does not receive an item still in progress.
+   and any existing rule the new one makes stale or redundant is deleted in the same change, so
+   the set of rules stays bounded. The instrumentation side of the close, such as cost capture
+   and compaction checkpoints, is the [cost-hygiene companion](cost-hygiene.md)'s; this chapter
+   notes only that those steps live here.
+5. **Close the item on the branch.** The move to its terminal record and the collapse of its body
+   are committed on the branch first, and its claim is released (the
+   [backlog companion](backlog-system.md)), so the trunk does not receive an item still in
+   progress.
 6. **Take the lock, land, release.** The land grades the branch with the checks the trunk
    declares, moves the trunk or refuses, and publishes the trunk itself. The session releases the
    lock after a refusal too. If the trunk moved, it releases the lock, syncs and lands again. The
@@ -297,7 +298,7 @@ On a ship, the close runs in one order, and the land is its last step.
 
 ### Why it holds
 
-Closing the item before the lock keeps the trunk from ever holding an item in progress, and the
+Closing the item before the lock keeps the trunk from receiving an item still in progress, and the
 lock is held across the whole land, since a lock dropped mid-land brings back the race it exists
 to prevent. The land publishes the trunk, and no session pushes it by hand, except to finish a
 land that moved the trunk and failed to publish for a reason other than a moved remote, with the
@@ -309,10 +310,10 @@ The land is the commitment. Before it, a failure is the previous session's probl
 failure is the trunk's, and every later session inherits it. That asymmetry is why the gate guards
 the land in particular.
 
-## Auto-chaining, no longer practised
+## Auto-chaining, largely retired
 
-Auto-chaining is no longer practised; it served sessions started with no human attached, a
-retired kind. This section records what it was.
+Auto-chaining is largely retired, though hidwid-tools still ships a tool for it at v0.17.1. It
+served sessions started with no human attached, a retired kind. This section records what it was.
 
 A session at a phase boundary of a reviewed multi-phase plan paused itself, then fired a trigger
 that started its successor in a fresh session. The successor cold-started from the committed work
@@ -354,9 +355,8 @@ place, are in [`adapting.md`](../adapting.md).
   the lock and the fast-forward-only land.
 - [Backlog system](backlog-system.md): the claim, the picker and the item's close.
 - [Work-item refinement](work-item-curation.md): what ready requires.
-- [Review stances](review-stances.md): what to ask the land reviewer, and one disposition per
-  finding.
-- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the grade of the land
-  review and of the no-hand-push rule.
+- [Review stances](review-stances.md): what to ask the land reviewer.
+- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the three grades, and
+  the land review as its worked example.
 - [Size the ceremony to the change](../principles/size-the-ceremony.md): how big a review a change
   gets, and when to stop.

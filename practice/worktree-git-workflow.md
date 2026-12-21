@@ -9,8 +9,8 @@
 - One merge-lock lets one land run at a time; sync and the pre-check run before it.
 - The land grades the exact commit with the checks the trunk declares, then fast-forwards
   the trunk to it or refuses.
-- Reaping removes dead worktrees behind data-loss guards, and is the operator's job or
-  a dedicated tool's.
+- Reaping removes dead worktrees behind data-loss guards, and the bulk sweep is a dedicated
+  tool's job.
 - Automated merges skip the local commit hooks; the land's grading is out of their reach.
 
 **Read this when** several worktrees share one `.git` and must not collide.
@@ -57,7 +57,7 @@ branch. Three things go wrong once more than one is active.
    one, cleans the dead and spares the live, without discarding unmerged work.
 
 Four operations solve the three: sync, finalize, the merge-lock and reaping. Each is a plain
-git step a person can run and read by hand. There is no server, no separate CI run and no merge
+step a person can run and read by hand. There is no server, no separate CI run and no merge
 queue: the land does the grading.
 
 ## A branch named from the item's id
@@ -177,7 +177,7 @@ Three ideas hold the lock together.
 
 The obvious liveness test for a holder, whether its claim ref still points at its branch's
 head, was wrong, and was a real bug. In the companion backlog a claim ref points at the commit
-before the claim, which stops being the head once the session commits, and the close deletes
+before the claim, which stops being the head once the session commits, and the close then deleted
 the claim during the land. A lock that judged its holder by that test judged every holder stale
 for its whole session, which made the lock decorative exactly when it was needed. Keying on the
 worktree with a wall-clock timeout replaced it. The claim and the lock stay separate: the claim
@@ -211,10 +211,10 @@ merge that is not a fast-forward. A stale trunk costs a refused land, not an ung
 the recovery is mechanical: release the lock, sync, take the lock again, land again.
 
 The land does not trust the session's run. It checks out the exact commit in a checkout of its
-own and runs the checks the trunk declares, at the tools release the trunk pins, so the verdict
-comes from neither the session's checkout nor a check list the branch chose; this is
-[the gate is the product](../principles/gate-is-the-product.md)'s "a branch never grades
-itself". The branch's own check code still runs, so a reviewer reads edits to it. The session's
+own and runs the checks the trunk declares, at the tools release the trunk pins where it pins
+one, so the verdict comes from neither the session's checkout nor a check list the branch chose;
+this is [the gate is the product](../principles/gate-is-the-product.md)'s "a branch never
+grades itself". The branch's own check code still runs, so a reviewer reads edits to it. The session's
 pre-check is an early run that can pass while the land fails, and it does not replace the land.
 
 The fast-forward rule takes no bypass. Every legitimate case already fast-forwards: a reconcile
@@ -240,7 +240,7 @@ mismatch, not a tuning knob.
 ## Reaping: reclaim dead worktrees without losing work
 
 Crashed and finished sessions leave worktrees, locks and branches behind. Reaping removes them,
-behind data-loss guards, and it is the operator's job or a dedicated tool's.
+behind data-loss guards, and the bulk sweep is a dedicated tool's job.
 
 ### Why it holds
 
@@ -338,14 +338,14 @@ In order of preference:
 No stash variant is a safe substitute: creating a stash without storing it drops untracked
 files, and storing one writes the shared ref and races every sibling.
 
-The lesson was first written as prose, and the incident above was its recurrence. A harness that
-can intercept tool calls denies the bare form at that boundary, with naming the entry as the way
-out, which makes the caller read the stash list.
+The lesson was first written as prose, and the incident above was its recurrence. A mechanical deny
+is preferred: where a harness can intercept tool calls, the bare form is denied at that boundary,
+with naming the entry as the way out, which makes the caller read the stash list.
 
 ### What it gives up
 
-A deny on the bare form reads the command's text alone, so it is a tripwire, and the rule stays a promise each session keeps
-beyond it.
+A deny on the bare form reads the command's text alone, so it is a tripwire, and the rule stays
+a promise each session keeps beyond it.
 
 ## The bypass for automated merges
 
