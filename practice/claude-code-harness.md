@@ -33,7 +33,7 @@ Terms used here: the **harness** is the program an agent runs inside, which medi
 actions; its **permission matcher** compares each action with an **allowlist** of pre-approved
 patterns, and prompts for the rest; a **hook** is a script the harness or the version-control
 system runs at a fixed point, such as before a tool call, before a commit, or when the agent tries
-to end its turn; a **guard** is a hook that screens one action of an agent before it runs and can
+to end its turn; a **guard** is a check that screens one action of an agent before it runs and can
 refuse it; a **tripwire** catches the literal and accidental case and is no containment boundary
 against a deliberate one; the **gate** is the set of checks a change must pass to land; to
 **land** a change is to merge it into the shared trunk; the **lead** is the agent session that
@@ -45,9 +45,10 @@ installed, where one check lives for two callers, how the harness's own records 
 an external library of disciplines is adopted. It is drawn from a working implementation and meant
 for any project, and it is the chapter most tied to one kind of host: a harness with a permission
 allowlist matched against command text, installable hooks and a per-session log of tool calls.
-Claude Code is the reference host, and the harness behaviour named here is Claude Code's. A claim
-about that behaviour carries the date it was observed, or is marked not re-measured where no date
-was recorded; [perishable claims](perishable-claims.md) says what such a marker is for.
+Claude Code is the reference host, and the harness behaviour named here is Claude Code's. Unless a
+claim names a date or a version, that behaviour was observed when the chapter was first written,
+with no version recorded, and has not been re-measured since; some claims below repeat the marker
+where it matters most. [Perishable claims](perishable-claims.md) says what such a marker is for.
 
 A project supplies its own values, such as its permission syntax, its hook directory and its gate;
 the section *What a project supplies* near the end collects them. What hidwid-tools, one
@@ -74,12 +75,12 @@ it.
 - **The permission matcher reads command text, not intent.** How an agent composes a shell
   command decides whether a pre-approved action prompts or runs, so commands are shaped to the
   matcher's unit, and each job goes to the tool with the least friction for it.
-- **A guard refuses one action at a time.** Its refusal holds if the agent stops on it, so a
-  refusal is treated as a stop.
+- **A guard refuses one action at a time.** A guard that reads command text is defeated by the
+  same action spelled another way, so a refusal is treated as a stop.
 - **Local hooks are fragile, and their breakage is silent.** A hook an editor has unhooked
   enforces nothing while it looks installed. So hook installation repairs itself, drift is made
-  visible, and the layer every land through the land path passes is the land, sharing one source
-  with the local copy.
+  visible, and behind the local copy, from one source, is the land's run of the checks, which
+  every land through the land path passes.
 - **The harness's telemetry is the cheapest record of friction.** A periodic sweep of the
   rejection log and the usage signal turns accumulated annoyance into a few mechanical fixes, and
   prunes the auto-loaded context that has gone stale.
@@ -133,15 +134,17 @@ refuses the call, and a guard against waste, or a check that only warns, lets th
 and says so.
 
 In the implementation this chapter draws on, as of December 2026, the guards are the installed
-tools themselves, so a broken release whose guards cannot run blocks the session's calls, while
-the tripwire that stops a review loop, a guard against waste, fails open.
+tools themselves, so under a broken release whose guards cannot run, every guard blocks the
+session's calls. Apart from that, the tripwire that stops a review loop, a guard against waste,
+lets the call through when it cannot read the board.
 
 ### Why it holds
 
-A guard that reads command text catches the literal and accidental case, and is defeated by a
-command built another way. An agent that answers a refusal by trying another spelling turns a
-careless mistake into the deliberate route the guard was never built to hold, so the guard's whole
-value rests on the agent stopping when it refuses.
+A guard that reads command text refuses the literal and accidental case and is defeated by a
+command built another way, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+says. It is a tripwire against literal and accidental damage, not a containment boundary against a
+deliberate agent, as [the threat model](../principles/careless-agent-threat-model.md) says. Re-running
+the refused effect in another spelling is the route such a guard does not hold.
 
 ### What it gives up
 
@@ -220,8 +223,8 @@ version-control integration trips both (not re-measured).
 
 Either one disables the hooks while the repository still looks hooked. The defence is a small,
 idempotent installer that repairs both, re-pointing the hooks path and re-applying the bit, and
-runs on a step every fresh checkout or reinstall already takes, such as installing the project's
-dependencies. Committing the hook files with their executable bit already set makes a fresh
+runs on the natural reinstall step, the project's dependency install, so a fresh checkout or a
+routine reinstall heals it. Committing the hook files with their executable bit already set makes a fresh
 checkout executable whatever the file-mode setting.
 
 ### Repair on a deliberate step; only warn on the shared one
@@ -245,8 +248,8 @@ over silent breakage.
 
 ### What it gives up
 
-A local hook is necessary and never sufficient: the layer every land through the land path passes
-is the land (next section).
+A local hook is necessary and never sufficient: behind it is the land's run of the checks, which
+every land through the land path passes (next section).
 
 ## One validator, two callers, and a bypass the land should not honour
 
@@ -280,12 +283,13 @@ own commits, and the other local hooks exit early when it is set. Three properti
   through tooling are non-interactive too, so the terminal cannot tell automation from a human; an
   explicit flag can.
 - **A human commit does not set it,** so real work runs the full local hooks.
-- **The land should honour no bypass.** It runs the same checks whatever the signal, for every land
-  through the land path, and is the floor that holds when every softer layer is skipped.
+- **The land should honour no bypass.** It should run the same checks whatever the signal, for every
+  land through the land path, and be the floor that holds when every softer layer is skipped.
 
 This is the rule in [engineering discipline](engineering-discipline.md) of two enforcement layers
 with only the local one bypassable: the shared validator is what is checked, the signal is who may
-skip the local copy, and the land is the layer every land through the land path passes.
+skip the local copy, and the land's run of the checks is what every land through the land path
+passes.
 
 ### Why it holds
 
@@ -317,10 +321,10 @@ Two disciplines keep the sweep from doing harm.
 - **A signal earns a mechanical fix by pattern, not by count.** A rejection becomes a permission
   deny rule only if it recurs, has no legitimate approved siblings, and fits a clean glob.
   Everything else becomes an edit to a rule file or a note a human reads, not a settings change. A
-  single loud count is a pointer to investigate.
+  single loud count is a pointer to investigate, not a mandate to automate.
 - **Staleness is advisory; the human makes every cut.** Silence is weak evidence: a rule that is
-  rarely referenced can still be the one that matters, such as a rule on data migration that
-  protects one rare edge case and almost never appears in the transcripts. A count of zero only
+  rarely referenced can still be one that must stay, such as a rule on data migration that protects
+  one rare edge case: it almost never appears in the transcripts, and it is never removable. A count of zero only
   nominates a file for a human to read in full, and removes nothing. A file is cut only when it is
   stale, low in value and protects no edge case, all three confirmed by reading it, so silence
   alone cannot trigger a cut.
@@ -415,8 +419,8 @@ had four.
 - **It failed open.** Any error in the verifier, such as a corrupt marker or a crashed gate, ended
   in the allow state, so a verifier bug could not trap a session.
 - **It cost nothing when disarmed.** With no marker file the hook exited at once.
-- **The integrity policy was layered.** The interactive entry point treated an integrity violation
-  as a warning, since a human was watching; the unattended one treated it as a hard block. The same
+- **The integrity policy was layered.** The interactive entry point could treat an integrity
+  violation as a warning, since a human was watching; the unattended one treated it as a hard block. The same
   pure check ran under a different policy at each boundary.
 
 The shape behind it: a completion gate with an injected grader, an iteration budget, and an

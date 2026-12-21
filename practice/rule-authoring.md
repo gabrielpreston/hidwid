@@ -134,7 +134,7 @@ The fork is the kind of failure the rule targets.
 | | Discipline failure | Shaping failure |
 |---|---|---|
 | **Looks like** | a known step omitted | the wrong *kind* of output on a taste continuum |
-| **Right form** | **prohibition / gate**, held by a mechanism where one is cheap, else a tripwire or a stated promise | **positive recipe**: *"produce Y; here is what Y is"* |
+| **Right form** | **prohibition / gate**, held by a mechanism or able to be, with its grade stated | **positive recipe**: *"produce Y; here is what Y is"* |
 | **Why** | the correct fill is known, so removing the wrong option suffices | no single correct fill, so a negative relocates the failure and can grow a new tell |
 | **Lives in** | [engineering discipline](engineering-discipline.md), the harness gates | the [anti-slop](../domains/prose-anti-slop.md) docs, the persona-reviewer recipes |
 
@@ -190,7 +190,7 @@ prohibition because it was the faster sentence to write.
 ### Why it holds
 
 A prohibition is enough where the right move is known and the failure is leaving it out; where no
-single right output exists, only a description of the right one moves the behaviour.
+single right output exists, a description of the right one is what moves the behaviour.
 
 ## Hardening: harden the rule the excuse skips
 
@@ -244,9 +244,8 @@ ruling's.
 
 ### Why it holds
 
-The shape carries the evidence gate's citation with the rule, so the gate's question, whether the
-cited failure happened, stays answerable after the author has moved on, and a reader can tell
-whether the rule's premise still holds.
+The shape keeps the evidence gate's citation with the rule, so the gate's question, whether the
+cited failure actually happened, can still be asked of the rule after it is written.
 
 ## What a project supplies
 

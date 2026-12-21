@@ -12,7 +12,7 @@
   three different values, and a way to retract an entry so the ledger cannot drift toward
   "everything ran".
 - A flat log is the floor; richer monitoring waits for a measured trigger.
-- A ceiling on shared usage, set by the human, caps how many agents run at once.
+- The human sets a ceiling on a shared usage quota and a cap on how many agents run at once.
 - A budget on each always-loaded surface, and a ceiling over all of them, keep the standing context
   from creeping.
 - Path-scoped rules load only when a matching file is read: a third mode between resident and read
@@ -143,8 +143,8 @@ attribution for every closed session, exactly the sessions most worth measuring.
 The fix is a chain of sources, most authoritative first.
 
 1. **An explicit hand-off variable**, the session's item id, set by the close ceremony from the
-   live claim while it still exists, before the close deletes it. This is the fix for the path the
-   project relies on, and it depends on no ref the close may have removed.
+   live claim while it still exists, before the close deletes it. This is the deterministic fix for
+   the path the project relies on, and it depends on no ref the close may have removed.
 2. **The live claim or marker** that points at the current commit. It covers a session that has not
    yet closed, and a shutdown hook that fires before any close.
 3. **A fallback to the terminal record**: the closed work item matched by branch in the store of
@@ -208,8 +208,8 @@ An append-only instrument where a field can only be added drifts one way: toward
 For an instrument whose job is deciding which ceremonies to prune, that bias points the wrong way,
 since it overstates the load it is meant to help cut. So the ledger has an explicit retraction that
 resolves to absence, not to zero, and cascades across groups of fields that stand or fall together,
-so a partial retraction cannot leave an invalid half-record. It is allowed until the first capture
-at the session's end; after that the row is banked and the log is append-only. A retraction of a
+so a partial retraction cannot leave an invalid half-record. It is bounded to before the first
+terminal capture, the capture at the session's exit; after that the row is banked and the log is append-only. A retraction of a
 retraction is not needed: a spurious retraction reads a ceremony as not run, which is the safe
 direction. When an instrument cannot be exact, its error points at "less may have been done than
 recorded", never at "all of this was certainly done".
@@ -259,10 +259,9 @@ a trend that is logged can be read before it becomes friction.
 
 ## A ceiling on shared usage
 
-Money per session is one cost. The other is a shared usage limit that every session draws on, such
-as a weekly allowance on the harness's subscription. The human sets a ceiling on that usage, and
-the lead caps how many agents run at once under it, and starts no new agent once usage nears the
-ceiling. In the system this chapter draws on, a hook prints where usage stands at the start of each
+Money per session is one cost. The other is a usage quota the sessions share, such as a weekly
+one. The human sets a ceiling on that quota and a cap on how many agents run at once, and the lead
+starts no new agent once usage passes a threshold below the ceiling. In the system this chapter draws on, a hook prints where usage stands at the start of each
 session, so the lead reads the figure rather than guessing it. The hook only prints: nothing refuses
 a new agent past the ceiling, so the ceiling is a promise the lead keeps. How many agents a team
 holds is the [multi-agent chapter](multi-agent-coordination.md)'s subject; this chapter adds only
@@ -270,8 +269,8 @@ that the shared limit is one of its inputs.
 
 ### Why it holds
 
-A shared allowance is spent by every session that draws on it, and part of it may be meant for
-other work; a ceiling the human sets keeps that spend inside what the human chose.
+In the system this chapter draws on, the quota is meant for another project, and the ceiling is the
+human's statement of how much of it this work may spend.
 
 ## Budget every standing surface, and cap the total
 
@@ -294,14 +293,17 @@ belongs somewhere loaded on demand.
 Two corrections were learned in use, and each reversed an earlier version of this advice.
 
 - **The index budget is size, not entry count, and going over it drops the tail silently.** A
-  harness that caps the surface it injects does not fail loudly when a file passes the cap: it
-  loads part of the file (Claude Code's memory index, not re-measured). Every entry past the cutoff
-  is absent, and nothing in the session says so; the reader sees a well-formed index with no way to
-  know it was cut. So the budget is the unit the loader enforces (its lines and its size, or tokens;
-  a loader can cap more than one, and stops at whichever it reaches first), with no number of the
-  project's own: a warning while the index sits near the loader's limit, from about 80% of it, and
-  a statement that the tail is dropped past it. An entry count measures the wrong thing, and a
-  second number beside the loader's fires every session and trains the reader to skip it.
+  harness that caps the surface it injects does not fail loudly when a file passes the cap: it loads
+  part of the file. Claude Code 2.1.330, read from its binary on 2026-11-23, loads the first 200
+  lines or about 25,000 characters of its memory index and drops the rest. Every entry past the
+  cutoff is absent, and nothing in the session says so; the reader sees a well-formed index with no
+  way to know it was cut. So the budget is the unit the loader enforces (its lines and its size, or
+  tokens; a loader can cap more than one, and stops at whichever it reaches first), with no number
+  of the project's own: a warning while the index sits near the loader's limit, from about 80% of
+  it, and a statement that the tail is dropped past it. Where the harness warns near its own limit,
+  as Claude Code did by late November 2026, a warning of the project's own duplicates it. An entry
+  count measures the wrong thing, and a second number beside the loader's fires every session and
+  trains the reader to skip it.
 - **An over-budget index does not trigger an automatic shed.** Evicting the least-used entries is
   the wrong repair, and a dangerous one: the entries evicted first are by construction the ones
   least recently useful, which correlates with "hard-won and rarely needed" at least as strongly as
