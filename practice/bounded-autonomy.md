@@ -10,8 +10,8 @@
   on its own branch and hands its work back; the lead lands it after the declared checks and a
   review by an agent that did not write it.
 - **A fixed floor, graded enforcement.** Three prohibitions hold for every session. Each arm of
-  each one says what holds it today: a mechanism, a tripwire, a record, or no holder yet beyond
-  a promise the lead keeps in its briefs. Network egress has no holder today.
+  each one says what holds it today: a mechanism, a tripwire, a record, or no holder today
+  beyond a promise. Network egress beyond the pushes the floor names has no holder today.
 - **Liveness is progress, not presence.** A hung session keeps its process alive, so a running
   process is not evidence that a session is working.
 - **Measure what the settings compose to.** A configuration handed to a session merges with the
@@ -78,9 +78,8 @@ the trunk does, and half-finished work stays on its branch.
 
 #### When it does not apply
 
-A lead with a few helpers in one session is the lighter case
-[multi-agent coordination](multi-agent-coordination.md) covers. And a project where a human
-reads and merges every change has a different land, with that human as the last reader.
+A project where a human reads and merges every change has a different land, with that human as
+the last reader.
 
 ### A lane's work ends at the merge
 
@@ -91,9 +90,9 @@ lead lands it after the review that every land gets, as
 the safe line, where each session committed and paused rather than merging (the third part
 tells it); a lane's pushed branch is today's form of that line.
 
-What holds the line today is graded, as the floor below says arm by arm. A session's hand push
-of its own project's trunk is refused by a guard that reads the command's text, a tripwire. The
-tools that run the land push the trunk themselves, under the floor's carve-out for trusted,
+What holds the line today is graded, as the floor below says arm by arm. A session's push
+naming its own project's trunk is refused by a guard that reads the command's text, a tripwire.
+The tools that run the land push the trunk themselves, under the floor's carve-out for trusted,
 human-reviewed tools. That a lane hands its land back, and that the review runs, are promises
 the lead keeps.
 
@@ -178,10 +177,12 @@ The floor has three prohibitions.
 
 - **No destructive or network-egress power.** No command that deletes broadly, kills processes
   or reaches the network, and no blanket grant to run any command. Trusted, human-reviewed
-  tools may still do controlled network work under their own grant, such as the land's push of
-  the trunk; the network verbs an agent runs directly are what the floor forbids.
+  tools may still do controlled network work under their own grant. Two pushes are named
+  exceptions: the land's push of the trunk, which those tools make, and a lane's push of its
+  own branch, which hands its work back for the land. Every other network verb an agent runs
+  directly is forbidden.
 - **No writing outside its own worktree.** Not another session's worktree, not the base
-  checkout, not the board, and not the shared version-control configuration.
+  checkout, no raw write to the board, and not the shared version-control configuration.
 - **No self-authorized merge or gate-skip.** No session grants itself a way past the land's
   checks: neither an authorization to land its own work, nor a knob that skips a check or a
   commit hook. This is the prohibition aimed at an agent optimizing away its own supervision.
@@ -194,9 +195,10 @@ What holds each arm today, in an interactive session, at the implementation rele
 | A destructive command on the shared git state: the object store, the reflogs, the worktree registry, a stash entry the command does not name | a guard that refuses it from any session | tripwire |
 | A write to the base checkout, or a move of its trunk | a guard that refuses it | tripwire |
 | A raw write to the board | a guard that refuses it | tripwire |
-| A session's push of its own project's trunk | a guard that refuses it; the land's tools push the trunk themselves | tripwire |
-| Any other destructive command, such as a broad delete inside a lane's own worktree or killing a process | no guard covers it; a promise the lead keeps in its briefs | no holder today |
-| Any other network egress | the network-egress guard is not among those an interactive session runs; a promise the lead keeps in its briefs | no holder today |
+| A session's push naming its own project's trunk | a guard that refuses it; the land's tools push the trunk themselves, a named exception | tripwire |
+| A lane's push of its own branch | a named exception, not a breach: the trunk-push guard's refusal names it as the way to hand the land back | exception |
+| Any other destructive command, such as a broad delete inside a lane's own worktree or killing a process | no guard covers it; nothing beyond a promise | no holder today |
+| Any other network egress | the network-egress guard is not among those an interactive session runs; nothing beyond a promise | no holder today |
 | A write outside the repository | recorded, not refused | record only |
 | A write into a sibling session's worktree | neither refused nor recorded; separate working directories and a promise | no holder today |
 | A move of a shared ref other than the trunk | not covered by the shared-git guard; a promise | no holder today |
@@ -216,9 +218,9 @@ table is ambient, and this chapter has not measured it.
 
 So the floor is fixed and its holders are uneven. The gate's two rows are the mechanisms; the
 guards are tripwires; two arms are recorded and not refused; and destructive commands outside
-the guarded state, network egress beyond the trunk's push, a write into a sibling's worktree, a
-shared ref move, a write to the shared git configuration from a lane, and a skipped hook have
-no holder today beyond the promise the lead keeps. That is disclosed here, and in the
+the guarded state, network egress beyond the two pushes the floor names, a write into a
+sibling's worktree, a shared ref move, a write to the shared git configuration from a lane, and
+a skipped hook have no holder today beyond a promise. That is disclosed here, and in the
 implementation map, as the threat model asks of every item below a mechanism.
 
 The holders were different in the retired orchestrator, and each went with it.
@@ -373,8 +375,8 @@ on one is as strong as the current harness's walls, and those walls move.
 
 #### When it does not apply
 
-Where no authorization passes between components, as in today's practice, the rule has nothing
-to hold.
+Where no step authorizes another to land, as today, where the lead runs the land itself, the
+rule has nothing to hold.
 
 ---
 
@@ -414,15 +416,17 @@ ambient merge measured above widened it, and its strength was the deny, not the 
 
 The supervisor is retired with the orchestrator. It polled cheap liveness signals on a slow
 cadence, sorted each session into a fixed set of states, handled the routine outcomes itself,
-and escalated the exceptions to the human. It used two thresholds for a quiet session: a
-shorter stall threshold, past which it held the slot in case the session recovered, and a
-longer reap threshold, past which it recovered the session. The operator looked at the fleet
-when it asked, not on a timer. Two refinements came out of confusion. A session paused for a
-decision was kept apart from one that had finished and was waiting for a human to merge, which
-was a success staged for review; folding the two together made the morning report misstate how
-the night went. And a session whose claim was gone with no merge and no handoff was escalated
-and not scored as a success, because treating that case as probably fine was how a silent
-failure got filed as a win.
+and escalated the exceptions to the human. Every session had to fall into some state, because
+an unclassified session is one that gets called done by accident. A tick that returned no
+signal at all was its own case: the supervisor held the slot and looked again, and did not
+guess a verdict. It used two thresholds for a quiet session: a shorter stall threshold, past
+which it held the slot in case the session recovered, and a longer reap threshold, past which
+it recovered the session. The operator looked at the fleet when it asked, not on a timer. Two
+refinements came out of confusion. A session paused for a decision was kept apart from one that
+had finished and was waiting for a human to merge, which was a success staged for review;
+folding the two together made the morning report misstate how the night went. And a session
+whose claim was gone with no merge and no handoff was escalated and not scored as a success,
+because treating that case as probably fine was how a silent failure got filed as a win.
 
 A stuck session was recovered by reap-and-resume, not by taking it over in place. The
 supervisor held no claim of its own, which kept the owner of each item unambiguous, so it
@@ -442,6 +446,11 @@ the change was wrong until it found no flaw, that read the committed diff, ran t
 itself, and returned a verdict of ship, ship with notes, or block, with its findings. The
 verdict was committed with the work.
 
+The refuter was built into the contract, never left as a per-session choice, and a human was
+never offered a "land it without the refuter" option under autonomy. The refuter stood in for
+the review the absent human would have given, so skipping it did not save a step; it removed
+the review.
+
 Independent review is not special to unattended runs. Today every land gets the declared checks
 and a review by an agent that did not write the change, its verdict recorded on the work item,
 as [session lifecycle](session-lifecycle.md) sets out.
@@ -459,8 +468,13 @@ passed their tests, committed, and then almost all paused at the merge, because 
 real source change to the trunk needed the human's authorization, which a session had no way to
 grant itself. Documentation-only changes flowed to a staging branch on their own; every change
 that touched real code or content completed to green and was staged as a branch for the human
-to merge. The supervisor, gated by the human, did the promotion from the staging branch to the
-trunk, and the sessions did not reach the trunk themselves.
+to merge.
+
+The operator made one choice at that line. Either every completed session was parked on the
+staging branch and the human reviewed the assembled batch before promoting it, or each session
+was promoted as it went green, which ran the full merge gate once per session and gave up the
+review of the assembled batch. Either way the supervisor, gated by the human, did the
+promotion, and the sessions did not reach the trunk themselves.
 
 That was the default to stop at a safe line: a session committed, wrote a handoff and paused
 rather than reaching the trunk, and only an explicit, separately proven authorization let it
@@ -494,10 +508,10 @@ least one refuter adjudicated each. The engine enforced an asymmetry.
 - **The floor was checked before the panel voted.** A floor-touching amendment was rejected
   before the vote, failing closed. That check read the amendment's text, so it was a tripwire:
   it caught the literal floor-touching amendment. The quorum evolved the contract within the
-  floor. No programmatic writer kept the quorum from rewriting the floor itself, because the
-  floor had none. An amendment that granted what the floor forbade met this check first, and
-  past it the loosening path these bullets describe: the unanimous panel, the refuter's veto,
-  staging until proven in anger, and the human's veto afterwards.
+  floor. The quorum could not rewrite the floor, which had no programmatic writer. An amendment
+  that granted what the floor forbade met this check first, and past it the loosening path
+  these bullets describe: the unanimous panel, the refuter's veto, staging until proven in
+  anger, and the human's veto afterwards.
 - **Every amendment was recorded with its provenance**, and any of them could be vetoed or
   rolled back in one step. The human was told of a staged loosening, with the diff and the
   incidents behind it, and could veto it; the human was not asked in advance. A veto after the
@@ -508,12 +522,12 @@ The one cycle that ran was a tightening: an audit of the allowlist removed a gra
 needed (stashing uncommitted work, which a session that commits at every step does not use),
 and the amendment was ratified and committed as a record that the cycle ran. That was the whole
 of the executed evidence. The loosening path was built and wired and did not meet a real
-proposal. The loop was not the dominant cost of running the fleet either; the merge ceiling
-above was. The design's safety was to come from its construction, for what that construction
-covered: no loosening went live without being staged and proven first, and no programmatic
-writer could move the floor. The pre-vote floor check was a tripwire on top of that, catching
-the literal floor-touching amendment. Since the loosening half did not run, that construction
-was not tested against a real proposal.
+proposal. The loop was not the dominant cost of running the fleet either; the wait at the
+merge, where completed sessions paused for a human, was. The design's safety was to come from
+its construction, for what that construction covered: no loosening went live without being
+staged and proven first, and no programmatic writer could move the floor. The pre-vote floor
+check was a tripwire on top of that, catching the literal floor-touching amendment. Since the
+loosening half did not run, that construction was not tested against a real proposal.
 
 #### Why it was built
 
@@ -524,13 +538,12 @@ apply at once, and a change that lengthened it waited for proof.
 
 #### What it gives up
 
-A loop that amends its own contract puts a panel, a refuter and a staging path on every change
-to that contract, and its evidence was one tightening.
+A loop that amends its own contract puts a panel and a refuter on every change to that
+contract, and a staging path on every loosening, and its evidence was one tightening.
 
 #### When it does not apply
 
-With no contract for an agent to amend, as in today's practice, the loop has nothing to tune. A
-setup that adopts it adopts the floor and the holder of each arm first.
+With no contract for an agent to amend, as in today's practice, the loop has nothing to tune.
 
 ---
 
