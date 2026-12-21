@@ -47,16 +47,6 @@ project builds a serious review practice, stances all of it as disprove because 
 not considered. A reviewer with a disprove stance will not volunteer that question, because it has
 been handed a thing to attack, and attacking it is a full job.
 
-### What it gives up
-
-Two stances are two passes, each with its own prompt and its own agent run, where one generic
-review would have cost one.
-
-### When it does not apply
-
-A change with no design left to explore, such as a rename, has nothing for a divergent pass to
-find; the convergent pass alone covers it.
-
 ## Recall falls when the ask narrows
 
 A natural instinct when a reviewer returns noise is to tighten the ask: *"only surface
@@ -74,15 +64,6 @@ generated. Ranking does not happen at finding time.
 The effect is invisible without measuring it, because a tightened prompt returns a shorter,
 cleaner-looking list that reads like an improvement.
 
-### What it gives up
-
-The finding pass returns a long list, and someone spends a second pass ranking it.
-
-### When it does not apply
-
-A convergent pass that returns a verdict, not a list, is not a coverage pass; its stance is
-disprove, and the rule is about the finding stage of a coverage pass.
-
 ## Concurrence is not refutation
 
 Three reviewers dispatched on one proposal will substantially agree. This feels like strong
@@ -96,11 +77,6 @@ review are better spent adversarially.
 
 Reviewers that share a prompt and a prior share their blind spots, so their agreement adds little
 that one of them did not already say.
-
-### What it gives up
-
-An adversarial critic produces findings that are sometimes wrong, and each has to be answered
-rather than averaged away.
 
 ### When it does not apply
 
@@ -120,16 +96,6 @@ dimensions, with a third dimension untouched by anyone because the document neve
 Independence buys independent errors, not breadth. Breadth comes from a pass whose brief is
 breadth, which is the divergent stance, and is why it is a distinct step rather than one more
 reviewer.
-
-### What it gives up
-
-A breadth pass is one more dispatch on top of the deep ones, and its findings are often less
-concrete than theirs.
-
-### When it does not apply
-
-A proposal small enough that its axes can all be listed in the brief needs no separate breadth
-pass: the brief names them.
 
 ## The divergent pass, as a procedure
 
@@ -158,16 +124,6 @@ ordinary review.
 
 The divergent pass is the one step whose brief is breadth, and each property keeps it from
 collapsing back into the convergent review the rest of the process already runs.
-
-### What it gives up
-
-A light item that declines the pass gets no breadth review at all, so an axis its brief never
-named stays unexamined until something downstream trips on it.
-
-### When it does not apply
-
-A process with no mark-ready step has no moment between shaped and locked; the pass then runs
-whenever a proposal first has a concrete shape.
 
 ## One disposition per finding
 
@@ -216,6 +172,13 @@ Two rules are violated despite being written down:
 After a second callback on one work item the rounds stop, and the shared premise goes to the
 operator, as [size the ceremony to the change](../principles/size-the-ceremony.md) sets out.
 
+### Why it holds
+
+A verdict from a reviewer that shared the author's context certifies nothing the author did not
+already believe, and a skip nobody recorded is indistinguishable from a review that passed.
+
+### When it does not apply
+
 The loophole is deliberate, and it is a disclosure, not an escape hatch. When the named form
 cannot run (the tooling is absent, the cost is not justifiable, the question was already settled
 with the human owner, or a mechanical refutation is simply stronger than any reviewer), the review
@@ -225,21 +188,6 @@ happen, even when the work looks finished.
 
 Reaching for the downgrade before trying the default is its own failure. The disclosure is the
 price of the discretion, and it is what keeps the rate honest.
-
-### Why it holds
-
-A verdict from a reviewer that shared the author's context certifies nothing the author did not
-already believe, and a skip nobody recorded is indistinguishable from a review that passed.
-
-### What it gives up
-
-A fresh reviewer has to rebuild the context the author already had, which costs a full read of the
-change and its brief on every pass.
-
-### When it does not apply
-
-A change whose correctness is settled by a mechanical refutation, such as a test that reverts the
-fix and goes red, can close on that refutation, disclosed as the form used.
 
 ## A self-graded verdict cannot say no
 
@@ -272,11 +220,6 @@ Two lessons transfer:
 
 A grader that has already acted on the findings cannot call them noise without contradicting its
 own act, so its verdict carries a single value.
-
-### What it gives up
-
-Counting findings instead of grading them says how much a pass produced and how much was adopted,
-not whether what was adopted was right.
 
 ### When it does not apply
 
