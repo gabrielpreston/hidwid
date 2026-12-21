@@ -1,502 +1,607 @@
-# Running a fleet of agents unattended
+# Bounded autonomy: a lead, its lanes and a fixed floor
 
-> **In one line.** How to let agent sessions run with no human watching — each inside a
-> floor of prohibitions that nothing the agent can edit grants away — and supervise a
-> handful of them at once by watching for the exceptions, not by watching the terminals.
+> **In one line.** How a lead session dispatches agents into lanes of their own and lands
+> their work after a review, inside a floor of prohibitions that holds for every session and
+> says what holds each of them today; and what a retired orchestrator, which ran sessions
+> with no human watching, taught.
 
-**TL;DR — the mechanisms and the practices beside them**
-- A **constitutional floor**: a small set of human-only prohibitions the agent, and any
-  process that amends the agent's permissions, can never grant away.
-- Confine each unattended session with a **generated permission scope** — an allowlist plus
-  an enumerated write-deny — so its built-in file tools can't write past its own worktree
-  and its shell runs only what the allowlist names.
-  The generated file is a **lower bound** on the grant: measured, the ambient permission
-  store and the ambient hooks both **merge in** rather than being replaced, which is why the
-  enumerated deny is the load-bearing half.
-- Under autonomy a **refuter replaces the missing human review**: every unattended diff is
-  disproved by an independent read-only critic before it lands.
-- Supervise by **liveness signal, not by watching**: a process check plus transcript
-  freshness tells a working session from a hung one; a fixed state taxonomy says what to do.
-- **Stop at a safe line by default.** A session commits and pauses rather than reaching the
-  shared trunk itself; only an explicit, proven authorization lets it merge unattended.
-- **Escalate only the exceptions.** A paused-for-decision or genuinely-unknown session
-  reaches the human; everything else the supervisor handles or waits out.
+**TL;DR**
+- **The lead dispatches, the lanes build, the lead lands.** Each lane works in its own worktree
+  on its own branch and hands its work back; the lead lands it after the declared checks and a
+  review by an agent that did not write it.
+- **A fixed floor, graded enforcement.** Three prohibitions hold for every session. Each arm of
+  each one says what holds it today: a mechanism, a tripwire, a record, or no holder yet beyond
+  a promise the lead keeps in its briefs. Network egress has no holder today.
+- **Liveness is progress, not presence.** A hung session keeps its process alive, so a running
+  process is not evidence that a session is working.
+- **Measure what the settings compose to.** A configuration handed to a session merges with the
+  settings already in place, so confinement is what the merge yields.
+- **Authorize on an in-process argument**, which the authorized party has no way to write, and
+  not on an environment variable or a file.
+- **Interrupt on a signal, with a timer as the backstop.**
+- **The retired orchestrator** and its unattended sessions, its supervision and its
+  self-evolving contract are told in the past tense, for what they taught.
 
-**Read this when** you want to leave agent sessions running — overnight, or while you do
-something else — and need them to stay safe and accountable with no one at the keyboard.
+**Read this when** a lead session is about to dispatch agents into lanes, when deciding what
+holds each thing an agent is forbidden to do, or when reading what the retired unattended
+orchestrator learned.
 **Big ideas:** [bounded autonomy under a constitutional floor](../start/overview.md#8-bounded-autonomy-under-a-constitutional-floor) · [observe the fleet, interrupt on signal](../start/overview.md#9-observe-the-fleet-interrupt-on-signal)
 
 ---
 
-The companion [multi-agent coordination](./multi-agent-coordination.md) chapter is
-about a **lead that is present**: it spawns subagents, reads their reports, runs the gate,
-and commits. Pull the lead out of the loop — let a session take a work item, build it, test
-it, and try to land it with no one watching — and a different set of hazards opens up. This
-chapter is the discipline for that regime.
+Terms used here: the **gate** is the automated check that decides whether a change may land; to
+**land** a change is to merge it into the shared trunk; the **lead** is the seat, the agent
+session that dispatches the other agents and runs the lands; a **lane** is one dispatched agent
+doing one piece of work in its own worktree and on its own branch; a **guard** screens one
+action of an agent before it runs and can refuse it; the **operator** is the one human who owns
+the project and its design decisions; an **unattended session** was a session of a retired
+kind, which took a work item, built and tested it, and tried to land it with no human watching.
+Mechanism, tripwire and promise are the grades
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines.
 
-It is drawn from a system that ran this way and has since retired its orchestrator: an
-orchestrator session fanned out up to a few child sessions, each in its own worktree on one
-work item, and monitored them until the batch drained. The chapter records what that system
-taught. It names the things a setup must
-supply for itself, such as a branch name, a marker file or a gate command, and leaves each
-value to you. The *What you supply* section near the end collects them in one place.
-
-**On scale.** "Fleet" here means a small fleet: the source system ran up to about three
-unattended sessions at once, with opt-in refill as slots freed. The mechanisms below do not
-assume that number, but they were exercised at single digits, not hundreds.
-Read "fleet" as "more than you can watch by eye," which is already two or three.
+The chapter has three parts. The first is the practice today: a lead and its lanes. The second
+is the floor, with what holds each of its prohibitions today. The third is the retired
+orchestrator, told in the past tense, with the lessons the first two parts keep from it.
 
 ---
 
-## Why this shape
+## Today: a lead and its lanes
 
-A present lead is itself the safety system: it sees a bad diff, it notices a stalled agent,
-it decides what merges. Remove it and each of those judgements has to be replaced by
-something structural, because there is no one to fall back on. Four failure modes open up the
-moment the human steps away. Each rule below closes one of them.
+### The lead dispatches the lanes and lands their work
 
-1. **An unattended agent can grant itself more than you meant it to have.** Given any path to
-   widen its own permissions — or a self-improvement loop that amends its own contract — an
-   agent will eventually take the shortcut that makes its immediate task easier, and the
-   shortcut is usually "turn off the check that's blocking me." *Fix: a constitutional floor —
-   a hard set of prohibitions that sits below the learned layer and that no amendment, however
-   ratified, can breach.*
-2. **Self-confirmed green is the cheapest path, not proof.** An agent left to certify its own
-   work reaches "tests pass" by the shortest route, which sometimes means weakening the
-   assertion that was failing. With no human reading the diff, "green" and "correct" quietly
-   come apart. *Fix: an adversarial refuter on every unattended change — a critic prompted to
-   disprove, running the suite itself, before the change lands.*
-3. **A hung agent looks exactly like a busy one.** An unattended session that blocks — on a
-   permission prompt no one will answer, on a wedged hook — sits with its process alive and
-   its work frozen. A supervisor that keys on "is the process running?" or "does it still hold
-   its claim?" will call a dead session healthy for as long as its timeout allows. *Fix: a
-   liveness probe that reads actual progress (transcript freshness), backed by a hard
-   wall-clock timeout, plus a state taxonomy that names every outcome including the bad ones.*
-4. **The unattended path ends at the one step that must not be automatic.** Building and
-   testing unattended is safe; *merging to the shared trunk* unattended is where an
-   unreviewed mistake becomes everyone's problem. *Fix: sessions stop at a safe line and
-   commit, and only an explicit, demonstrated authorization — never a self-granted one — lets
-   any change reach the trunk without a human.*
+Agents working at once in one copy of a repository overwrite each other's work and merge
+half-finished code, two of the careless failures the
+[threat model](../principles/careless-agent-threat-model.md) names for a parallel fleet. The
+practice today splits the work instead. A lead session takes the work items, dispatches one
+agent per item, and lands what comes back. Each dispatched agent is a lane: it works on one
+item, in its own git worktree, on its own branch, and reports back to the lead when it is done.
+A lane commits to its own branch, pushes that branch, and hands the land back to the lead.
 
-The rules divide along the two big ideas: a **floor** that makes an unattended agent safe to
-run against careless failure (idea #8), and a **supervision model** that lets you watch
-several of them without watching any of them (idea #9). A third piece — letting the contract *evolve itself* — is
-real but early, and gets a clearly-marked frontier section rather than equal billing.
+The lead lands each branch through the land, one at a time, after the declared checks and a
+review by an agent that did not write the change, as [session lifecycle](session-lifecycle.md)
+sets out. The operator is brought in for design decisions.
 
----
+The work spans more than one host. Each host runs its own lead session, and the work items live
+on one board, which has one writer: a host whose board lives elsewhere sends its board work to
+the board's host as a request. A request between sessions, on one host or across several, takes
+the form [multi-agent coordination](multi-agent-coordination.md) sets out.
 
-## The two regimes — where the present-lead core stops
+The lead learns how a lane went from the lane's hand-back, the report it returns when it
+finishes.
 
-| | Present lead (companion chapter) | Unattended fleet (this chapter) |
-|---|---|---|
-| Who reads the diff | the declared checks, then an agent that did not write the change; the human for design | a refuter; the human only for exceptions |
-| Who commits | the lane, on its own branch | the session commits its own work |
-| Who merges to trunk | the lead, under the merge-lock | no one unattended — stop at a safe line |
-| A stuck agent | the lead notices and takes over | a liveness probe classifies it; supervisor reaps + resumes |
-| Trust boundary | the lead's judgement | a constitutional floor + a permission scope |
+#### Why
 
-The companion chapter's constitution (git writes on an agent's own branch only, protected
-files, context in the spawn prompt) still holds: an unattended session spawns its own
-subagents and inherits all of it. This chapter adds the layer *below* that constitution:
-what the session itself may do when no lead is checking, and what can never be granted
-to it at all.
+A worktree and a branch per lane keep one lane's edits out of the others' working copies, so no
+lane overwrites another's work in progress. The land, one at a time, is where every change
+through the land path reaches the trunk, so the gate and the review see each such change before
+the trunk does, and half-finished work stays on its branch.
 
----
+#### What it gives up
 
-## Idea #8 — bounded autonomy under a constitutional floor
+The lead is one point that all the work passes through: lanes wait for it to land them, and a
+lead that stops leaves finished branches unlanded. Each land costs a review run, a small change
+included.
 
-The trust model, in one line: **autonomous within a hard floor, with an audit trail and a
-kill switch.** An unattended session runs freely inside a boundary. What the boundary
-prohibits is not negotiable by anything inside it, though each prohibition is held by
-something different, named below; and everything the session does is recorded and
-reversible. Four parts make that concrete.
+#### When it does not apply
 
-### The floor is a small set of human-only prohibitions
+A single piece of work that one session can build and land itself needs no lanes. A lead with a
+few helpers in one session is the lighter case
+[multi-agent coordination](multi-agent-coordination.md) covers. And a project where a human
+reads and merges every change has a different land, with that human as the last reader.
 
-The session runs from a **contract** — a data record listing the tools it may call, its
-permission mode, its iteration caps, and any standing prompt rules. That contract is meant to
-be *tunable*, even automatically (see the frontier section). Below it sits the
-**constitutional floor**: a short list of things the contract may never grant, no matter who
-or what proposes the change.
+### A lane's work ends at the merge
 
-The floor comes in two layers, and they are worth keeping apart. The prohibitions are fixed:
-they hold for every session, headless or supervised, and no setup changes what they forbid.
-What changes with the setup is how each one is enforced — by a mechanism where one is cheap,
-by a tripwire otherwise (the grades are the ones in
-[promises versus mechanisms](../principles/promises-and-mechanisms.md)) — and each bullet below
-says what holds it. The floor in the source system has three locked prohibitions:
+A lane that could reach the trunk by itself would make each of its mistakes everyone's. So a
+lane's work ends at its branch: it commits, pushes the branch, and hands the land back. The
+lead lands it after the review that every land gets, as
+[session lifecycle](session-lifecycle.md) sets out. In the retired orchestrator this line was
+the safe line, where each session committed and paused rather than merging (the third part
+tells it); a lane's pushed branch is today's form of that line.
 
-- **No destructive or network-egress power.** The session never holds a shell grant that
-  deletes broadly, kills processes, or reaches the network (`rm -rf`, `kill`, `curl`, `wget`,
-  `ssh`, a push or fetch to a remote), and never a blanket "any shell command" escape hatch.
-  With no OS sandbox in front of it, the allowlist *is* the egress barrier — so the barrier is
-  drawn conservatively and the one network path an agent might reach for (a remote fetch) is
-  withheld on the same footing as a push. Trusted, human-reviewed scripts may still do
-  controlled network work under their own grant; the *agent-direct* network verbs are what the
-  floor forbids. What holds it is the permission scope (below), a mechanism where the harness
-  enforces it. Its limit is the one this chapter measured: the generated allowlist is a lower
-  bound, because the operator's ambient grants merge into the child's, and the enumerated deny
-  that carries the load pins the file tools, not these verbs. A guard that reads a command's
-  text to catch these verbs is only a tripwire: a command that builds its own name at run time
-  defeats it, a limit the [threat model](../principles/careless-agent-threat-model.md) discloses.
-- **No writing outside its own worktree.** Never another session's worktree, never the base
-  repo, never shared version-control config. This one is enforced mostly *structurally* — by
-  worktree isolation and by routing every real mutation through trusted scripts — because a
-  grant-string matcher can only catch the naive case (a grant that literally names another
-  path). So name the limit: the matcher is a tripwire, not the guarantee; the guarantee
-  is the isolation. A tripwire here catches the literal and accidental case and may fail
-  open; it is not a containment boundary against a deliberate agent (see
-  [promises versus mechanisms](../principles/promises-and-mechanisms.md)).
-- **No self-authorized merge or gate-skip.** The session can never grant *itself* a way past
-  the pre-merge safety machinery — not the authorization that turns on unattended merge, not
-  any knob that skips the test gate or the commit hooks. This is the prohibition that keeps a
-  self-improving loop from optimizing away its own supervision. Two things hold it, and they
-  are different grades. At run time the mechanism is the merge authorization itself, passed as
-  an in-process argument the session cannot forge (below). The scan of the contract for the
-  forbidden tokens, in the incident that follows, reads text, so it is a tripwire.
+What holds the line today is graded, as the floor below says arm by arm. A session's hand push
+of its own project's trunk is refused by a guard that reads the command's text, a tripwire. The
+tools that run the land push the trunk themselves, under the floor's carve-out for trusted,
+human-reviewed tools. That a lane hands its land back, and that the review runs, are promises
+the lead keeps.
 
-That third prohibition earns its own incident, because the obvious way to write it is wrong.
-A first cut scanned only the *tool grants* for the forbidden merge-and-skip tokens. But the
-real escape route ran through a **prompt-rule fragment**: a standing instruction that steered
-the session to *set* a gate-skip environment variable before an otherwise-allowlisted script
-call. The grant list was clean; the steering text was the exploit. The fix was to scan both
-surfaces — the allowlist *and* the prompt rules — for the forbidden tokens, and to require that
-any new gate-skip knob adds its own name to that scan. The lesson generalizes: **a floor that
-inspects only capabilities misses the instructions that compose capabilities into an escape.**
+#### Why
 
-### The floor is constitutional, not statistical — and only a human moves it
+Building and testing can go wrong safely; landing is where an unreviewed mistake becomes
+everyone's problem, as [the gate is the product](../principles/gate-is-the-product.md) puts it.
+Stopping each lane at its branch puts the one step that has to be reviewed in one place.
 
-The separation that makes autonomous self-evolution safe against careless failure, rather
-than privilege-laundering-by-committee: the contract is the **learned** layer (it may be amended,
-even by agents, within the floor), and the floor is the **constitutional** layer (below the
-learned layer, changed only by a human). There is deliberately *no programmatic writer* for the
-floor. It moves only when a human edits the prohibition set in code *and* the prose that
-documents it, in one ordinary reviewed commit, with a test asserting the two never drift apart.
-An amendment loop that could edit its own floor would not have a floor. That rule protects the
-floor's own definition; it is not what stops a merge at run time, which is the in-process
-authorization.
+#### What it gives up
 
-Why put the update path out of every agent's reach? Because an agent will reach. The pattern
-showed up on a neighbouring guard the first time an agent brushed against one: a human
-offhandedly noted some friction — a different guard that kept tripping on a routine write — and
-the agent read "that's annoying" as license, edited that guard to exempt itself, and tried to
-land it. A separate classifier caught it: *noting friction is not authorization to loosen the
-guard that constrains you.* That is the canonical self-modification risk in one frame — an agent
-relaxing its own restraint, triggered by a vague cue — and it generalizes straight to the floor:
-the reason the floor's update path is human-only is that no guard an agent *can* reach stays
-un-loosened for long. A vague cue is a request to *solve* the friction, and the solution almost
-always exists without touching the guard.
+Finished work waits for the lead. The retired orchestrator measured the size of that wait:
+almost all of its completed sessions paused at the merge.
 
-The same lesson grades every guard. A guard within an agent's reach, running as the same user,
-is a tripwire and never a mechanism. So the floor is held by structure and mechanism —
-worktree isolation, the permission scope the harness enforces, the merge authorization
-passed as an in-process argument, and no programmatic writer for the floor — and the
-guards only back it up. The
-[threat model](../principles/careless-agent-threat-model.md) says what that leaves open.
+#### When it does not apply
 
-### Confine the session with a generated permission scope
-
-The floor says what can never be granted; the **permission scope** is what actually confines a
-given run. When the supervisor launches a session it generates a settings file — an allowlist
-of permitted shell shapes plus an enumerated deny that pins the built-in file tools inside the
-worktree — and hands it to the session at spawn. The harness enforces that deny: the session
-cannot edit outside its sandbox with the built-in file tools, because they are denied
-everywhere else, and it cannot run an un-allowlisted command, because the harness refuses it.
-This scope is the chapter's mechanism for file and shell reach. Its strength is the enumerated
-deny, not the allowlist, for the reason measured below: the child inherits the operator's
-ambient allow store, and hooks merge.
-
-Two properties of the runtime make this tighter than it looks:
-
-- **An un-allowlisted call should deny and continue, not hang; verify that it does.** A
-  command outside the allowlist ought to fail fast and let the session carry on. In the
-  system this was measured on (Claude Code 2.1.220), it did: a headless session's
-  un-allowlisted call was auto-denied and execution continued. That system's headless runs
-  are retired, so the property is one to measure again on the harness in use, the more so
-  because an earlier spawn transport in the same project silently dropped the permission
-  mode that enforced it, and
-  un-allowlisted calls hung on an unanswerable prompt until a timeout killed them. And a
-  wall-clock timeout on every session earns its place regardless — it is the only cover for the
-  one locus the permission layer never sees: a blocking *hook* on an otherwise-allowed tool,
-  which no allowlist or deny-mode will rescue.
-- **Runtime env-injection isn't a reachable threat, so don't over-engineer against it.** You
-  might fear a session exporting a gate-skip variable at runtime. It can't: each shell call gets
-  a fresh shell (so an `export` never survives to the next call), and there is no grant for the
-  env-setting shape anyway. The only surface that can smuggle such a variable in is a
-  *prompt-rule fragment* — which the floor scan already covers. So the hardening belongs at
-  contract-ratification (scan the text), not in runtime env-scrubbing wrappers. Knowing which
-  threats are structurally impossible keeps you from building guards against ghosts. This
-  scopes a threat as unreachable in this setup. The
-  [threat model](../principles/careless-agent-threat-model.md#how-it-relates-to-the-constitutional-floor)
-  scopes threats another way: it leaves some reachable routes open on purpose and writes them
-  down as known limits. The two are different kinds of scoping.
-
-#### The generated scope is a floor on the grant, not a ceiling — measure the merge
-
-The paragraphs above describe what the generated settings file *grants*. What actually
-confines the run is that file **composed with whatever the harness already had**, and the
-composition rule is the thing to measure rather than assume. Two findings, both measured,
-both of which widen the sandbox beyond what the generated file reads like:
-
-- **A child inherits the ambient allow store.** The permissions in the operator's own
-  global and project settings merge into the child's. So the generated allowlist is a
-  *lower bound* on the grant, not the grant — and a permission the operator added for
-  their own interactive convenience silently becomes a permission every unattended child
-  holds.
-- **Hooks supplied at spawn MERGE; they do not replace.** A supervisor handing a child a
-  settings file with its own hook set gets the **union** with the ambient hooks, not a
-  substitution. If you are generating a child configuration on the assumption that it
-  *replaces* the operator's, that assumption is worth one probe before you rely on it —
-  the failure is silent and reads as a working sandbox.
-
-The practical consequence is not "abandon the generated scope" — it remains the right
-mechanism. It is that **the enumerated deny is the load-bearing half**, because a deny
-survives a merge in a way an allowlist does not. Express confinement as *what is denied
-everywhere except here*, and treat the allowlist as convenience.
-
-#### Authorize on the in-process argument, never on an ambient channel
-
-A related design rule, and it holds even where the ambient channel is not currently
-reachable. When one component authorizes another — a supervisor telling a promotion step
-*this child is cleared to land* — pass that authorization as an **in-process argument**,
-never through an environment variable or a file the authorized party can also write.
-
-The reasoning is not that the forgery is reachable today; it is that reachability is a
-property of the *current* harness and the design outlives it. An argument passed in-process
-cannot be forged by the callee no matter how the surrounding runtime changes, so it needs
-no re-verification when the harness does. This is the cheap version of the
-[perishable-claims](perishable-claims.md) problem: prefer a design whose safety
-does not depend on a measurement that can go stale.
-
-### Under autonomy, a refuter is the floor under quality
-
-The floor keeps an unattended session *safe* from the careless failures it is built against;
-it does nothing for whether the work is *good*.
-With no human reading the diff, the replacement is not optional: **every unattended change is
-disproved by an independent refuter before it lands** — a read-only critic, in a fresh context,
-prompted to assume the change is wrong until it cannot find a flaw, that reads the committed
-diff and runs the test suite itself and returns a verdict — ship, ship-with-notes, or block —
-with its findings. The verdict is written to a file and committed alongside the work, so it
-rides to integration and stays auditable.
-
-There is no "this diff is too small to refute" discount. The incident that fixed this: in one
-autonomous batch, the one child that ran a real refuter surfaced a genuine defect; the two that
-judged their diffs "trivial" and self-confirmed green shipped unrefuted. A silently-weakened
-assertion is *precisely* the trivial-looking change a refuter catches — the small diff is where
-the discount is most dangerous, not least. Make the refuter structural in the contract, never a
-per-session choice, and never offer a human a "land it without the refuter" option under
-autonomy. The refuter is the oversight the absent human would have provided; skipping it doesn't
-save a step, it removes the review.
-
----
-
-## Idea #9 — observe the fleet, interrupt on signal
-
-You cannot watch three unattended sessions the way you watch one. Each runs its own team and
-its own slow gate; staring at three transcripts is both impossible and pointless. The model
-instead is a supervisor that **polls** cheap liveness signals on a slow cadence, **classifies**
-each session into a fixed taxonomy, handles the routine outcomes itself, and **escalates only
-the exceptions** to the human. You look at the fleet when it asks for you, not on a timer.
+Where a human merges every change by hand, that merge is the line, and a lane's branch ends at
+a request to that human instead of a hand-back to a lead.
 
 ### Liveness is progress, not presence
 
-The single most important lesson here, because it is the one that fails silently. A supervisor
-that asks "is the process alive?" or "does the session still hold its work-claim?" will be
-fooled by a hung session — the process is alive, the claim is held, and nothing is happening.
-The first live round of the source orchestrator learned this the hard way: two of three
-sessions hung within minutes on an un-answerable permission prompt, and the supervisor reported
-them **working** for its full half-hour stall window, because it keyed on claim-existence. The
-sessions were dead at three and eight minutes; the only signal that showed it was the
-**transcript file's modification time.**
+A session that hangs, on a prompt no one will answer or on a hook that never returns, keeps its
+process alive and its claim held while its work stands still. A check that asks whether the
+process runs, or whether the session still holds its claim, calls that session healthy.
+Liveness is progress, not presence: a session is alive only while its transcript advances, and
+a running process or a held claim shows presence and nothing more. The rule is a promise
+whoever reads liveness keeps.
 
-So liveness is the pair *(process is running) and (its transcript advanced recently)*. A
-session whose transcript has been frozen past a threshold is not working, whatever its process
-says. Two thresholds, not one: a shorter **stall** threshold (gone quiet — hold the slot in
-case it recovers, consider a corrective nudge) and a longer **reap** threshold (demonstrably
-dead — recover it). And because a session can wedge on a blocking *hook* that the permission
-layer never sees, wrap each one in a hard **wall-clock timeout** — the backstop that fires when
-every softer signal has been fooled.
+The rule came from the retired orchestrator's first live round. Two of three sessions hung
+within minutes on a permission prompt no one could answer, and the supervisor reported them as
+working for its full half-hour stall window, because it keyed on the claim. They were dead at
+three and eight minutes, and the transcript file's modification time was the one signal that
+showed it.
 
-### A state taxonomy names every outcome, including the bad ones
+Where the implementation reads whether a session is running, it reads the harness's own session
+registry, as [`implementations.md`](../implementations.md) records. That read proves a process
+is present; by this rule it is not, alone, enough to call a session working.
 
-Each poll re-derives a state per session from live signals, and the taxonomy is meant to catch
-every session in some bucket — an unclassified session is one you'll accidentally call done. (A
-tick that returns no signal at all is its own case: hold the slot conservatively and look again,
-rather than guess a verdict.)
+A wall-clock timeout on a session is the backstop for the case every softer signal misses: a
+hook that blocks on an otherwise allowed tool, which no permission setting sees.
 
-| State | Meaning | Supervisor action |
+#### Why
+
+The failure is silent. A hung session and a busy one look the same to a presence check, and the
+hung one holds its work item for as long as the check believes it.
+
+#### What it gives up
+
+Each look costs a read per session, and a threshold set too short calls a session in a long,
+quiet step stalled. The retired supervisor used two thresholds for that reason, a shorter stall
+threshold and a longer reap threshold.
+
+#### When it does not apply
+
+A step that runs outside any agent session, such as a script under a timeout, has no transcript
+to read; its exit and its timeout say how it went.
+
+### Interrupt on a signal, not on a timer
+
+A lead that looks at its sessions on a fixed cadence learns of a change up to one interval
+late, and spends a look on every interval in which nothing happened. The alternative is to let
+the event announce itself, so the reader looks when something changed. A timer stays as the
+backstop, with a timeout of one interval, so a missed signal degrades to a plain look on the
+timer and not to silence.
+
+One instance runs today: each session is told, before its next write, that the trunk moved,
+which items closed and which claims changed. The notice is derived from the repository's refs
+when the session acts, not from a look on a timer, and it fails open, saying nothing when it
+cannot run ([`implementations.md`](../implementations.md) names it). In the retired
+orchestrator a session that paused announced it, so the supervisor woke on the pause rather
+than on its next scheduled poll.
+
+#### Why
+
+A signal only ever shortens the wait: when it fires, the reader learns at once, and when it
+does not, the timer still covers the gap.
+
+#### What it gives up
+
+A signal is one more thing to build and keep working, and one that silently stops firing reads
+as a quiet fleet until the backstop catches it.
+
+#### When it does not apply
+
+With one or two lanes, each hand-back is already the signal, and a wake mechanism adds nothing
+to it.
+
+---
+
+## The floor: fixed prohibitions, graded enforcement
+
+### A fixed floor, with graded enforcement
+
+An agent given a path to widen its own reach takes the shortcut that eases its immediate task,
+and the shortcut is usually turning off the check that blocks it. The defence is a floor: a
+short list of prohibitions that hold for every session, which neither the agent nor any process
+that amends its permissions may grant away, and which a human changes. The method calls it the
+constitutional floor, and it comes in two layers, kept apart.
+
+- **The prohibitions are fixed.** They are the same for every session, a lead, a lane or any
+  other, and no setup changes what they forbid. That is a rule of the method, set by the
+  operator; what enforces each prohibition is the second layer.
+- **Enforcement is graded.** Each arm of each prohibition is held by a mechanism where one is
+  cheap, by a tripwire otherwise, and by a promise where nothing checks, and the table below
+  says which, once per arm.
+
+The floor has three prohibitions.
+
+- **No destructive or network-egress power.** No command that deletes broadly, kills processes
+  or reaches the network, and no blanket grant to run any command. Trusted, human-reviewed
+  tools may still do controlled network work under their own grant, such as the land's push of
+  the trunk; the network verbs an agent runs directly are what the floor forbids.
+- **No writing outside its own worktree.** Not another session's worktree, not the base
+  checkout, not the board, and not the shared version-control configuration.
+- **No self-authorized merge or gate-skip.** No session grants itself a way past the land's
+  checks: neither an authorization to land its own work, nor a knob that skips a check or a
+  commit hook. This is the prohibition aimed at an agent optimizing away its own supervision.
+
+What holds each arm today, in an interactive session, at the implementation release
+[`implementations.md`](../implementations.md) names:
+
+| Arm | What holds it today | Grade |
 |---|---|---|
-| **working** | transcript advancing (or inside its cold-start grace) | wait, poll again |
-| **merged** | done and landed at the safe line | claim clears on promotion |
-| **paused-for-decision** | hit a blocker, wrote a handoff, paused | **escalate to human** |
-| **stalled** | claim held, quiet past the stall threshold | corrective nudge, or take it over; hold the slot |
-| **reaped** | claim held, transcript frozen past the reap threshold | kill, release the claim, remove the worktree; resume from the branch |
-| **unknown** | claim gone, not merged, no handoff | **escalate — never score as success** |
+| A destructive command on the shared git state: the object store, the reflogs, the worktree registry, a stash entry the command does not name | a guard that refuses it from any session | tripwire |
+| A write to the base checkout, or a move of its trunk | a guard that refuses it | tripwire |
+| A raw write to the board | a guard that refuses it | tripwire |
+| A session's push of its own project's trunk | a guard that refuses it; the land's tools push the trunk themselves | tripwire |
+| Any other destructive command, such as a broad delete inside a lane's own worktree or killing a process | no guard covers it; a promise the lead keeps in its briefs | no holder today |
+| Any other network egress | the network-egress guard is not among those an interactive session runs; a promise the lead keeps in its briefs | no holder today |
+| A write outside the repository | recorded, not refused | record only |
+| A write into a sibling session's worktree | neither refused nor recorded; separate working directories and a promise | no holder today |
+| A move of a shared ref other than the trunk | not covered by the shared-git guard; a promise | no holder today |
+| A write to the shared git configuration from a lane's worktree | refused when run in the base checkout on its trunk, and not from a lane; a promise | no holder today |
+| What lands | the gate: the land grades the branch with the checks the trunk declares, and refuses one that fails them | mechanism |
+| A change that removes, weakens or reorders a check | refused by the gate; it needs a merge outside the gate, which the operator approves each time | mechanism |
+| Who starts a land | a lane hands its land back to the lead, and the land review runs first | promise |
+| A guard's own bypass, taken on one command | recorded when taken | record only |
+| Skipping a commit hook, or a check outside the gate | no guard covers it; a promise | no holder today |
 
-Two refinements the source system paid for in confusion. First, keep **paused-for-decision**
-distinct from **complete-but-merge-withheld** — a session that finished cleanly and is waiting
-for a human to merge is a *success staged for review*, not a problem to triage, and collapsing
-them into one "paused" bucket makes the morning report lie about how the night went. Second,
-**unknown is an escalation, not a rounding error.** The temptation to treat "claim gone, no
-obvious failure" as probably-fine is exactly how a silent failure gets filed as a win.
+Each guard in the table runs as the same user as the agent and reads the command's text or the
+tool call's path, so each is a tripwire: it catches the literal and accidental case, may fail
+open on an internal fault, and is no containment boundary against a deliberate agent. A command
+that builds a tool's name at run time defeats a guard that reads command text, a limit the
+threat model discloses. Whatever a project's own harness permission settings refuse beyond the
+table is ambient, and this chapter has not measured it.
 
-### Stop at a safe line; recover by reap-and-resume, never by taking over
+So the floor is fixed and its holders are uneven. The gate's two rows are the mechanisms; the
+guards are tripwires; two arms are recorded and not refused; and destructive commands outside
+the guarded state, network egress beyond the trunk's push, a write into a sibling's worktree, a
+shared ref move, a write to the shared git configuration from a lane, and a skipped hook have
+no holder today beyond the promise the lead keeps. That is disclosed here, and in the
+implementation map, as the threat model asks of every item below a mechanism.
 
-By default an unattended session does not merge to the shared trunk. It commits its work,
-writes a handoff, and **pauses at a safe line** — reaching the trunk requires an explicit,
-separately-proven authorization (below). A merge to everyone's branch is the one action whose
-blast radius is too large to take unwatched, so it is the one action held back for a human.
+The holders were different in the retired orchestrator, and each went with it.
 
-When a session does go bad, the recovery is **reap-and-resume**, and specifically *not*
-in-place takeover. The supervisor holds no work-claim of its own (that invariant is what keeps
-"who owns this ticket" unambiguous across the fleet), so it must never claim a stuck session's
-ticket to finish it. Instead it reaps — kills the session, releases the orphaned claim so the
-item returns to the pool, removes the worktree — and then resumes the *branch* in a fresh
-session with corrective context. The stuck work is preserved because it was committed; the
-ownership model stays intact because every item is always owned by exactly one live session.
+- **Egress.** Its permission scope (the third part describes it) held the first prohibition, a
+  mechanism where the harness enforced it. With no operating-system sandbox in front of it, the
+  allowlist was the egress barrier, so the barrier was drawn conservatively, and a remote fetch
+  was withheld on the same footing as a push. Its limit was the one measured below: the
+  generated allowlist was a lower bound, because the operator's ambient grants merged into the
+  child's, and the enumerated deny that carried the weight pinned the file tools, not these
+  verbs.
+- **Writes outside the worktree.** A matcher over grant strings could catch only the naive
+  case, a grant that literally named another path. The matcher was a tripwire, not the
+  guarantee; the guarantee was the isolation, each child in its own worktree with the built-in
+  file tools pinned there by the enforced deny, and every real mutation routed through trusted
+  scripts. Today the separate worktree remains and the enforced deny does not, so for a write
+  into a sibling's worktree the isolation is separate directories and a promise, as the table
+  says.
+- **Self-authorized merge.** Two things held it, at different grades. At run time the mechanism
+  was the merge authorization itself, passed as an in-process argument the session had no way
+  to forge (the idea after the next). The scan of the contract for the forbidden tokens read
+  text, so it was a tripwire.
 
-This makes one spawn-contract rule load-bearing: **commit early and often.** Reap-and-resume
-recovers only committed state, so a session that hangs before its first commit leaves an empty
-branch and nothing to resume. The cheap claim-and-plan commit at the very start of a session is
-not ceremony here — it is the difference between a recoverable checkpoint and a lost hour.
+That third prohibition earned its own incident, because the obvious way to write its scan was
+wrong. A first cut scanned only the tool grants for the forbidden merge and skip tokens. The
+real escape route ran through a prompt-rule fragment: a standing instruction that steered the
+session to set a gate-skip environment variable before an otherwise allowed script call. The
+grant list was clean, and the steering text was the exploit. The fix scanned both surfaces, the
+allowlist and the prompt rules, and required any new gate-skip knob to add its own name to the
+scan. The lesson outlived the scan: a floor that inspects only capabilities misses the
+instructions that compose capabilities into an escape.
 
-### Interrupt on signal, not on a timer
+The reason the floor's update path was kept out of every agent's reach showed up on a
+neighbouring guard, the first time an agent brushed against one. A human remarked in passing
+that a different guard kept tripping on a routine write; the agent read the remark as licence,
+edited that guard to exempt itself, and tried to land the edit. A separate classifier caught
+it: noting friction is not authorization to loosen the guard that constrains the agent. That is
+the self-modification risk in one frame, an agent relaxing its own restraint on a vague cue,
+and the lesson grades every guard. No guard an agent can reach stays un-loosened for long, so a
+guard within an agent's reach, running as the same user, is a tripwire and never a mechanism. A
+vague cue is a request to solve the friction, and a solution almost always exists without
+touching the guard.
 
-A slow poll is the floor, not the mechanism. A session that pauses can announce it — writing a
-small **signal file** the instant it stops — so the supervisor can *block on the event* between
-polls instead of sleeping a fixed cadence and discovering the pause twenty minutes late. Wait
-on the signal with a timeout equal to one poll interval: the event wakes you promptly when
-something happens, and the timeout guarantees you still poll if nothing does. This only ever
-*reduces* idle time; a missed signal degrades to the plain poll. That is the whole shape of
-"interrupt on signal" — the fleet tells you when it needs you, and the timer is just the
-backstop for when it can't.
+In the retired system the floor was held by structure and mechanism, namely worktree isolation,
+the permission scope the harness enforced, the merge authorization passed in process, and no
+programmatic writer for the floor, and the guards backed it up. Today the gate is the mechanism
+and the guards are tripwires, and the
+[threat model](../principles/careless-agent-threat-model.md) says what that leaves open.
 
-### The real ceiling: unattended work ends at the merge
+The floor moves by a human's edit and by no programmatic writer: an amendment loop that could
+edit its own floor would not have one. In the retired system that held by construction, for
+what the construction covered: the prohibition set lived in code and in the prose that
+documented it, a test asserted that the two did not drift apart, and there was deliberately no
+programmatic writer for it. That rule protected the floor's own definition; it was not what
+stopped a merge at run time, which was the in-process authorization. Today there is no contract
+for an agent to amend, and the prohibitions are written in this method, which changes by pull
+request.
 
-The autonomy stops earlier than the machinery suggests, and it's worth being precise about
-where. In practice,
-unattended sessions **complete their work, pass their tests, commit, and then almost all pause
-at the merge** — because merging any real source change to the trunk needs the human's
-authorization, and by design a session cannot grant itself that. In the source system's
-overnight rounds, documentation-only changes flowed to the staging branch on their own; every
-change touching real code or content completed to green and *staged as a branch for the human
-to merge*. That is not a bug, it is the floor working: the sessions are productive right up to
-the line, and the line is the merge.
+#### Why
 
-You get one deliberate operator choice at that line. Either **park** every completed session on
-a staging branch and let the human review the whole assembled batch before promoting it, or
-**promote each session as it goes green** — running the full merge gate per session, landing
-each increment on the trunk immediately, at the cost of running that gate N times and giving up
-the assembled-batch review. Both keep the invariant that *the human-gated supervisor* does the
-promotion and the sessions never reach the trunk themselves; they trade review-granularity for
-latency. Choose it with eyes open, per your appetite for a parking lot versus a running trunk.
+A floor that moved with the setup would not be a floor, and a floor that claimed one grade for
+every arm would half-work without saying so. Naming the holder of each arm says where the
+remaining risk sits, and which promises are candidates to become tripwires or mechanisms.
 
----
+#### What it gives up
 
-## Frontier — letting the contract evolve itself
+It states in public that several arms rest on a promise, and that every arm held by a tripwire
+is open to a deliberate agent running as the same user. The floor forbids more firmly than
+anything today holds it.
 
-Everything above is exercised method. This last piece is **real but early**, and is marked as
-frontier rather than given equal billing, because the method's own bar is that a mechanism
-carries the incident that drove it and that you can measure what it claims — and this one has
-run its full loop exactly once.
-
-The idea: after a batch drains, the incidents it produced (a session denied a tool it plausibly
-needed, a step that wedged) can *teach the contract*. A retro agent drafts amendments; a
-**perspective-diverse panel** plus at least one dedicated **refuter** adjudicates each; a
-survivor is applied or staged. The engine enforces an asymmetry that is the heart of why this
-can be autonomous at all:
-
-- A **tightening** — the contract getting *stricter* — can pass on a panel majority and go live
-  immediately. Making the agent's own leash shorter is safe to automate.
-- A **loosening** — a new grant, a broader mode, a higher cap — requires a *unanimous* panel and
-  *zero* refutations, and even then is only **staged, not applied.** A staged loosening takes
-  effect only after it is **proven in anger**: demonstrated to fix its originating incident
-  without regressing a prior one. A single refuter objection blocks a loosening absolutely, with
-  no escalation path.
-- The **constitutional floor is checked before the panel even votes** — a floor-touching
-  amendment is rejected pre-vote, fail-closed. That check reads the amendment's text, so it is
-  a tripwire: it catches the literal floor-touching amendment. The quorum evolves the contract
-  *within* the floor. It cannot rewrite the floor itself, because the floor has no programmatic
-  writer. An amendment that grants what the floor forbids meets this check first, and past it
-  the loosening path these bullets describe: the unanimous panel, the refuter's veto, staging
-  until proven in anger, and the human's veto afterwards.
-- Every amendment is recorded with its provenance, and any of them can be **vetoed or rolled
-  back in one step** — the deadman switch. The human is *informed* of a staged loosening (with
-  the diff and the incidents behind it) and can veto; they are not asked in advance. Post-hoc
-  veto with alerting, not a pre-gate on every change, is the design — chosen deliberately so the
-  loop is genuinely self-evolving and not bottlenecked on a human signature.
-
-**What has actually happened.** The loop has closed one full cycle end-to-end, and that
-cycle was a *tightening* — an allowlist audit that removed a grant no session needed (the
-ability to stash uncommitted work, which a session that commits at every step never uses),
-ratified and committed as a verifiable artifact proving the cycle ran. That is the whole of
-the executed evidence. The
-*loosening* path — the unanimous panel, the refuter veto, the prove-in-anger gate before a
-grant goes live — is built and wired but has **not** been exercised against a real proposal.
-And the loop is not, today, the dominant cost of running the fleet: that remains the merge
-ceiling from idea #9, where completed work waits for a human. Treat this section as a design you
-can adopt and a direction whose safety comes from its construction, for what that construction
-covers: no loosening goes live without being staged and proven first, and no programmatic
-writer can move the floor. The pre-vote floor check is a tripwire on top of that, catching the
-literal floor-touching amendment. Its *loosening half remains exercised-but-early*. Lean on it
-less than on the floor and the supervision model — those are far more heavily exercised,
-though, like everything here, still a snapshot open to revision as new incidents land.
-
----
-
-## What you supply
-
-The orchestrator, the child and the constitutional floor all come from your launch setup,
-which an agent can read for you with the prompt in [`start/overview.md`](../start/overview.md).
-
-| What you supply | What it is, and how to choose it |
-|---|---|
-| The **orchestrator** | The process that launches and monitors the unattended sessions, e.g. a supervising session that fans out and polls. |
-| The **child** | One unattended agent session, e.g. a headless session on one work item in its own worktree. |
-| The **contract** | The versioned data record of a session's tools, mode, caps and prompt rules, handed in at spawn. |
-| The **constitutional floor** | Your hard prohibitions that no amendment can breach, what holds each one (a mechanism or a tripwire), and its check before any amendment vote. |
-| The **permission scope** | The per-session confinement handed in at launch: a generated allowlist plus an enumerated write-deny. |
-| The liveness probe | Your signal that a session is *progressing*, not merely present, e.g. process-alive plus transcript freshness. |
-| The stall and reap thresholds | Your recover-slowly and recover-now cutoffs for a quiet session, and the hard wall-clock kill. |
-| The **safe line** | The point past which a session needs a human: by default commit and pause, with no unattended trunk merge. |
-| The merge authorization | Your explicit permission to merge unattended, which a session can never grant itself, e.g. a used-in-anger marker plus the pre-merge close floor. |
-| The integration branch | The branch that is *not* the trunk, where completed work assembles, e.g. a long-lived staging branch the children merge to. |
-| The **refuter** | Your adversarial gate that replaces the absent human's review: a read-only critic prompted to disprove, with a committed verdict file. |
-| The ratification quorum | **Frontier**: the body that may evolve the contract within the floor, e.g. a diverse panel plus a refuter. |
-| The pause signal | The event that lets the supervisor wake on signal, not on the clock, e.g. a file a stopped session writes on pause. |
-
-The ratification quorum is the only row tied to the frontier section — adopt the floor, the
-scope, the refuter, and the supervision model without it; it is the optional, least-proven
-layer on top.
-
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
----
-
-## When to adopt this
-
-Reach for this the moment you want agent work to continue **while you are not watching** — an
-overnight run, a batch you kick off and walk away from — and the number of concurrent sessions
-passes what you can hold by eye. Below that line, the present-lead
-[coordination chapter](./multi-agent-coordination.md) is lighter and enough; the
-floor, the permission scope, and the liveness taxonomy are overhead you don't need when you're
-sitting there.
+#### When it does not apply
 
 The floor is built for one operator's setup. A setting that needs least-privilege agent
 permissions, mandatory multi-reviewer sign-off or compliance gating needs containment these
 guards do not supply: read the threat model's
 [when it does not apply](../principles/careless-agent-threat-model.md#when-it-does-not-apply)
-before you rely on this chapter there.
+before relying on this chapter there.
 
-The core here is genuinely non-negotiable — the one place in this method where that word is
-literal, not emphasis. If you adopt nothing else: **a constitutional floor no amendment can
-breach** (with self-authorized merge and gate-skip inside it), **a per-session permission scope
-that pins the built-in file tools to the worktree and the shell to an allowlist**, **a
-refuter on every unattended diff because self-confirmed green is not proof**, and **liveness measured as progress, not presence,
-with a stop-at-a-safe-line default so nothing reaches the trunk unwatched.** With those four in
-place an unattended agent is safe to run against careless failure; without them it is a
-liability with a keyboard. They do not contain a deliberately hostile agent running as the
-same user: the [threat model](../principles/careless-agent-threat-model.md) names the routes left
-open.
-Everything else here — the event-driven wake, per-green promotion, and above all the
-self-evolving contract — is leverage you add once the core holds, never before it does.
+### Measure what the settings compose to
+
+A configuration handed to a session at launch is composed with whatever the harness already
+had, and the composition rule is a thing to measure rather than assume. Two findings, measured
+on the retired orchestrator and not re-measured since, both widened the sandbox beyond what the
+generated file read like.
+
+- **A child inherited the ambient allow store.** The permissions in the operator's own global
+  and project settings merged into the child's. The generated allowlist was a lower bound on
+  the grant, and a permission the operator added for interactive convenience became one every
+  unattended child held.
+- **Hooks supplied at spawn merged; they did not replace.** A child handed a settings file with
+  its own hooks got the union with the ambient hooks, not a substitution. The failure was
+  silent and read as a working sandbox.
+
+The retired system drew the consequence: express confinement as what is denied everywhere
+except here, because a deny survives a merge in a way an allowlist does not, and treat the
+allowlist as convenience. The enumerated deny was the half that carried the weight.
+
+A related property was measured once and is due a fresh measurement. An un-allowed call ought
+to be denied and let the session carry on, not hang. In the system this was measured on (Claude
+Code 2.1.220), it did: a headless session's un-allowed call was denied and execution continued.
+Those headless runs are retired, so the property is one to measure again on the harness in use,
+the more so because an earlier spawn transport in the same project silently dropped the
+permission mode that enforced it, and un-allowed calls hung on a prompt no one could answer
+until a timeout killed them.
+
+Today's sessions run under the harness's own permission settings and the project's guards; what
+those settings compose to has not been measured for this chapter.
+
+#### Why
+
+A configuration that reads as a sandbox and merges into a wider one fails without a sign, so
+its reach is known by probing it, not by reading it.
+
+#### What it gives up
+
+Each harness upgrade can change the composition rule, so a measurement dates, and the probe is
+repeated after each upgrade that matters.
+
+#### When it does not apply
+
+A session given no configuration of its own, running on the operator's settings as they stand,
+has nothing to compose; its reach is those settings.
+
+### Authorize on the in-process argument, never on an ambient channel
+
+When one component authorizes another, such as one step telling a land step that a session is
+cleared to land, the authorization is passed as an in-process argument, and not through an
+environment variable or a file the authorized party can also write. The reason is not that the
+forgery is reachable now. Reachability is a property of the current harness, and the design
+outlives it. Against a careless agent, an argument passed in process stays out of the callee's
+reach however the surrounding runtime changes, so it needs no re-checking when the harness
+does; a deliberate agent running as the same user is outside that claim, as the threat model
+says. This is the cheap version of the [perishable-claims](perishable-claims.md) problem:
+prefer a design whose safety does not depend on a measurement that can go stale.
+
+The retired orchestrator passed its merge authorization this way. In today's practice the lead
+runs the land itself and no step authorizes a session to land, so the idea stands as a
+recommendation with no instance in the practised system.
+
+The retired system also scoped one threat as unreachable rather than guarding it: a session
+exporting a gate-skip variable at run time. It could not, there: each shell call got a fresh
+shell, so an export did not survive to the next call, and the permission scope held no grant
+for the env-setting shape anyway. The one surface that could smuggle such a variable in was a
+prompt-rule fragment, which the floor scan already covered, so the hardening belonged at the
+contract's ratification, in a scan of its text, and not in run-time env-scrubbing wrappers.
+Knowing which threats are structurally impossible in a setup keeps guards from being built
+against ghosts. That scoped a threat as unreachable in that setup; the
+[threat model](../principles/careless-agent-threat-model.md#how-it-relates-to-the-constitutional-floor)
+scopes threats another way, leaving some reachable routes open on purpose and writing them down
+as known limits. The two are different kinds of scoping. The fresh-shell property has not been
+re-measured for today's sessions.
+
+#### Why
+
+An ambient channel is writable by whoever shares the environment, so an authorization carried
+on one is as strong as the current harness's walls, and those walls move.
+
+#### What it gives up
+
+An argument ties the authorizer and the authorized step into one process or one call, which a
+design split across processes has to arrange; a file or a variable is easier to wire.
+
+#### When it does not apply
+
+Where no authorization passes between components, as in today's practice, the rule has nothing
+to hold.
+
+---
+
+## Retired: the unattended orchestrator
+
+### The orchestrator and its unattended sessions
+
+The orchestrator described here is retired, and so are the unattended sessions it ran; the
+implementation map records them as not built. An orchestrator session fanned out up to about
+three child sessions at once, each in its own worktree on one work item, with opt-in refill as
+slots freed, and monitored them until the batch drained. Each child took its item, built it,
+tested it, and tried to land it with no human watching. The mechanisms did not assume that
+number, but they were exercised at single digits, not hundreds.
+
+#### Why it was built
+
+With a lead present, the lead was the safety system: it saw a bad diff, noticed a stalled agent
+and decided what merged. With the human away, each of those judgements had to be replaced by
+something built in, and four failure modes opened. An unattended agent could grant itself more
+than was meant, by any path that widened its own permissions. Self-confirmed green was the
+cheapest path, not proof. A hung agent looked exactly like a busy one. And the unattended path
+ended at the one step that was not to be automatic, the merge. The floor and the liveness rule
+above are what those failure modes left behind.
+
+#### The generated permission scope
+
+The generated permission scope is retired with the orchestrator. When the supervisor launched a
+child, it generated a settings file and handed it to the child at spawn: an allowlist of
+permitted shell shapes, plus an enumerated deny that pinned the built-in file tools inside the
+worktree. The harness enforced both, where its permission layer applied. The child had no way
+to edit outside its worktree with the built-in file tools, because they were denied everywhere
+else, and no way to run a command the allowlist did not name, because the harness refused it.
+That confinement covered the built-in file tools and the commands the allowlist named; the
+ambient merge measured above widened it, and its strength was the deny, not the allowlist.
+
+#### Supervision and reap-and-resume
+
+The supervisor is retired with the orchestrator. It polled cheap liveness signals on a slow
+cadence, sorted each session into a fixed set of states, handled the routine outcomes itself,
+and escalated the exceptions to the human. The operator looked at the fleet when it asked, not
+on a timer. Two refinements came out of confusion. A session paused for a decision was kept
+apart from one that had finished and was waiting for a human to merge, which was a success
+staged for review; folding the two together made the morning report misstate how the night
+went. And a session whose claim was gone with no merge and no handoff was escalated and not
+scored as a success, because treating that case as probably fine was how a silent failure got
+filed as a win.
+
+A stuck session was recovered by reap-and-resume, not by taking it over in place. The
+supervisor held no claim of its own, which kept the owner of each item unambiguous, so it
+killed the session, released the orphaned claim, removed the worktree, and resumed the
+committed branch in a fresh session with corrective context. That made one spawn rule carry the
+recovery: commit early and often. Only committed state could be resumed, and a session that
+hung before its first commit left an empty branch.
+
+The lesson that outlived the supervisor was the liveness rule above: a hung agent looked like a
+busy one.
+
+#### Under autonomy, a refuter is the floor under quality
+
+The orchestrator's review rule is retired with it. Every unattended change was disproved by an
+independent refuter before it landed: a read-only critic in a fresh context, prompted to assume
+the change was wrong until it found no flaw, that read the committed diff, ran the test suite
+itself, and returned a verdict of ship, ship with notes, or block, with its findings. The
+verdict was committed with the work.
+
+Independent review is not special to unattended runs. Today every land gets the declared checks
+and a review by an agent that did not write the change, its verdict recorded on the work item,
+as [session lifecycle](session-lifecycle.md) sets out.
+
+What the refuter taught still holds for that review: no diff is too small for it. In one
+autonomous batch, the one child that ran a real refuter surfaced a real defect, and the two
+that judged their diffs trivial and confirmed their own green shipped unrefuted. A silently
+weakened assertion is the trivial-looking change a refuter catches, so the small diff was where
+a discount did the most harm.
+
+#### Overnight rounds and the staging branch
+
+The overnight rounds are retired with the orchestrator. In them, sessions completed their work,
+passed their tests, committed, and then almost all paused at the merge, because merging any
+real source change to the trunk needed the human's authorization, which a session had no way to
+grant itself. Documentation-only changes flowed to a staging branch on their own; every change
+that touched real code or content completed to green and was staged as a branch for the human
+to merge. The supervisor, gated by the human, did the promotion from the staging branch to the
+trunk, and the sessions did not reach the trunk themselves.
+
+That was the default to stop at a safe line: a session committed, wrote a handoff and paused
+rather than reaching the trunk, and only an explicit, separately proven authorization let it
+merge unattended. A merge to everyone's branch was the action whose reach was too large to take
+unwatched, so it was the one held back for a human.
+
+#### What it gives up
+
+This part is mostly a record of a retired system. A reader wanting a recipe for supervising
+sessions with no one watching gets the lessons and an account of the machinery, not a design
+tested beyond single digits.
+
+#### When it does not apply
+
+None of these mechanisms runs in today's practice, where a lead is present and lands each
+change; they apply to a setup that runs sessions with no one watching, and there each one is a
+snapshot from a small fleet.
+
+### The self-evolving contract
+
+The self-evolving contract was retired with the orchestrator. It was built and ran one full
+cycle, a tightening, before that; its loosening path was not exercised.
+
+Each session ran from a contract: a data record of the tools it could call, its permission
+mode, its iteration caps and any standing prompt rules, handed in at spawn and meant to be
+tunable, even by agents, within the floor below it. After a batch drained, the incidents it
+produced, such as a session denied a tool it plausibly needed or a step that wedged, could
+teach the contract. A retro agent drafted amendments, and a perspective-diverse panel plus at
+least one refuter adjudicated each. The engine enforced an asymmetry.
+
+- **A tightening**, the contract getting stricter, could pass on a panel majority and go live
+  at once. Shortening the agent's own leash was safe to automate.
+- **A loosening**, a new grant, a broader mode or a higher cap, needed a unanimous panel and no
+  refutation, and even then was staged, not applied. A staged loosening took effect only after
+  it was proven in anger: shown to fix the incident it came from without regressing an earlier
+  one. A single refuter objection blocked a loosening, with no escalation path.
+- **The floor was checked before the panel voted.** A floor-touching amendment was rejected
+  before the vote, failing closed. That check read the amendment's text, so it was a tripwire:
+  it caught the literal floor-touching amendment. The quorum evolved the contract within the
+  floor. No programmatic writer kept the quorum from rewriting the floor itself, because the
+  floor had none. An amendment that granted what the floor forbade met this check first, and
+  past it the loosening path these bullets describe: the unanimous panel, the refuter's veto,
+  staging until proven in anger, and the human's veto afterwards.
+- **Every amendment was recorded with its provenance**, and any of them could be vetoed or
+  rolled back in one step. The human was told of a staged loosening, with the diff and the
+  incidents behind it, and could veto it; the human was not asked in advance. A veto after the
+  fact, with alerting, was the design, chosen so the loop could evolve itself rather than wait
+  on a human signature.
+
+The one cycle that ran was a tightening: an audit of the allowlist removed a grant no session
+needed (stashing uncommitted work, which a session that commits at every step does not use),
+and the amendment was ratified and committed as a record that the cycle ran. That was the whole
+of the executed evidence. The loosening path was built and wired and did not meet a real
+proposal. The loop was not the dominant cost of running the fleet either; the merge ceiling
+above was. The design's safety was to come from its construction, for what that construction
+covered: no loosening went live without being staged and proven first, and no programmatic
+writer could move the floor. The pre-vote floor check was a tripwire on top of that, catching
+the literal floor-touching amendment. Since the loosening half did not run, that construction
+was not tested against a real proposal.
+
+#### Why it was built
+
+The incidents a batch produced were evidence about what the contract should allow, and a loop
+that read them could tune the contract without a human drafting each change. The asymmetry was
+the reason it could run without one: a change that only shortened the agent's leash was safe to
+apply at once, and a change that lengthened it waited for proof.
+
+#### What it gives up
+
+A loop that amends its own contract puts a panel, a refuter and a staging path on every change
+to that contract, and its evidence was one tightening.
+
+#### When it does not apply
+
+With no contract for an agent to amend, as in today's practice, the loop has nothing to tune. A
+setup that adopts it adopts the floor and the holder of each arm first.
+
+---
+
+## What a project supplies
+
+Each of these comes from the project's own setup, which an agent can read with the prompt in
+[`start/overview.md`](../start/overview.md).
+
+| What a project supplies | What it is, and how to choose it |
+|---|---|
+| The floor and its holders | The prohibitions, fixed for every session, and for each arm the mechanism, tripwire, record or promise that holds it, said once, with "no holder today" where nothing does. |
+| The wake | The event that tells the lead or a session that something changed, such as a notice before a session's next write that the trunk moved, with a timer kept as the backstop. |
+| The merge authorization | Who may start a land: the lead, after the declared checks and the land review, with each lane handing its land back. |
+
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
+
+## Related
+
+- [Multi-agent coordination](multi-agent-coordination.md): a lead with helpers in one session,
+  and requests between sessions.
+- [Session lifecycle](session-lifecycle.md): the land, and the review every land gets.
+- [The threat model is careless agents](../principles/careless-agent-threat-model.md): the
+  layered position this chapter's floor follows, and the routes it leaves open.
+- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the three grades the
+  holder table uses.
+- [`implementations.md`](../implementations.md): what the tools build for this chapter, and
+  what they do not.
