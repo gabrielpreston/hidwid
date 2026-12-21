@@ -34,7 +34,9 @@ read "unclaimed", both write "claimed" on their own branches, and the conflict s
 at merge, after both did the work. And a stage changed on one branch is invisible to a
 sibling worktree reading its own checkout, which hands the same item out again. The parts
 below are the smallest set that answers all three while the backlog stays plain files a
-person can read, edit and diff.
+person can read, edit and diff. Four of them make it safe for concurrent sessions: one file
+per item, its state in the file's frontmatter, claims as exclusive-create refs, and one pure
+eligibility function. The rest is ergonomics on top of those four.
 
 hidwid-tools is one implementation of this method, as one command-line tool. What it does
 for this chapter is mapped in [`implementations.md`](../implementations.md).
@@ -63,7 +65,7 @@ deleted: it is the project's durable record of what was delivered and why. A sta
 through the tool, which runs the check for the current stage first, and the step to ready is
 the mark-ready step of [work-item refinement](work-item-curation.md), which re-derives every
 readiness condition. A stage edited by hand skips those checks, so no one edits a stage by
-hand. That rule is a promise; a guard that refuses raw writes to the items backs it as a
+hand. That rule is a promise; a guard that refuses raw writes to the items can back it as a
 tripwire against a careless edit.
 
 The ladder was reshaped more than once as real collisions surfaced, and it is what converged,
@@ -105,7 +107,9 @@ step change together or the revive step goes stale.
 
 ### When it does not apply
 
-A solo, single-stream backlog gains little from the file-per-item shape over a flat list,
+The shape pays when two or more agents or people work one repository at once and a shared
+index would conflict, or when work routinely spans sessions and needs a durable handoff that
+can be re-derived. A solo, single-stream backlog gains little from it over a flat list,
 though the decomposition check and the terminal archive are worth borrowing even then. A
 project whose items carry no stages has no ladder to keep.
 
@@ -127,12 +131,12 @@ Items live in one of two homes.
 In either home a claim is a ref local to the host that made it.
 
 In the project tree, a session that files a new item while working on something else does
-not wait for its own branch to land. The new item is committed on its own, with no code
-beside it, and reaches the trunk through the ordinary land under the merge lock, the same
-path every trunk write takes. The item stays on the session's branch as well, and when that
-branch lands git sees the same content and adds nothing twice. The route is for new work
-that is independent of the branch's code, and only when the merge lock can be had within the
-session; otherwise the item rides the branch to its land.
+not wait for its own branch to land. A newly filed item reaches the trunk on its own commit,
+under the merge-lock: it is committed alone, with no code beside it. The item stays on the
+session's branch as well, and when that branch lands git sees the same content and adds
+nothing twice. The route is for new work that is independent of the branch's code, and only
+when the merge-lock can be had within the session; otherwise the item rides the branch to its
+land.
 
 In the project tree, too, the trunk is the one branch where an in-progress stage is always
 wrong: that stage belongs on a working branch, so on the trunk a merge carried it there by
@@ -142,15 +146,15 @@ validator flags it for cleanup.
 ### Why it holds
 
 A shared board removes the cross-branch problems instead of working around them: there is one
-stage to read, and a new item is not lost with an abandoned branch. Sending a newly filed
-in-tree item through the ordinary land keeps every trunk write on one path, which closes off
-the race where a step was thought too small to need the lock.
+stage to read, and a new item is not lost with an abandoned branch. Taking the merge-lock
+even for a one-file commit keeps the discipline the same for every trunk write, so no write
+skips the lock on the grounds that it was too small to need it.
 
 ### What it gives up
 
 A board is one more repository to keep and back up, and a host that is not its writer waits
-on a request for every board change. An in-tree item filed on its own costs a land of its own,
-the wait for the lock included.
+on a request for every board change. An in-tree item filed on its own costs a commit and a
+wait for the merge-lock of its own.
 
 ### When it does not apply
 
@@ -174,7 +178,8 @@ made it, which is what liveness reads.
 A claim that outlives its session, through a crash, a killed terminal or an archived remote
 session, would block its item for good. A process id cannot always tell: under some supervised
 harnesses every worktree lock names the same long-lived supervisor, which always reads as
-alive. Liveness reads two signals for each session instead.
+alive. Liveness reads two signals for each session instead, both reliable on a single local
+filesystem.
 
 - **The session's id**, stamped into the claim's reflog when the claim is made, from a value
   the harness sets for each session. A claim made without one carries no stamp.
@@ -212,10 +217,10 @@ reclaiming a session that was only waiting.
 
 ### When it does not apply
 
-A version-control system without an atomic create-only primitive does not carry this claim
-model as written: it has to supply its own, verified before it is trusted, as
-[when this fits](../start/fit.md) says. A project where only one session ever runs at a time
-has no race to settle.
+The claim model assumes git's create-only ref update on a local filesystem. A different
+version-control system, or git reached over a network backend, has to supply its own atomic
+primitive, verified before it is trusted, as [when this fits](../start/fit.md) says. A
+project where only one session ever runs at a time has no race to settle.
 
 ## The dependency graph and eligibility
 
