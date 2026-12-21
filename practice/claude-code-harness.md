@@ -46,9 +46,8 @@ an external library of disciplines is adopted. It is drawn from a working implem
 for any project, and it is the chapter most tied to one kind of host: a harness with a permission
 allowlist matched against command text, installable hooks and a per-session log of tool calls.
 Claude Code is the reference host, and the harness behaviour named here is Claude Code's. Unless a
-claim names a date or a version, that behaviour was observed when the chapter was first written,
-with no version recorded, and has not been re-measured since; some claims below repeat the marker
-where it matters most. [Perishable claims](perishable-claims.md) says what such a marker is for.
+claim names a date or a version, it carries no recorded date or version and was not re-measured
+for this text; some claims below repeat the marker where it matters most. [Perishable claims](perishable-claims.md) says what such a marker is for.
 
 A project supplies its own values, such as its permission syntax, its hook directory and its gate;
 the section *What a project supplies* near the end collects them. What hidwid-tools, one
@@ -75,8 +74,8 @@ it.
 - **The permission matcher reads command text, not intent.** How an agent composes a shell
   command decides whether a pre-approved action prompts or runs, so commands are shaped to the
   matcher's unit, and each job goes to the tool with the least friction for it.
-- **A guard refuses one action at a time.** A guard that reads command text is defeated by the
-  same action spelled another way, so a refusal is treated as a stop.
+- **A guard refuses one action at a time.** A guard that reads command text can be defeated by
+  the same action spelled another way, so a refusal is treated as a stop.
 - **Local hooks are fragile, and their breakage is silent.** A hook an editor has unhooked
   enforces nothing while it looks installed. So hook installation repairs itself, drift is made
   visible, and behind the local copy, from one source, is the land's run of the checks, which
@@ -140,8 +139,8 @@ lets the call through when it cannot read the board.
 
 ### Why it holds
 
-A guard that reads command text refuses the literal and accidental case and is defeated by a
-command built another way, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+A guard that reads command text refuses the literal and accidental case and can be defeated
+by a command built another way, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
 says. It is a tripwire against literal and accidental damage, not a containment boundary against a
 deliberate agent, as [the threat model](../principles/careless-agent-threat-model.md) says. Re-running
 the refused effect in another spelling is the route such a guard does not hold.
@@ -223,8 +222,8 @@ version-control integration trips both (not re-measured).
 
 Either one disables the hooks while the repository still looks hooked. The defence is a small,
 idempotent installer that repairs both, re-pointing the hooks path and re-applying the bit, and
-runs on the natural reinstall step, the project's dependency install, so a fresh checkout or a
-routine reinstall heals it. Committing the hook files with their executable bit already set makes a fresh
+runs on a deliberate setup step every fresh checkout or reinstall takes, such as the dependency
+install, so a fresh checkout or a routine reinstall heals it. Committing the hook files with their executable bit already set makes a fresh
 checkout executable whatever the file-mode setting.
 
 ### Repair on a deliberate step; only warn on the shared one
