@@ -123,11 +123,6 @@ Each lane's fresh context holds one piece of work, and the lead holds the rest: 
 what they touch and what lands. The bar and the cap keep the cost of lanes below what they save,
 and the search for live targets keeps a lane from spending its run on a target that is gone.
 
-### What it gives up
-
-Every lane costs a dispatch and a review of what it returns, so a small piece of work pays the
-overhead of a lane. Lanes do not settle an overlap between themselves; it waits for the lead.
-
 ### When it does not apply
 
 Work that fits one context and one train of thought gains nothing from a split: the cap, the
@@ -175,16 +170,6 @@ general. Its portable rules:
 
 These rules are constraints, not capabilities: the constitution is what makes many agents safe
 to run against one repository at once.
-
-### What it gives up
-
-A lane does not fix what it finds outside its scope or in a protected file. The fix waits for the
-lead, which becomes the queue for every such change.
-
-### When it does not apply
-
-A read-only lane writes nothing, so the git, protected-file and scope rules have nothing to hold
-it to; the reporting and verification rules still apply to it.
 
 ## The prompt carries the context
 
@@ -235,16 +220,6 @@ have. This pairs with the constitution's git rule: one forbids the write, the ot
 
 A lane starts from its prompt and from whatever its harness delivers. The prompt is the part the
 lead controls, and a probe is what shows what the harness delivers.
-
-### What it gives up
-
-Each prompt is longer, and the lead spends its own context writing what a lane could have found.
-A rule delivered both ways is paid for twice until a probe shows it.
-
-### When it does not apply
-
-A harness that handed the lead's whole context to every agent it starts would leave little for
-the prompt to carry; even there, a probe is what shows it.
 
 ## A model per role
 
@@ -311,8 +286,7 @@ Design-heavy work is reviewed at two distinct points, not in one pass at the end
   together.
 
 Wave 1 is sized to the design, as
-[size the ceremony to the change](../principles/size-the-ceremony.md) sets out, and a mechanical
-sweep needs none. Wave 2 is not skipped: every land gets the land review that
+[size the ceremony to the change](../principles/size-the-ceremony.md) sets out. Wave 2 is not skipped: every land gets the land review that
 [session lifecycle](session-lifecycle.md) sets out. Reviewers are picked for a scope that
 overlaps the surface under change, not from a fixed list, and each finding they report gets one
 disposition, as review stances sets out.
@@ -323,15 +297,9 @@ Agreement among agents given the same prompt measures how legible the work is, n
 right; an agent trying to break it is what tests it. A bad contract is cheapest to change before
 anything is built on it.
 
-### What it gives up
-
-Each refuter and each wave is one more agent run, and a finding raised before building can hold
-up work that would have been fine.
-
 ### When it does not apply
 
-A single, fully specified task with no design to lock needs no first wave. The second, the land
-review, still runs.
+A mechanical sweep needs no first wave. The second, the land review, still runs.
 
 ## Isolation keyed on capability
 
@@ -391,8 +359,7 @@ the verb covers it.
 
 ### What it gives up
 
-Each isolated lane is a worktree to mint and later reap. A guard on the shared verbs that reads
-only the command's text is a tripwire, not a containment boundary, so the rule behind it is still
+A guard on the shared verbs that reads only the command's text is a tripwire, not a containment boundary, so the rule behind it is still
 a promise each lane keeps.
 
 ### When it does not apply
@@ -425,16 +392,6 @@ missed declaration let two items past and surfaced at the merge as an ordinary c
 The lock orders the lands; it does not read what each land changes, so two valid changes to one
 ordered surface pass it one after the other.
 
-### What it gives up
-
-Naming the seam does not close it. With the selector retired, nothing keeps two lanes off one
-single-author surface, and the collision surfaces at the land as an ordinary conflict.
-
-### When it does not apply
-
-A project with no single-author surfaces, or whose lanes never run at the same time, has no such
-seam.
-
 ## Integrating lane output
 
 Two integration modes, picked by whether the design is resolved:
@@ -463,15 +420,6 @@ otherwise. The stanza is a trail the lead's review can search.
 
 The validation pass is cheap enough to run on every lane's return, and it catches a lane that left
 its scope or broke the build before that work is merged with the rest.
-
-### What it gives up
-
-A failed probe sends the work back for another lane run, and the probe's three checks miss what
-the full gate alone catches.
-
-### When it does not apply
-
-A read-only lane returns a report with no diff to probe; the lead reads the report instead.
 
 ## Requests between sessions
 
@@ -527,16 +475,6 @@ converger stage in the script (pure fan-out averages noise, as the refuter secti
 agent types bound where a specialist brief is needed. A sweep that misses any one goes back to
 lanes the lead coordinates. A whole session is not switched into a maximum-parallelism mode by
 default: that removes the judgement per task that tells a fit for lanes from a fit for a workflow.
-
-### What it gives up
-
-The lead's synthesis is one context holding every report, so the fan-out cap and the word limits
-bound how much a sweep can cover at once.
-
-### When it does not apply
-
-Work with shared writes, or deep reasoning per item, does not fit the pattern; it goes to lanes the
-lead coordinates one piece at a time.
 
 ## What a project supplies
 
