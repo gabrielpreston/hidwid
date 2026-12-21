@@ -115,15 +115,6 @@ Two entries besides start still touch code.
   tail (claim, rename the branch, sync, baseline). Every landed change stays traceable to an
   item, and work that might evaporate is not filed too early.
 
-### What it gives up
-
-Every session pays a classification step, and a misrouted question pays the open ceremony late,
-when it turns into work.
-
-### When it does not apply
-
-A project whose sessions all start the same kind of work has nothing to route.
-
 ## The open ceremony: no code before the ready-check
 
 When the router lands on the start of new work, the session runs an ordered ceremony under one
@@ -171,10 +162,6 @@ The steps, abstracted:
 The ceremony is front-loaded on purpose: every expensive mistake (the wrong item, a dirty
 baseline, colliding scope, an unresolved design) is cheaper to catch here than after code exists.
 
-### What it gives up
-
-A small change waits for the whole ready-check before its first line of code.
-
 ### When it does not apply
 
 The ceremony serves the start of new work. Resume, meta-work, a one-off and ad-hoc work enter by
@@ -205,17 +192,6 @@ pre-check, the first step of the close. A failure the session sees is the sessio
   trunk. What belongs in a unit test and what in an end-to-end check is the engineering
   companion's; this chapter fixes only that a seen failure is owned.
 
-### What it gives up
-
-The session runs the suite at open and again before the close, beside the land's own run, and it
-inherits failures it did not cause.
-
-### When it does not apply
-
-A project whose full suite is too slow to run at open runs its cheap checks there and leaves the
-full run to the pre-check and the land. The baseline then proves less, and a failure seen later is
-harder to attribute.
-
 ## Ship or pause
 
 A close is one of two shapes, chosen before the rest. Here *ship* means finish and land, as
@@ -235,15 +211,6 @@ signal that nobody holds the item, so a fresh session can adopt it cleanly (resu
 durable note is the contract, and anything uncommitted is lost on adopt, so the session commits
 before it pauses.
 
-### What it gives up
-
-A paused branch's trunk keeps moving while nobody holds it, so the session that adopts it syncs
-first and may meet conflicts.
-
-### When it does not apply
-
-Work that finishes inside one session does not pause.
-
 ## The land criterion is the gate
 
 The question "is this finished enough to land?" has one answer, narrower than instinct suggests:
@@ -259,18 +226,11 @@ bundled in; the surface is sliced as its own item, and the first half lands gree
 read at the release boundary, not at every land, so that every session does not pay for a property
 only the release needs.
 
+### When it does not apply
+
 The one exception is a commit that is destructive on its own, not one that is merely incomplete.
 That branch is held, and the durable handoff note says so, so the next session knows the hold is
 deliberate rather than forgotten.
-
-### What it gives up
-
-Coherence waits for the release boundary, so the project needs a release step that reads it;
-without one, nothing does.
-
-### When it does not apply
-
-Where users see the trunk itself, the trunk is the release, and coherence is read at every land.
 
 ## Follow-ups and findings
 
@@ -289,11 +249,6 @@ The rule is cheap to back mechanically: the validator prints a non-blocking nudg
 follow-up bullet that names no filed id. Non-blocking is right, because the bullet is often real
 provenance for something already filed, and a hard refusal would teach people to stop writing the
 section, which loses the provenance too.
-
-### What it gives up
-
-Each follow-up costs an item filed before the parent closes, including ones that turn out not to
-matter.
 
 ### When it does not apply
 
@@ -317,16 +272,6 @@ told to break it, can catch the rest: in one release, two defects passed the aut
 and the fresh reviewer caught them. A separate pass on how the code is
 factored, sized to the diff, stays optional and advisory; if it changes the tree, the checks run
 again.
-
-### What it gives up
-
-Each land costs one more agent run, a docs edit included, and a skipped review leaves no trace
-beyond the land message's own word.
-
-### When it does not apply
-
-Where a human reads every diff before it merges, that read is the review; and the review never
-stands in for the declared checks, which run whatever its verdict.
 
 ## The close order
 
@@ -356,22 +301,14 @@ On a ship, the close runs in one order, and the land is its last step.
 Closing the item before the lock keeps the trunk from ever holding an item in progress, and the
 lock is held across the whole land, since a lock dropped mid-land brings back the race it exists
 to prevent. The land publishes the trunk, and no session pushes it by hand, except to finish a
-land that moved the trunk and failed to publish, with the operator's approval. A guard that reads
-the command's text holds that rule, so it is a tripwire: a push that names no branch passes the
-guard, and a session's credential can still push the trunk directly.
+land that moved the trunk and failed to publish for a reason other than a moved remote, with the
+operator's approval. A guard that reads the command's text holds that rule, so it is a tripwire:
+a push that names no branch passes the guard, and a session's credential can still push the
+trunk directly.
 
 The land is the commitment. Before it, a failure is the previous session's problem; after it, the
 failure is the trunk's, and every later session inherits it. That asymmetry is why the gate guards
 the land in particular.
-
-### What it gives up
-
-The lock is held for the whole land, so a slow land makes every other session wait.
-
-### When it does not apply
-
-A repository where one session runs at a time needs no lock, but the order still holds: the item
-is closed on the branch before the land.
 
 ## Auto-chaining, no longer practised
 

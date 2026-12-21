@@ -77,15 +77,6 @@ refuses, and points at adopting the existing branch instead; a branch checked ou
 worktree cannot be renamed onto in any case. The rest of this chapter is correct only if each
 item maps to exactly one branch.
 
-### What it gives up
-
-A branch's name stops matching the item's title once the item is re-titled, so a reader
-matches the two by the id.
-
-### When it does not apply
-
-A project whose items are never re-titled, or that names branches by id alone, meets no fork.
-
 ## Sync: take the trunk in as a merge commit
 
 Sync merges the trunk into the session's branch, and always makes a merge commit, even when
@@ -128,10 +119,6 @@ in-progress if the merge knocked it off. A trunk-side step that pushes the other
 a leaked in-progress stage on the trunk to ready, works on the same field in the opposite
 direction, and the two stay separate steps.
 
-### What it gives up
-
-History carries a merge commit for every sync, which makes it longer to read than a linear one.
-
 ### When it does not apply
 
 A project that does not serialize its lands can drop the merge commit and rebase or
@@ -148,16 +135,6 @@ conflicted entry remains, so a half-resolved tree is not committed by accident. 
 merge with git's default message and with the bypass signal set (see the last idea below).
 Splitting it out of sync lets the clean path and the hand-resolved path end in one commit step,
 so the two produce the same kind of commit.
-
-### What it gives up
-
-A conflicted sync ends in a separate step the session has to run, and until it does the merge
-stays open and the next sync refuses to start.
-
-### When it does not apply
-
-Where syncs rarely conflict and conflicts are committed with git's own commit, the split adds
-a step and saves little; refusing a half-resolved tree is still worth keeping.
 
 ## The merge-lock: one land at a time
 
@@ -210,14 +187,13 @@ now.
 
 ### What it gives up
 
-Lands queue: a slow land holds every other session at the lock. A takeover on a timeout can let
-a second holder in while a slow first one still runs, which is why that takeover is loud.
+A takeover on a timeout can let a second holder in while a slow first one still runs, which is
+why that takeover is loud.
 
 ### When it does not apply
 
 The lock does not reach across machines or a network file system, so hosts that share a trunk
-meet at the remote's fast-forward push, as above. A repository where one session runs at a
-time has no window to serialize.
+meet at the remote's fast-forward push, as above.
 
 ## The land: fast-forward only, graded from the trunk
 
@@ -254,8 +230,7 @@ run on a trunk already known to be stale. It saves time and enforces nothing.
 
 ### What it gives up
 
-A stale trunk costs a sync and a second land, and on a busy trunk a session can be refused more
-than once in a row.
+A stale trunk costs a refused land, then a sync and a second land.
 
 ### When it does not apply
 
@@ -322,13 +297,13 @@ A worktree is removed only when all four hold. Reaping checks each before it rem
 
 ### What it gives up
 
-A session leaves the bulk sweep to the operator or the dedicated tool, so litter waits for them,
-and stranded worktrees stay until a human decides.
+Stranded worktrees are flagged and stay until a human decides to discard their unmerged
+commits.
 
 ### When it does not apply
 
-A single session that removes its own finished worktree with a plain removal needs no reaper;
-the data-loss guards are still worth checking by hand.
+For a single linear worktree reaping is more machinery than needed, though its data-loss
+guards are still worth borrowing.
 
 ## The stash stack is shared
 
@@ -371,14 +346,8 @@ out, which makes the caller read the stash list.
 
 ### What it gives up
 
-Parking work takes a commit or a diff file instead of one command. A deny on the bare form reads
-the command's text alone, so it is a tripwire, and the rule stays a promise each session keeps
+A deny on the bare form reads the command's text alone, so it is a tripwire, and the rule stays a promise each session keeps
 beyond it.
-
-### When it does not apply
-
-A repository with one worktree and one session has one user of the stack, and the hazard is that
-user's own.
 
 ## The bypass for automated merges
 
@@ -406,10 +375,6 @@ states openly. The signal relaxes only the local commit hooks, for merges alread
 
 A merge commit made by the automated steps is not re-checked by the local hooks; whatever they
 would catch on the merge result alone waits for the land's grading.
-
-### When it does not apply
-
-A repository with no local commit hooks has nothing to bypass.
 
 ## What a project supplies
 
