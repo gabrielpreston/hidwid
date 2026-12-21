@@ -371,12 +371,14 @@ application's top-level wiring, a sequential migration chain or an initial-state
 branches adding entries to the same migration list are each valid; merged, they may introduce
 duplicate indices or lost steps that the lock cannot detect.
 
-Two checks still run in the implementation this chapter draws on, read on 2026-12-21. Work items declare the single-author surfaces they will touch, and marking an item
-ready requires that declaration; it may be empty, and some kinds of item, such as a parent item,
-are exempt. An advisory drift report warns when the trunk's incoming commits and a branch's own
-changes both touch a file on the tools' list of single-author surfaces; it refuses nothing and
-never exits non-zero. The declaration's limit stands: it is written by whoever files the item and
-can be wrong or missing.
+Two checks still run in the implementation this chapter draws on, read on 2026-12-21. Work items
+declare the single-author surfaces they will touch, and marking an item ready requires that
+declaration, or a declared write scope in its place; the declaration may be empty, and a parent
+item of the gate or umbrella kind, a planning item and an item declared to deliver nothing are
+exempt. An advisory drift report warns when the trunk's incoming commits and a branch's own changes
+both touch the same single-author surface, as a fixed list in the tools maps paths to surfaces; it
+refuses nothing and never exits non-zero. The declaration's limit stands: it is written by whoever
+files the item and can be wrong or missing.
 
 A declaration-based batch selector, retired with the headless orchestrator, once used those
 declarations: a batch query handed out a concurrent batch with at most one item per declared

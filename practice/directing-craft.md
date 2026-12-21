@@ -200,9 +200,9 @@ default it was gated behind can relax. Until that flip:
   however complete the machinery around it was.
 - **The refuter is the standing substitute for the review the director is not doing.** The director
   does not read every diff before it lands, and every land gets the land review that
-  [session lifecycle](session-lifecycle.md) sets out: an independent, read-only critic in a fresh
-  context, prompted to disprove rather than confirm. That review is required infrastructure, not
-  optional polish. Concurring opinions are not a refuter.
+  [session lifecycle](session-lifecycle.md) sets out: an independent critic in a fresh
+  context that writes only scratch, prompted to disprove rather than confirm. That review is
+  required infrastructure, not optional polish. Concurring opinions are not a refuter.
   Agreement among agents is weak evidence; only an agent trying to break the result counts as
   scrutiny. The full mechanism is in [bounded autonomy](bounded-autonomy.md).
 - **Verify against the artifact, never the account.** Any prior agent's written summary (a work
@@ -305,7 +305,7 @@ neither, is redirected rather than punished, and honesty stays the cheaper path.
 | The rigor categories | Work classes whose altitude defaults to the drawing board (such as invariants, safety gates, persistence, the authority of autonomy, design). |
 | The proven-in-anger event | The dated event at which a mechanism graduates to trusted: a named real-world trial, recorded with its date. |
 | The safe default | The conservative behaviour that holds until graduation (such as a session that does not merge, and pauses at a safe line). |
-| The refuter | The independent critic with a disprove stance: a read-only reviewer in a fresh context, prompted to break the diff. |
+| The refuter | The independent critic with a disprove stance: a reviewer in a fresh context that writes only scratch, prompted to break the diff. |
 | The dispatch fence | The scope clause on dispatched work (such as a declared write scope, its own branch, and no land). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
