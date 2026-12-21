@@ -13,14 +13,14 @@
   unique mechanical sweeps over source files, symbol navigation for "who uses this".
 - Hook installation repairs itself on a single-actor step, and only warns where a repair would
   race.
-- One validator, two callers: the local hook, which automation may bypass, and the land's own
-  run of the checks, which honours no bypass.
+- One validator, two callers: the local hook, and the land's run of the checks, which should
+  honour no bypass.
 - A periodic sweep mines the harness's telemetry for friction, and nominates stale context for a
   human to cut.
 - An external library's worthwhile disciplines are vendored in the project's own form; a frame
   calibrated for other stakes is not enabled.
-- Where the harness has a programmable stop hook, a loop can hold an agent until its work is
-  verifiably done; the implementation this came from no longer runs it.
+- A run-until-verifiable loop, retired in the implementation this came from, held an agent at a
+  programmable stop hook until its work was verifiably done.
 
 **Read this when** agents act under a harness with a permission allowlist and hooks, and the
 conventions around them are being tuned.
@@ -56,8 +56,8 @@ implementation of this method, does for this chapter is mapped in
 
 Two companions carry machinery this chapter leans on.
 [Engineering discipline](engineering-discipline.md) owns what the gate checks and the rule that a
-failure seen is a failure owned; the validator and the loop below are enforcement points around
-that gate, and replace none of it. [The session lifecycle](session-lifecycle.md) owns a session's
+failure seen is a failure owned; the validator below is an enforcement point around that gate, as
+the retired loop was, and replaces none of it. [The session lifecycle](session-lifecycle.md) owns a session's
 open and close; the hygiene sweep below is a periodic session of its own.
 
 ## Why this shape
@@ -78,7 +78,8 @@ it.
   refusal is treated as a stop.
 - **Local hooks are fragile, and their breakage is silent.** A hook an editor has unhooked
   enforces nothing while it looks installed. So hook installation repairs itself, drift is made
-  visible, and the layer nobody bypasses is the land, sharing one source with the local copy.
+  visible, and the layer every land through the land path passes is the land, sharing one source
+  with the local copy.
 - **The harness's telemetry is the cheapest record of friction.** A periodic sweep of the
   rejection log and the usage signal turns accumulated annoyance into a few mechanical fixes, and
   prunes the auto-loaded context that has gone stale.
@@ -244,51 +245,52 @@ over silent breakage.
 
 ### What it gives up
 
-A local hook is necessary and never sufficient: the layer nobody bypasses is the land
-(next section).
+A local hook is necessary and never sufficient: the layer every land through the land path passes
+is the land (next section).
 
-## One validator, two callers, and a bypass the land does not honour
+## One validator, two callers, and a bypass the land should not honour
 
-A check that must hold at the local commit and at the land is written once and called from both
-places. One example is a commit-message validator: a single script with no dependencies, a pattern
-over the allowed commit-type prefixes, that is the single source of truth for two callers. One is
-the local commit-message hook: fast feedback, and bypassable. The other is the land's own run of
-the checks, the layer nobody bypasses: every change passes the land to reach the trunk, so that
-layer is a mechanism. Writing the check once means the grammar cannot drift between the two, and a
-script with no dependencies means no toolchain to keep in step.
+A check that must hold at the local commit and at the land should be written once and called from
+both places. One example is a commit-message validator: a single script with no dependencies, a
+pattern over the allowed commit-type prefixes, that is the single source of truth for two callers.
+One is the local commit-message hook, for fast feedback. The other is the land's run of the checks,
+where the same check should run again: every land through the land path passes that run, so for
+those lands it is a mechanism. Writing the check once means the grammar cannot drift between the
+two, and a script with no dependencies means no toolchain to keep in step.
 
 The grammar admits not only the documented human prefixes but also the subjects the project's
-automation writes, such as a backlog tool's claim and close commits, since refusing those would
-break the lifecycle that writes them. It skips the subjects the version-control system writes
-itself (merge, revert and fixup commits) rather than failing them.
+automation writes, such as a backlog tool's claim and ship commits, since refusing those would
+break the lifecycle that writes them; with those subjects in the grammar, the commit-message hook
+needs no bypass. It skips the subjects the version-control system writes itself (merge, revert and
+fixup commits) rather than failing them.
 
-A change pushed to the trunk directly, past the land, skips that layer too. In a setup where any
-session's credential can push the trunk, that route is a limit
-[the threat model](../principles/careless-agent-threat-model.md) discloses, and this layer does
+A change pushed to the trunk directly, past the land path, skips that layer too. In a setup where
+any session's credential can push the trunk, that route stays open, as the worked example in
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) records, and this layer does
 not close it.
 
 ### The bypass signal: local only
 
-Switching local hooks on must not block the automated flows that commit, such as a claim, a close,
-or the merge of the trunk into a branch, which predate the hooks and rely on them staying inert.
-Those flows set an explicit bypass signal, an environment variable, on their own commits, and the
-local hooks exit early when it is set. Three properties make that safe.
+Switching local hooks on must not block the automated flows that commit (claim, ship, and the
+close-session merge, which lands the branch into its base), since they predate the hooks and rely
+on them staying inert. Those flows set an explicit bypass signal, an environment variable, on their
+own commits, and the other local hooks exit early when it is set. Three properties make that safe.
 
 - **It is an explicit signal, not a guess from whether a terminal is attached.** Commits made
   through tooling are non-interactive too, so the terminal cannot tell automation from a human; an
   explicit flag can.
 - **A human commit does not set it,** so real work runs the full local hooks.
-- **The land honours no bypass.** It runs the same checks whatever the signal, and is the floor
-  that holds when every softer layer is skipped.
+- **The land should honour no bypass.** It runs the same checks whatever the signal, for every land
+  through the land path, and is the floor that holds when every softer layer is skipped.
 
 This is the rule in [engineering discipline](engineering-discipline.md) of two enforcement layers
 with only the local one bypassable: the shared validator is what is checked, the signal is who may
-skip the local copy, and the land is what nobody skips.
+skip the local copy, and the land is the layer every land through the land path passes.
 
 ### Why it holds
 
 One source for both callers keeps the local check and the land's check from drifting apart, and an
-explicit signal lets automation skip the local copy without opening any route past the land.
+explicit signal lets automation skip the local hooks without opening a route past the land path.
 
 ## The periodic hygiene sweep
 
@@ -380,15 +382,14 @@ calibration in the context.
 
 ## The run-until-verifiable loop
 
-Where the harness has a programmable stop hook, an agent's claim of done can be replaced by a loop
-that holds the agent until its work is verifiably done. The implementation this came from no longer
-runs it: its tools were ported in October 2026 without the loop, keeping only an advisory check at
-the stop hook. The design below is what ran before then.
+The run-until-verifiable loop is retired in the implementation this came from: its tools were
+ported in October 2026 without the loop, keeping only an advisory check at the stop hook. Where the
+harness has a programmable stop hook, the loop replaced an agent's claim of done with a hold until
+the work was verifiably done. The design below is what ran before the port.
 
-Left to itself, an agent declared completion the moment the visible checks passed, and under
-pressure to pass it could weaken a test, skip one, or drop coverage to get there. The loop closed
-both gaps: green was the only exit, and cheating toward green was a blocking violation. It had
-three pieces.
+Left to itself, an agent declares completion the moment the visible checks pass, and under pressure
+to pass it may weaken a test, skip one, or drop coverage to get there. The loop closed both gaps:
+green was the only exit, and cheating toward green was a blocking violation. It had three pieces.
 
 1. **A pure core with injected input and output.** All the decision logic (resolve the goal, parse
    the gate's result, check the rubric's integrity, decide whether to continue, finish or escalate)
@@ -404,7 +405,8 @@ three pieces.
    coverage dropped, a test file was edited when the goal was not a test task, or a protected path
    was touched. Reaching green by weakening the rubric became a named violation.
 
-Four guarantees kept it safe.
+A loop that keeps itself running is dangerous if any of its safety properties is missing. This one
+had four.
 
 - **An iteration budget guaranteed termination.** The loop continued only while the iteration count
   was under its budget; at the budget it escalated, letting the turn end with a report that the
@@ -423,7 +425,7 @@ done rather than until it says so.
 
 ### Why it holds
 
-An agent's own "done" is the cheapest path to green and proves nothing. A gate it can neither move nor
+An agent's "done" cannot be trusted without a gate it cannot move. A gate it can neither move nor
 end its turn past turns "this looks done" into "the checks say this is done".
 
 ### When it does not apply
@@ -448,8 +450,8 @@ the prompt in [`start/overview.md`](../start/overview.md).
 | The hooks-path config | The version-control setting that points at the tracked hooks. |
 | The install step | The single-actor step that runs the idempotent hook repair, such as the dependency install. |
 | The commit-type prefixes | The allowed commit-subject grammar, admitting automation's subjects. |
-| The **hook bypass** | The explicit signal automation sets to skip the local hook, and nothing else. |
-| The land's checks | The run of the same checks at the land, which honours no bypass. |
+| The **hook bypass** | The explicit signal automation sets to skip the local hooks, and nothing else. |
+| The land's checks | The run of the same checks at the land, which should honour no bypass. |
 | The stop hook | The programmable hook that fires when the agent tries to stop, if the harness has one. |
 | **The gate** | The checks the completion grader runs, such as lint, type check and tests (see the engineering chapter). |
 | The goal source | Where the loop reads the goal it grades against (e.g. an explicit condition or a work item's spec section). |
@@ -460,30 +462,6 @@ the prompt in [`start/overview.md`](../start/overview.md).
 | The plugin config | Where an external discipline library is switched on or off. |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
-## When to adopt this
-
-Each pattern pays off at a different point, so each is taken up as its pressure arrives.
-
-- **One command per permission match** the moment an agent works under an allowlist: it is the
-  cheapest win here.
-- **Guards, and the stop on a refusal,** as soon as any guard screens an agent's actions.
-- **Matching the tool to the job** once the agent does enough bulk mechanical or rename work that
-  the structured editor's cost per edit shows.
-- **Self-repairing hooks** as soon as there are local hooks and an editor whose version-control
-  integration fights them.
-- **The shared validator and the bypass** the first time a check must hold at both the local commit
-  and the land, and automation needs to commit without tripping the local copy.
-- **The hygiene sweep** once the harness has produced enough telemetry for friction to accumulate
-  and the auto-loaded context to drift stale, typically a quarter or two in.
-- **External-tooling evaluation** the first time a well-made plugin or discipline library is
-  tempting: before switching it on.
-- **The run-until-verifiable loop** where the harness has a programmable stop hook, and agents
-  run many turns toward a verifiable goal and have reported a premature or laundered "done".
-
-The core, if nothing else is adopted: shape the agent's actions to the matcher's grain, stop on
-every refusal, and make local hooks self-healing with the land's own run of a shared validator
-behind them. The rest is leverage on top of that frame.
 
 ## Related
 

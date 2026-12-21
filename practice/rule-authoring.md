@@ -1,8 +1,8 @@
-# Rule authoring: evidence it, form it, harden it, write it down whole
+# Rule authoring: evidence it, form it, harden it, write down its reason
 
 > **In one line.** A rule earns its place by preventing a named, real failure, by taking the form
 > its failure responds to, and, when it is correct and still skipped, by being hardened against the
-> excuse the moment produces; it is written so the next reader can check all three.
+> excuse the moment produces; it is written down with the reason it exists.
 
 **TL;DR**
 - Evidence: a new rule names the observed failure it prevents, falsifiable by "did that actually
@@ -11,8 +11,7 @@
   failure (a positive recipe fits); a prohibition backfires on a shaping failure.
 - Hardening: a correct rule that still gets skipped earns a table of its excuses against reality,
   kept for the rules skipped in fact.
-- Shape: a rule is written as the rule, why it exists with its dated incident, and when it does
-  not apply, each claim with a citation the next reader can check.
+- Shape: a rule is written as the rule and why it exists, with its dated incident.
 - The thread: a standing rule costs a re-read every turn, so each step makes that cost buy
   something real.
 
@@ -35,15 +34,15 @@ Every resident rule is re-read every turn, the per-turn context tax
 [cost hygiene](cost-hygiene.md) measures, so a rule that does not pull its weight is standing cost,
 never neutral. A rule earns that cost back in four ways, one section each: it prevents a real
 failure, it is shaped for the kind of failure it targets, it is hardened if it is right and still
-skipped, and it is written down in a shape the next reader can check. The form section also
+skipped, and it is written down with the reason it exists. The form section also
 explains the method's own split: the engineering gates are prohibitions and the anti-slop chapters
 are recipes, by design.
 
 Where it points at a concrete rubric, the chapter borrows the
 [prose anti-slop](../domains/prose-anti-slop.md) chapter's rubric of failure modes; otherwise a
-project supplies nothing, since the chapter is judgement, not configuration. What hidwid-tools,
-one implementation of this method, does for this chapter is mapped in
-[`implementations.md`](../implementations.md).
+project supplies nothing, since the chapter is judgement, not configuration.
+[`implementations.md`](../implementations.md) records that hidwid-tools, one implementation of this
+method, does not implement this chapter.
 
 ## Why this shape
 
@@ -239,11 +238,9 @@ cannot be simulated ahead of time.
 
 ## The shape a rule is written in
 
-A rule is written in a fixed shape: the rule itself, stated so it can be checked; why it exists,
-with the incident behind it and that incident's date; and when it does not apply. Each claim the
-rule leans on carries a citation the next reader can check, such as a file, a work item or a dated
-incident. The four pages in `principles/` follow the same shape, with a section for what the idea
-gives up and one for when it does not apply.
+A rule is written as two parts: the rule itself, and why it exists, with the incident behind it and
+that incident's date. The incident is cited so the citation can be checked, by a work item's id or a
+ruling's.
 
 ### Why it holds
 
@@ -263,26 +260,9 @@ link during the adapt pass [`start/overview.md`](../start/overview.md) describes
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
-## When to adopt this
-
-- **Evidence** the moment a rule set is big enough to feel like overhead: the unevidenced rules are
-  why it does, and the gate is what stops the next one from landing.
-- **Form** the first time a "don't do X" rule reads as sound and changes nothing: the sign that X is
-  a shaping failure that needed a recipe.
-- **Hardening** the first time the same rule is being written a second time because the first was
-  ignored: that repetition is the signal to harden, not to restate.
-- **The shape** from the first rule written, since it is what lets a later reader check the other
-  three.
-
-The thread under all four is the tax: a rule is a standing cost every turn, so each step makes sure
-that cost buys something, a real failure prevented, in a form that works, hardened only where
-hardening is owed, and written so its reasons survive.
-
 ## Related
 
 - [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the three grades a rule is
   held by.
 - [Cost hygiene](cost-hygiene.md): the per-turn tax a resident rule pays.
 - [Prose anti-slop](../domains/prose-anti-slop.md): the recipe family in practice.
-- [Size the ceremony to the change](../principles/size-the-ceremony.md): a rule set that is itself
-  written in this shape.

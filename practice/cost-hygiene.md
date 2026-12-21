@@ -12,7 +12,7 @@
   three different values, and a way to retract an entry so the ledger cannot drift toward
   "everything ran".
 - A flat log is the floor; richer monitoring waits for a measured trigger.
-- A ceiling on shared usage, set by the human, sizes how many agents run at once.
+- A ceiling on shared usage, set by the human, caps how many agents run at once.
 - A budget on each always-loaded surface, and a ceiling over all of them, keep the standing context
   from creeping.
 - Path-scoped rules load only when a matching file is read: a third mode between resident and read
@@ -261,7 +261,7 @@ a trend that is logged can be read before it becomes friction.
 
 Money per session is one cost. The other is a shared usage limit that every session draws on, such
 as a weekly allowance on the harness's subscription. The human sets a ceiling on that usage, and
-the lead sizes how many agents run in parallel to it, and starts no new agent once usage nears the
+the lead caps how many agents run at once under it, and starts no new agent once usage nears the
 ceiling. In the system this chapter draws on, a hook prints where usage stands at the start of each
 session, so the lead reads the figure rather than guessing it. The hook only prints: nothing refuses
 a new agent past the ceiling, so the ceiling is a promise the lead keeps. How many agents a team
@@ -271,8 +271,7 @@ that the shared limit is one of its inputs.
 ### Why it holds
 
 A shared allowance is spent by every session that draws on it, and part of it may be meant for
-other work. A burst of parallel agents can spend it before anyone sees the total, and a ceiling the
-human sets keeps that spend inside what the human chose.
+other work; a ceiling the human sets keeps that spend inside what the human chose.
 
 ## Budget every standing surface, and cap the total
 
@@ -371,13 +370,12 @@ Two enforcement points, deliberately different in force.
   non-blocking notice when one is over budget. Non-blocking is the point: a blocking budget check
   invites workarounds, and a visible signal at the moment the operator is orienting creates the right
   incentive without becoming a gate to route around.
-- **A shed paired with the add** is the structural counterpart, enforced when an entry is written.
-  Before a new standing entry is written, the writer checks whether an existing one is now stale or
-  redundant, and removes it in the same change: the add does not ship without the shed. While the
+- **A close-ceremony shed** is the structural counterpart: enforcement at write time, paired with
+  the add. Two rules hold. Before a new standing entry is written, an existing one that is now stale
+  or redundant is removed in the same change: the add does not ship without the shed. While the
   index warning fires, index lines are de-listed (the files stay) before a new entry is admitted,
   and a file is archived, to a dated archive file and never a rolling one, only when it is wrong or
-  retired. The shed is a deliberate act of the writer, never an automatic one, and it is paired with
-  the add wherever the add happens.
+  retired. The shed is a deliberate human act, never an automatic one.
 
 The warning is the signal anyone can see; the paired shed is the structural gate; together they
 keep the surface bounded.
@@ -473,21 +471,6 @@ the project's scripts, with the prompt in [`start/overview.md`](../start/overvie
 | The escalation trigger | The measured per-session cost threshold for moving from a flat log to live monitoring. |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
-## When to adopt this
-
-The cost half pays off the moment a claim about what a way of working costs is to be tested with
-evidence rather than asserted, which is as soon as there are more than a couple of sessions and
-any practice about how to run them. The context half pays off the moment a standing surface is read
-into every session and more than one person, or one model over time, edits it. The usage ceiling
-pays off the moment several agents draw on one shared allowance.
-
-The core, if nothing else is adopted: one shared capture point every exit routes through,
-attribution from the most authoritative source still alive at capture time, a matrix that makes
-every gap in capture explicit, and, on the context side, a budget per auto-loaded surface with a
-shed paired to every add. Those four make cost falsifiable and context bounded. The prompt-cache
-rules, the effort floor and the value ledger are leverage on top, adopted as the measured data shows
-they are needed.
 
 ## Related
 
