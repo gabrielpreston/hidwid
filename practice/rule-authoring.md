@@ -113,17 +113,6 @@ not manufacture a green to point at.
 The tax is paid every turn whether or not the rule prevents anything, so the one question that
 separates a rule from a preference is whether its absence cost something.
 
-### What it gives up
-
-A real problem nobody has yet hit waits for its first incident before a rule may name it, and the
-empirical pass costs a fresh agent's run.
-
-### When it does not apply
-
-The gate is for standing rules, the ones re-read every turn. A note loaded for one task, or a
-preference kept outside the standing set, costs no tax every turn and does not need an incident
-behind it.
-
 ## Form: match the rule's form to its failure
 
 A rule constrains in one of two ways: it forbids the wrong output ("don't do X") or it specifies the
@@ -204,16 +193,6 @@ prohibition because it was the faster sentence to write.
 A prohibition is enough where the right move is known and the failure is leaving it out; where no
 single right output exists, only a description of the right one moves the behaviour.
 
-### What it gives up
-
-A recipe is longer than the prohibition it replaces, and the classification is a judgement of its
-own, which can be wrong.
-
-### When it does not apply
-
-A discipline failure, where the correct step is known, keeps its plain prohibition; the recipe is
-for the shaping case.
-
 ## Hardening: harden the rule the excuse skips
 
 The third failure is the subtlest: a rule that is evidenced and correctly formed and still gets
@@ -250,10 +229,6 @@ recipe for the reader's behaviour rather than a louder prohibition.
 A rule that is right and still skipped loses to the excuse at the moment of the skip, so the
 answer is placed where that excuse is met, in its own words.
 
-### What it gives up
-
-A hardened rule is longer, and its table is paid for every turn the rule is loaded.
-
 ### When it does not apply
 
 Hardening is for the rules skipped in fact. Hardening every rule this way is weight without cause,
@@ -268,22 +243,13 @@ A rule is written in a fixed shape: the rule itself, stated so it can be checked
 with the incident behind it and that incident's date; and when it does not apply. Each claim the
 rule leans on carries a citation the next reader can check, such as a file, a work item or a dated
 incident. The four pages in `principles/` follow the same shape, with a section for what the idea
-gives up and one for when it does not apply, and so does each idea in this chapter.
+gives up and one for when it does not apply.
 
 ### Why it holds
 
 The shape carries the evidence gate's citation with the rule, so the gate's question, whether the
 cited failure happened, stays answerable after the author has moved on, and a reader can tell
 whether the rule's premise still holds.
-
-### What it gives up
-
-Every rule carries its reasons and citations, so it is longer than the bare rule, and each of its
-lines is read every turn it is loaded.
-
-### When it does not apply
-
-A one-off instruction for a single task, never kept as a standing rule, needs no shape.
 
 ## What a project supplies
 

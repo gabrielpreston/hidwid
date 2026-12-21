@@ -131,13 +131,7 @@ path call it safely.
 
 ### What it gives up
 
-The record for a session killed hard is lost, and a session that exits by a path not yet wired
-leaves no record until the matrix shows the gap.
-
-### When it does not apply
-
-A project that runs a session or two, with no claim about which work is expensive, has no
-hypothesis for the record to test, and the capture point is overhead until it does.
+The record of a session killed hard is lost: the documented limit the matrix records.
 
 ## Attribution from the most authoritative source still alive
 
@@ -166,16 +160,6 @@ A session that closes nothing correctly leaves the attribution empty.
 The source most likely to be right is the one most likely to be gone by capture time, so the chain
 asks the most authoritative source still alive and falls back explicitly, rather than assuming the
 obvious source outlives the work.
-
-### What it gives up
-
-The chain is three lookups to keep working rather than one, and the last of them can match the
-wrong item if two closed items ever share a branch name.
-
-### When it does not apply
-
-A project whose close step keeps the claim until after capture has its one source alive at capture
-time, and needs no chain.
 
 ## The value ledger: what the spend produced
 
@@ -236,16 +220,6 @@ Cost alone cannot say whether a ceremony is worth what it costs. A value recorde
 pass ends, by the lead, with absence, zero and suppression kept apart, lets a human prune a
 ceremony on evidence.
 
-### What it gives up
-
-Every reviewed session pays a field the lead has to emit at the right moment, and the
-suppression reasons are a vocabulary to keep.
-
-### When it does not apply
-
-A project that runs no review, critic or refuter passes has nothing to record, and one that never
-prunes a ceremony has no use for the prune signal.
-
 ## Read the log, and escalate on a measured trigger
 
 The log is append-only, one JSON record per line, kept at a location that survives short-lived
@@ -283,16 +257,6 @@ widening on its own. A periodic query with a rolling average, not a look after e
 The record already in hand is the cheapest evidence for whether more instrumentation is needed, and
 a trend that is logged can be read before it becomes friction.
 
-### What it gives up
-
-A flat log answers questions after the fact: a session that runs away is seen at its end, not while
-it runs.
-
-### When it does not apply
-
-A setup that already runs live cost monitoring for other reasons can read it directly, and a
-project whose merges are rare or fast has no window to watch.
-
 ## A ceiling on shared usage
 
 Money per session is one cost. The other is a shared usage limit that every session draws on, such
@@ -309,15 +273,6 @@ that the shared limit is one of its inputs.
 A shared allowance is spent by every session that draws on it, and part of it may be meant for
 other work. A burst of parallel agents can spend it before anyone sees the total, and a ceiling the
 human sets keeps that spend inside what the human chose.
-
-### What it gives up
-
-Work queues behind the ceiling, so a backlog that could run in parallel takes longer to clear.
-
-### When it does not apply
-
-A setup with no shared limit, paying only for what it uses, or one that runs one agent at a time,
-has no ceiling to size against; the cost record above still applies.
 
 ## Budget every standing surface, and cap the total
 
@@ -380,16 +335,6 @@ it. The session-start warning checks the total beside each file: one script, one
 A budget turns silent growth into a visible number at the moment it happens, and the total's
 ceiling closes the gap that budgets per file leave open.
 
-### What it gives up
-
-A budget is a picked number, and picking it is a judgement that can be wrong both ways; each warning
-also costs a look, even when the right answer is to leave the file alone.
-
-### When it does not apply
-
-A project whose standing context is a single short file, edited by one person, can see its size by
-reading it, and needs no budget.
-
 ## Path-scope the situational rules
 
 The budget and the ceiling bound the always-loaded surface's size; path-scoping changes its
@@ -418,16 +363,6 @@ path-scoped.
 The resident set can then shrink to the rules that cross every surface, without exiling the
 situational ones to a directory nobody reads.
 
-### What it gives up
-
-A path-scoped rule is absent from any session that never reads a matching file, including one that
-should have followed it while editing the surface by another route.
-
-### When it does not apply
-
-A harness with no conditional loading has the two other modes alone, and a rule that must hold
-whatever file is open stays resident.
-
 ## Warn at orientation; shed with the add
 
 Two enforcement points, deliberately different in force.
@@ -444,9 +379,8 @@ Two enforcement points, deliberately different in force.
   retired. The shed is a deliberate act of the writer, never an automatic one, and it is paired with
   the add wherever the add happens.
 
-The warning is the signal anyone can see; the paired shed is the structural gate. Neither holds the
-line alone, since the warning can be ignored and the shed fires only when someone adds, but
-together they keep the surface bounded.
+The warning is the signal anyone can see; the paired shed is the structural gate; together they
+keep the surface bounded.
 
 ### A load-on-demand catalog needs its own check
 
@@ -469,13 +403,8 @@ visible warning plus a shed tied to the add keeps the line with neither cost.
 
 ### What it gives up
 
-Every add costs a look at the existing entries, and the warning is ignorable, so the line holds only
-as well as the writers keep the pairing.
-
-### When it does not apply
-
-A standing set that nobody adds to needs no paired shed, and a project with no curated index has no
-de-list to make.
+Neither enforcement point holds the line alone: the warning can be ignored, and the shed fires only
+when someone adds.
 
 ## Mid-session: the cache, compaction, effort and bulk output
 
@@ -519,16 +448,6 @@ These disciplines govern the live context of a running session rather than the s
 
 The lead's live context is paid for on every turn, so anything that re-reads it, bloats it or
 reasons at the wrong level of effort multiplies across the rest of the session.
-
-### What it gives up
-
-Fixing the tools and model at session start means a session that needs a new tool mid-way either
-pays the re-read or restarts, and compacting at named points costs the session the detail it drops.
-
-### When it does not apply
-
-A harness with no prompt cache, no compaction verb or no effort dial has nothing here to manage, and
-a short session that ends before its context grows needs none of it.
 
 ## What a project supplies
 

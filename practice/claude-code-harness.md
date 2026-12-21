@@ -17,8 +17,8 @@
   run of the checks, which honours no bypass.
 - A periodic sweep mines the harness's telemetry for friction, and nominates stale context for a
   human to cut.
-- An external discipline library is vendored in the project's own form where its ceremony
-  contradicts the project's method.
+- An external library's worthwhile disciplines are vendored in the project's own form; a frame
+  calibrated for other stakes is not enabled.
 - Where the harness has a programmable stop hook, a loop can hold an agent until its work is
   verifiably done; the implementation this came from no longer runs it.
 
@@ -120,17 +120,6 @@ An agent cannot dismiss a prompt fluidly, so each spurious prompt is a stall, an
 value leaks away one chained command at a time. Shaping each action to the matcher's unit keeps
 pre-approved work from stalling.
 
-### What it gives up
-
-Sequential steps take a call each, so a workflow a chain would run in one call spends several.
-
-### When it does not apply
-
-A harness that runs with no allowlist, or one that matches each part of a compound command on its
-own, has no spurious prompt to avoid. And the convention shapes an action before anything has
-refused it. It is no route around a refusal: an action that a deny rule or a guard refused is not
-re-spelled to pass, as the next section sets out.
-
 ## Guards, and a refusal as a stop
 
 A guard screens one action of an agent before it runs and can refuse it, and a guard that reads
@@ -213,17 +202,6 @@ The harness's default is tuned for the targeted edit, and a project rule overrid
 it was not tuned for. A batch substitution without a uniqueness check is safe only because the gate
 runs after it.
 
-### What it gives up
-
-The batch substitution trades the editor's refusal at each edit for one check afterwards, so a bad
-substitution is caught at the gate run, after every file was written.
-
-### When it does not apply
-
-A structural change, or a target a search cannot show to be unique, stays with the structured
-editor or the language server. A project with no language server falls back to text search, read
-with its collisions in mind.
-
 ## Self-repairing hook installation
 
 Local enforcement hooks reinstall themselves and make their own breakage visible, because a hook
@@ -266,14 +244,8 @@ over silent breakage.
 
 ### What it gives up
 
-A worktree whose hooks drift mid-run stays broken until someone runs the repair step; the warning
-says so and fixes nothing.
-
-### When it does not apply
-
-A repository with one worktree, and no editor that rewrites its settings, has no race to avoid and
-can repair wherever it likes. Either way a local hook is necessary and never sufficient: the layer
-nobody bypasses is the land (next section).
+A local hook is necessary and never sufficient: the layer nobody bypasses is the land
+(next section).
 
 ## One validator, two callers, and a bypass the land does not honour
 
@@ -318,16 +290,6 @@ skip the local copy, and the land is what nobody skips.
 One source for both callers keeps the local check and the land's check from drifting apart, and an
 explicit signal lets automation skip the local copy without opening any route past the land.
 
-### What it gives up
-
-The local layer is weaker than it looks: anything that sets the bypass signal skips it, and the
-land is left to catch what it would have caught.
-
-### When it does not apply
-
-A project whose checks all run at the land has one caller and nothing to share, and a project with
-no automation that commits needs no bypass.
-
 ## The periodic hygiene sweep
 
 The harness's own telemetry is mined on a cadence, to turn accumulated friction into a few
@@ -369,16 +331,6 @@ permission deny globs, a rule-file edit or two, a handful of pruned stale entrie
 The friction an agent meets is already recorded, so reading the record is cheaper than guessing.
 The pattern rule and the human cut keep the sweep from chasing noise or deleting a rule that
 matters.
-
-### What it gives up
-
-The friction between sweeps is paid in full until the next one, and each staleness candidate waits
-for a human to read it.
-
-### When it does not apply
-
-A harness that keeps no per-session log of tool calls gives the sweep nothing to read, and a
-project with a few standing rules can read them all by hand.
 
 ## Vendor an external library's disciplines; do not enable its frame
 
@@ -425,16 +377,6 @@ The adoption is four steps, in order.
 An external tool's defaults encode its author's stakes, and the project's calibration is the one
 its own method was built on. Adopting the disciplines and leaving the ceremony keeps one
 calibration in the context.
-
-### What it gives up
-
-The vendored copy no longer follows the library's updates, so each later improvement upstream is a
-fresh triage.
-
-### When it does not apply
-
-A library whose calibration already matches the project's, with no ceremony that contradicts its
-method, can be enabled whole: it leaves no conflicting gate to suppress.
 
 ## The run-until-verifiable loop
 
@@ -484,16 +426,10 @@ done rather than until it says so.
 An agent's own "done" is the cheapest path to green and proves nothing. A gate it can neither move nor
 end its turn past turns "this looks done" into "the checks say this is done".
 
-### What it gives up
-
-Each turn the loop holds costs a full gate run, and a goal that cannot go green spends the whole
-iteration budget before it escalates.
-
 ### When it does not apply
 
 It needs a harness with a programmable stop hook, and it is the mechanism here most tied to the
-host. Work whose goal no fixed rubric can grade, such as a design question, gives the loop nothing
-to hold it to.
+host.
 
 ## What a project supplies
 
