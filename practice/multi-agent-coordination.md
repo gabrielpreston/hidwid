@@ -10,7 +10,7 @@
 - **One constitution, inherited by every lane.** A role brief stacks on top of it.
 - **Context goes into the prompt, and its delivery is measured.** An obligation is worded against what an agent can do and what reaches it, never against a type name.
 - **A model per role.** Each role's default tier is named in its definition. Reasoning effort is a second lever, and at the bottom of its range an agent declines the task while reporting success.
-- **A refuter beats agreement.** Lanes that concur are not evidence; one agent told to disprove is.
+- **A refuter beats agreement.** Lanes that concur, given the same prompt, are not evidence; one agent told to disprove is.
 - **Isolation is necessary and not sufficient.** A lane that holds a shell needs its own worktree, and a worktree still shares the repository database.
 - **A request between sessions carries an id**, and is answered with a result the sender can check.
 
@@ -44,7 +44,8 @@ context and several run at once. Naive fan-out brings failures of its own, and t
 buy the parallelism without them.
 
 1. **Cost scales with the number of lanes.** Five agents cost about 5 times one. The fix is a
-   bar for splitting work and a small cap on how many lanes run.
+   bar for splitting work and a small cap on how many lanes run, exceeded only for a deliberate
+   reason.
 2. **Lanes duplicate work or collide.** Two lanes editing one file, or both re-deriving the same
    starting context, waste the parallelism. The fix: the lead changes shared files first,
    declares each lane's write scope, and puts the task context in the prompt, so no lane
@@ -63,7 +64,7 @@ to dispatch and how to take the work back.
 
 The lead dispatches the work and lands it; each lane does one piece and reports back. Lanes are
 independent: each works in its own worktree, on its own branch and inside its own write scope,
-and sends what it has to the lead rather than to other lanes. The lead is the arbiter, not a
+and reports what it has to the lead. The lead is the arbiter, not a
 relay for every exchange.
 
 A bar decides when work is split across several lanes:
@@ -346,7 +347,7 @@ lesson had already shipped as prose once and the incident above was its recurren
 
 The worktree contains a lane's private state, and the capability table says which lanes have
 state worth containing. The shared half is reached from inside any worktree, so a guard on
-the verb covers it.
+the verb is the mitigation.
 
 ### What it gives up
 
@@ -355,8 +356,8 @@ boundary, so the rule behind it is still a promise each lane keeps.
 
 ### When it does not apply
 
-A read-only probe with no shell, or a lane reviewing the lead's uncommitted work, gains nothing
-from a worktree, as the table says.
+For a read-only probe with no shell the table makes a worktree optional, and for a lane reviewing
+the lead's uncommitted work it is inapplicable, since an isolated worktree cannot see a dirty tree.
 
 ## Single-author surfaces, the seam the merge-lock leaves
 
@@ -370,13 +371,18 @@ application's top-level wiring, a sequential migration chain or an initial-state
 branches adding entries to the same migration list are each valid; merged, they may introduce
 duplicate indices or lost steps that the lock cannot detect.
 
-A declaration-based batch selector was the defence while the headless orchestrator ran, and it
-was retired with that orchestrator; the current tools have no batch selector. Work items declared
-the single-author surfaces they would touch, a batch query handed out a concurrent batch with at
-most one item per declared surface, and items in one batch carried no declared mutual
-`conflict-with` links. Its limit was named at the time: the declaration was written by whoever
-filed the item and could be wrong or missing, the selector enforced only what was declared, and a
-missed declaration let two items past and surfaced at the merge as an ordinary conflict.
+Two checks still run in the implementation this chapter draws on, read on 2026-12-21. Work items declare the single-author surfaces they will touch, and marking an item
+ready requires that declaration; it may be empty, and some kinds of item, such as a parent item,
+are exempt. An advisory drift report warns when the trunk's incoming commits and a branch's own
+changes both touch a file on the tools' list of single-author surfaces; it refuses nothing and
+never exits non-zero. The declaration's limit stands: it is written by whoever files the item and
+can be wrong or missing.
+
+A declaration-based batch selector, retired with the headless orchestrator, once used those
+declarations: a batch query handed out a concurrent batch with at most one item per declared
+surface, and items in one batch carried no declared mutual `conflict-with` links. The selector
+enforced only what was declared, so a missed declaration let two items past, and the collision
+surfaced at the merge as an ordinary conflict. The current tools have no batch selector.
 
 ### Why it holds
 

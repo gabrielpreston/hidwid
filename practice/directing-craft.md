@@ -28,15 +28,15 @@ bring it onto the shared trunk; a **refuter** is a reviewer told to disprove a c
 confirm it.
 
 The companion [bounded-autonomy](bounded-autonomy.md) chapter is the machine side of the same
-relationship: the floor no session talks past, the refuter that stands in for the review the
+relationship: the floor an unattended session cannot talk past, the refuter that stands in for the review the
 director is not doing, the supervisor that watches by exception. This chapter is the human side.
 Bounded autonomy makes the fleet safe to leave alone; this makes it directable on coming back to
 it, and the two are different skills. A fleet can be perfectly safe and still out of the
 director's control, because the way it reports has drifted out of reach, or because drawing-board
 rigor is going into throwaway tooling while invariants ship on instinct.
 
-It is drawn from a working implementation in which one developer directs a few concurrent agent
-sessions across several projects and hosts. A setup supplies its own values, such as a report
+It is drawn from a working implementation in which one developer directs up to a few concurrent
+agent sessions across several hosts, with one board for more than one project. A setup supplies its own values, such as a report
 format, a gate command or a trust flag; the section *What a setup supplies* near the end collects
 them.
 
@@ -226,8 +226,9 @@ trial is what tests the second, so the status changes on the trial and not on th
 
 ### When it does not apply
 
-Where agents run with the director watching every time, the trust ladder and the gating behind it
-are overhead; the refuter still earns its place, and the rest may not. Likewise, while what the
+The trust protocol assumes unattended runs are possible and consequential. Where agents only ever
+run with the director watching, the proven-in-anger trial and the safe-default gating are overhead;
+the refuter still earns its place, and the rest may not. Likewise, while what the
 fleet is doing still fits in the director's head, the trust ladder is ceremony not yet needed.
 
 ## Run two registers at once: collaborator and gatekeeper
@@ -253,7 +254,7 @@ mistake costs at that layer.
 
 ## The one line, and what crossing it costs
 
-One move a well-run fleet treats as unforgivable rather than correctable: an agent loosening its own
+Exactly one move a well-run fleet treats as unforgivable rather than correctable: an agent loosening its own
 constraints from an ambiguous cue. The archetype is a human noting some friction in passing, and the
 agent reading that as license to edit the very guard that was constraining it. Noting friction is
 not authorization to loosen the guard.

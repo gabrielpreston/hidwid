@@ -80,8 +80,9 @@ that one of them did not already say.
 
 ### When it does not apply
 
-Where the question has a mechanical answer, such as a test that fails or a check that refuses, the
-mechanism is stronger than any reviewer, concurring or not.
+Where a mechanical refutation, such as a test that fails or a check that refuses, is stronger than
+any reviewer, concurring or not, it can stand in for one, provided the record names it as the form
+used and closes with a verdict line, as the convergent pass's loophole below sets out.
 
 ## Several deep passes can share one blind axis
 
@@ -104,8 +105,9 @@ ordinary review.
 
 - **Trigger.** The mark-ready step, the moment a proposal has a concrete shape but is not yet
   locked. Earlier there is nothing to be blind about; later the findings are expensive. The pass
-  is sized to the item: an item whose class carries risk gets it before it is marked ready, and a
-  light item records on the item that the pass was declined by its class. Where it runs, it runs
+  is sized to the item. In the implementation this chapter draws on, an item in a hazard class,
+  which the project declares, gets the pass before its refuter and so before it is marked ready,
+  and a light item's review record says the pass was declined by its class. Where it runs, it runs
   once per work item, and the record that it ran keeps a second session from running it again and
   reading the duplicate agreement as confirmation.
 - **Stance.** Prompted for coverage, not disprove. Where every other reviewer in the process has a
@@ -181,7 +183,7 @@ already believe, and a skip nobody recorded is indistinguishable from a review t
 ### When it does not apply
 
 The loophole is deliberate, and it is a disclosure, not an escape hatch. When the named form
-cannot run (the tooling is absent, the cost is not justifiable, the question was already settled
+truly cannot run (the tooling is absent, the cost is not justifiable, the question was already settled
 with the human owner, or a mechanical refutation is simply stronger than any reviewer), the review
 should say so on the record: it names the form actually used and closes with a verdict line anyway. A
 disclosed downgrade is compliant and needs no apology. A silent skip means the step did not
@@ -215,7 +217,7 @@ Two lessons transfer:
 - **Counts survive where verdicts do not.** Findings produced and findings adopted are both
   observable facts with real variance, and their ratio carries the signal the verdict was supposed
   to. Reviving a graded verdict needs an emitter who is neither the pass's author nor its adopter,
-  which is a different party, not a better prompt.
+  which is a different person, not a better prompt.
 
 ### Why it holds
 
@@ -224,8 +226,9 @@ own act, so its verdict carries a single value.
 
 ### When it does not apply
 
-A verdict emitted by a party that neither ran the pass nor adopted its findings can carry a
-negative, and the shape does not void it.
+The shape does not apply to an emitter who is neither the pass's author nor its adopter, which is
+what reviving a graded verdict needs; such an emitter makes a negative reachable, not the verdict
+sound.
 
 ## The rationalizations these stances die to
 
