@@ -114,9 +114,7 @@ first pass has since changed.
 
 ### What it gives up
 
-Each item costs a real fraction of a session before anyone builds it, and a hazard-class item
-costs two review passes in sequence, one waiting on the other. The hold keeps a second refiner
-off an item even when the first has stalled, until the hold is released.
+Each item costs a real fraction of a session before anyone builds it.
 
 ### When it does not apply
 
@@ -146,16 +144,6 @@ The two costs are unequal. A refiner who abstains costs one grooming session wit
 refiner who proceeds past doubt costs a design that looks finished, passes every structural
 check, and is found wrong only after someone has built on it.
 
-### What it gives up
-
-Abstaining hands work back to the operator, and an item can sit unrefined while it waits. A
-refiner that abstains too readily turns refinement into a queue for the operator.
-
-### When it does not apply
-
-Where the intent is adequate and the scope resolves, abstaining is a missed step: the exit is
-for doubt, not for difficulty.
-
 ## The four claim types a constructed spec gets wrong
 
 When a spec is attacked, the refiner's own or another's, four shapes carry most of the
@@ -177,15 +165,10 @@ judgement into a step.
 
 ### What it gives up
 
-A named list draws attention to what it names. One honest caveat, measured: a directed fresh
+One honest caveat, measured: a directed fresh
 look found set-membership errors in every cell it probed without being handed this list. So the
 table is a cross-reference that makes an attack cheaper to start, not a guarantee that working
 it is enough.
-
-### When it does not apply
-
-A spec that makes no factual claim about the code, such as a pure wording change, has little
-for the four types to catch.
 
 ## Run the census before writing the mechanism
 
@@ -218,17 +201,6 @@ Review grades a mechanism against itself, and the census grades it against the c
 for. Run first, the census costs one command and can save the build; run last, it finds the
 mismatch after the work is done.
 
-### What it gives up
-
-The census is run before the spec is settled, so a refiner pays for a measurement on every
-mechanism proposed, the ones later dropped included. A population that cannot be counted
-cheaply delays the spec.
-
-### When it does not apply
-
-A spec that proposes no mechanism for a population, such as a new feature with no existing
-cases, has no census to run.
-
 ## The failure-case floor, for projects that keep one
 
 A project whose changes have properties that have to refuse or hold, such as a guard or a check
@@ -247,16 +219,9 @@ A test that still passes with its fix reverted was not testing the fix, as
 [measurement discipline](measurement-discipline.md) puts it. Reverting the fix and watching the
 test fail is the cheap proof that the test reaches the property.
 
-### What it gives up
-
-Each row costs a test and a revert at close, and an item can be built and then wait at its close
-for a probe. The floor proves the tests it names, not that its list of properties is complete.
-
 ### When it does not apply
 
-Most projects need no floor: a change with no property that has to refuse, such as a docs edit
-or a new screen, has nothing to revert against. It is an idea for gate-like projects, where a
-property that silently stops refusing is the failure that matters.
+A floor is for gate-like projects, which is why it is an optional idea here.
 
 ## The conditions for ready
 
