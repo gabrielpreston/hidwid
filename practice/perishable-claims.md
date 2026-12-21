@@ -132,8 +132,8 @@ inferred later by someone reading it cold.
 
 ### Why it holds
 
-History is not an obligation, but it looks like one once it ages, and only the person writing a
-section knows which of the two it is.
+History is not an obligation, but it looks like one once it ages, and the person writing a
+section is the one who knows which of the two it is.
 
 ## The two honest discharges
 
