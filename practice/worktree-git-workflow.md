@@ -24,9 +24,9 @@ Terms used here: the **trunk** is the shared branch sessions sync from and land 
 **gate** is the set of checks a change must pass to land, declared once and read from the
 trunk; to **land** a change is to bring it onto the trunk under the merge-lock; the
 **merge-lock** is the single-holder lock that lets one land run at a time; a **pre-check** is
-a session's own run of the gate before it lands, which predicts the land's verdict; **reaping**
-is reclaiming what dead or finished sessions left behind; the **operator** is the one human who
-owns the project.
+a session's own early run of the gate before it lands, which can pass while the land fails and
+does not replace the land; **reaping** is reclaiming what dead or finished sessions left behind;
+the **operator** is the one human who owns the project.
 
 This chapter covers how the branches of many concurrent sessions converge: the sync, the
 lock and the land, and the reaping that cleans up after them. It is project-agnostic method
@@ -170,8 +170,8 @@ Two sessions in the window at once race: the second either fails and retries, or
 collide on a shared structure, as above.
 
 The window is split in two. Before taking the lock, the session syncs the trunk in and runs the
-gate as a pre-check, and a change that touches platform-specific code is tested on the second
-platform before each land, as [engineering discipline](engineering-discipline.md) sets out.
+gate as a pre-check, and, in a project that runs on more than one platform, the tests of the
+parts a change touches run on the second platform before each land.
 Under the lock, the land grades the exact commit, fast-forwards the trunk or refuses, and
 publishes the trunk to the shared remote. Then the session releases the lock, after a refusal
 too. If the trunk moved, the session releases the lock, syncs again and lands again.
@@ -188,15 +188,16 @@ Three ideas hold the lock together.
   run from the wrong checkout does not unlock another session's land. Reading and writing the
   lock's record is itself atomic, so of two sessions taking the lock at the same moment, one
   wins.
-- **Stale by a timeout, or when its worktree is gone.** A lock may be taken over only when its
-  holder's worktree has vanished, or when it is older than the stale timeout (60 minutes by
-  default), sized generously over the longest land. The timeout is the recovery from a crashed
-  holder. Taking over a lock whose worktree still exists prints a warning naming the holder and
-  its age, because if that session is still landing, the takeover is a bug and has to be seen.
-  The case of a vanished worktree is silent.
-- **An unreadable lock counts as held.** A missing or unparseable time on the lock reads as
-  live, never as stale. Taking over on a parse error would bring back the race the lock exists
-  to prevent.
+- **Stale by a timeout, a dead holder or a vanished worktree.** A lock may be taken over only
+  when its holder's worktree has vanished, when the liveness check calls its holder dead, or when
+  it is older than the stale timeout (60 minutes by default), sized generously over the longest
+  land. The timeout is the recovery from a crashed holder the liveness check cannot see. Taking
+  over on the timeout prints a warning naming the holder and its age, because if that session is
+  still landing, the takeover is a bug and has to be seen. A dead holder gets a plain notice, and
+  the case of a vanished worktree is silent.
+- **An unreadable time does not age a lock.** A missing or unparseable time on the lock never
+  makes a lock stale by age. Taking over on a parse error would bring back the race the lock
+  exists to prevent.
 
 The obvious liveness test for a holder, whether its claim ref still points at its branch's
 head, was wrong, and was a real bug. In the companion backlog a claim ref points at the commit
@@ -239,7 +240,7 @@ own and runs the checks the trunk declares, at the tools release the trunk pins,
 comes from neither the session's checkout nor a check list the branch chose; this is
 [the gate is the product](../principles/gate-is-the-product.md)'s "a branch never grades
 itself". The branch's own check code still runs, so a reviewer reads edits to it. The session's
-pre-check predicts this verdict and does not replace it.
+pre-check is an early run that can pass while the land fails, and it does not replace the land.
 
 The fast-forward rule takes no bypass. Every legitimate case already fast-forwards: a reconcile
 that keeps one side (`-s ours`), or a merge resolved by hand out of band, already makes the trunk an
@@ -424,7 +425,7 @@ prompt describes.
 | The four operations | Its names for sync, finalize, the merge-lock and reaping. |
 | Where the lock lives | A place every worktree of the repository sees, such as a directory inside the shared git database. |
 | The worktree directory | The directory the worktrees live under, which reaping reads. |
-| The bypass signal | The environment variable the commit hooks honour as "skip me". |
+| The bypass signal | The environment variable that tells the commit hooks to skip themselves. |
 | The stale timeout | The age at which a held merge-lock may be taken over (60 minutes by default); size it over the longest land. |
 | The liveness timeout | Separate from the stale timeout: how stale a session's heartbeat may be before the liveness check calls its owner dead. The backlog chapter states its default. |
 | The grace window | How long reaping spares a new worktree that has not claimed yet (15 minutes by default). |
@@ -445,4 +446,3 @@ the liveness check. Every chapter's decisions, gathered in one place, are in
   itself.
 - [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the grades this
   chapter gives its guards.
-- [Engineering discipline](engineering-discipline.md): the second-platform test before a land.

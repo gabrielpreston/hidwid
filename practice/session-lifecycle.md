@@ -27,9 +27,10 @@ Terms used here: a **session** is one person or agent doing one piece of work, f
 close; the **trunk** is the shared branch sessions sync from and land on; the **gate** is the
 set of checks a change must pass to land, declared once and read from the trunk; to **land** a
 change is to bring it onto the trunk under the **merge-lock**, the single-holder lock that lets
-one land run at a time; a **pre-check** is a session's own run of the gate, which predicts the
-land's verdict; the **lead** is the agent session that dispatches other agents and runs the
-lands; the **operator** is the one human who owns the project and its design decisions.
+one land run at a time; a **pre-check** is a session's own early run of the gate, which can pass
+while the land fails and does not replace the land; the **lead** is the agent session that
+dispatches other agents and runs the lands; the **operator** is the one human who owns the
+project and its design decisions.
 
 This chapter covers a session in time: how it opens, what it proves before touching code, and
 how it closes. It is project-agnostic method drawn from a working implementation. A project
@@ -193,9 +194,9 @@ pre-check, the first step of the close. A failure the session sees is the sessio
   defines what the gate checks and the standing invariants it defends.
 - **The pre-check runs first at the close.** Every later step (the review, the record of what
   landed, the land) assumes a green tree, so the session checks before anything else.
-- **The land's run is the verdict.** The session's pre-check predicts the land's verdict and does
-  not replace it: the land grades the exact commit with the checks the trunk declares, as the
-  [worktree companion](worktree-git-workflow.md) sets out.
+- **The land's run is the verdict.** The session's pre-check is an early run that can pass while
+  the land fails, and it does not replace the land: the land grades the exact commit with the
+  checks the trunk declares, as the [worktree companion](worktree-git-workflow.md) sets out.
 - **Ownership is transitive.** A failing check met anywhere (at the baseline, mid-session or at the
   close) is this session's to resolve, whoever caused it. There are three responses, one per
   failure: fix it; capture it as a tracked work item, with the failing assertion, the actual and
@@ -332,8 +333,8 @@ stands in for the declared checks, which run whatever its verdict.
 On a ship, the close runs in one order, and the land is its last step.
 
 1. **The pre-check.** Everything is committed, the trunk is synced in, and the gate runs (above).
-   A change that touches platform-specific code is tested on the second platform before the land,
-   as [engineering discipline](engineering-discipline.md) sets out.
+   In a project that runs on more than one platform, the tests of the parts a change touches run
+   on the second platform before each land.
 2. **The land review** (above).
 3. **Record what landed:** release notes for users if anything is user-visible (the project's
    rubric decides), and a one-line changelog entry regardless.
@@ -354,9 +355,10 @@ On a ship, the close runs in one order, and the land is its last step.
 
 Closing the item before the lock keeps the trunk from ever holding an item in progress, and the
 lock is held across the whole land, since a lock dropped mid-land brings back the race it exists
-to prevent. No session pushes the trunk by hand: the land publishes it. A guard that reads the
-command's text holds that rule, so it is a tripwire: a push that names no branch passes the guard,
-and a session's credential can still push the trunk directly.
+to prevent. The land publishes the trunk, and no session pushes it by hand, except to finish a
+land that moved the trunk and failed to publish, with the operator's approval. A guard that reads
+the command's text holds that rule, so it is a tripwire: a push that names no branch passes the
+guard, and a session's credential can still push the trunk directly.
 
 The land is the commitment. Before it, a failure is the previous session's problem; after it, the
 failure is the trunk's, and every later session inherits it. That asymmetry is why the gate guards
@@ -371,10 +373,10 @@ The lock is held for the whole land, so a slow land makes every other session wa
 A repository where one session runs at a time needs no lock, but the order still holds: the item
 is closed on the branch before the land.
 
-## Auto-chaining, retired
+## Auto-chaining, no longer practised
 
-Auto-chaining is retired. It belonged to the orchestrator that started sessions with no human
-attached, which no longer runs; this section records what it was.
+Auto-chaining is no longer practised; it served sessions started with no human attached, a
+retired kind. This section records what it was.
 
 A session at a phase boundary of a reviewed multi-phase plan paused itself, then fired a trigger
 that started its successor in a fresh session. The successor cold-started from the committed work
