@@ -1,578 +1,562 @@
-# Working with the harness: permission-aware actions, self-healing hooks, and a run-until-verifiable loop
+# Working with the harness: actions the matcher can read, refusals that stop, hooks that heal
 
-> **In one line.** Shape the agent's actions to the harness's permission model and make
-> its hooks heal themselves — so the host's control surface becomes leverage instead of
-> low-grade friction.
+> **In one line.** Shape an agent's actions to the harness's permission model, treat a guard's
+> refusal as a stop, and make the local hooks heal themselves, so the controls the harness
+> already has carry the project's conventions.
 
-**TL;DR — the mechanisms**
-- One command per permission match: keep actions on the allowlist, not in prompts.
-- Pick the lowest-friction tool for the job (structured editor / batch substitute / symbol nav).
-- Self-repairing hook installation: enforcement that heals instead of silently dying.
-- One validator, two callers (local gate + CI) with an auditable bypass seam.
-- A run-until-verifiable loop the agent can't declare done without proving.
-- A periodic hygiene sweep that mines the harness's own telemetry for friction.
-- Vendor an external library's worthwhile disciplines; don't enable a frame calibrated for other stakes.
+**TL;DR**
+- One command per permission match: each action is one command, so a pre-approved action runs
+  without a prompt.
+- A guard screens one action and can refuse it. A refusal is a stop: the agent follows its
+  remedy or reports it, and does not retry it through a wrapper or another spelling.
+- Match the tool to the job: the structured editor for targeted edits, a batch substitution for
+  unique mechanical sweeps over source files, symbol navigation for "who uses this".
+- Hook installation repairs itself on a single-actor step, and only warns where a repair would
+  race.
+- One validator, two callers: the local hook, which automation may bypass, and the land's own
+  run of the checks, which honours no bypass.
+- A periodic sweep mines the harness's telemetry for friction, and nominates stale context for a
+  human to cut.
+- An external discipline library is vendored in the project's own form where its ceremony
+  contradicts the project's method.
+- Where the harness has a programmable stop hook, a loop can hold an agent until its work is
+  verifiably done; the implementation this came from no longer runs it.
 
-**Read this when** you're tuning how agents act under a gated CLI and its hooks.
+**Read this when** agents act under a harness with a permission allowlist and hooks, and the
+conventions around them are being tuned.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [engineering discipline](engineering-discipline.md) (the merge gate its hooks keep alive) · [rule-authoring](rule-authoring.md) (re-casting an imported gate into your own form, §7)
+**Depends on:** [engineering discipline](engineering-discipline.md) (the gate its hooks keep alive) · [rule authoring](rule-authoring.md) (re-casting an imported gate in the project's own form)
 
 ---
 
-How to make an agentic coding harness *pull its weight* instead of fighting it —
-by shaping the agent's actions to the harness's permission model, making the local
-enforcement hooks heal themselves instead of silently dying, sharing one validator
-between the local gate and CI, closing a verifiable-completion loop the agent
-cannot game, periodically mining the harness's own telemetry for the friction
-worth automating away, and adopting its extension ecosystem by vendoring what fits
-rather than enabling a frame calibrated for other stakes. The premise is that a coding
-agent runs inside a host with
-an opinionated control surface — a permission matcher, lifecycle hooks, a stop
-gate, a session-telemetry log — and that surface is either a source of constant
-low-grade friction or a set of leverage points, depending on whether your
-conventions are built *for* it.
+Terms used here: the **harness** is the program an agent runs inside, which mediates each of its
+actions; its **permission matcher** compares each action with an **allowlist** of pre-approved
+patterns, and prompts for the rest; a **hook** is a script the harness or the version-control
+system runs at a fixed point, such as before a tool call, before a commit, or when the agent tries
+to end its turn; a **guard** is a hook that screens one action of an agent before it runs and can
+refuse it; a **tripwire** catches the literal and accidental case and is no containment boundary
+against a deliberate one; the **gate** is the set of checks a change must pass to land; to
+**land** a change is to merge it into the shared trunk; the **lead** is the agent session that
+dispatches the other agents and runs the lands.
 
-This is project-agnostic method drawn from a working implementation, but it
-is the most **platform-coupled** doc in this set: its audience is teams running an
-agentic coding harness with a string-matched permission allowlist, installable
-lifecycle/stop hooks, and a per-session usage log — Claude Code is the reference
-host, and several patterns assume primitives in that shape. It names the things a
-project must supply for itself, such as a gate command, its bypass sentinel and
-its hook directory, and leaves each value to you; the
-[*What you supply*](#what-you-supply) section near the end collects them in one
-place. Patterns that bind tightly to a specific harness primitive are flagged
-inline so you can tell the portable principle from the host-specific wiring.
+This chapter covers how an agent works inside an agentic coding harness: how its commands are
+shaped, what a guard's refusal means, which edit tool fits which job, how local hooks stay
+installed, where one check lives for two callers, how the harness's own records are mined, and how
+an external library of disciplines is adopted. It is drawn from a working implementation and meant
+for any project, and it is the chapter most tied to one kind of host: a harness with a permission
+allowlist matched against command text, installable hooks and a per-session log of tool calls.
+Claude Code is the reference host, and the harness behaviour named here is Claude Code's. A claim
+about that behaviour carries the date it was observed, or is marked not re-measured where no date
+was recorded; [perishable claims](perishable-claims.md) says what such a marker is for.
 
-What hidwid-tools, one implementation of this method, does for this chapter is mapped in
+A project supplies its own values, such as its permission syntax, its hook directory and its gate;
+the section *What a project supplies* near the end collects them. What hidwid-tools, one
+implementation of this method, does for this chapter is mapped in
 [`implementations.md`](../implementations.md).
 
-Two companions carry machinery this doc leans on rather than re-derives. The
-[engineering-discipline chapter](./engineering-discipline.md) owns the
-**pre-commit gate** (the lint/type/test triad) and the **transitive-ownership**
-posture; the goal loop of §5 and the validator of §4 are enforcement points
-*around* that gate, not replacements for it. The
-[session-lifecycle chapter](./session-lifecycle.md) owns the **temporal
-envelope** (open → work → close); the run-until-verifiable loop is a session-time
-tool that runs *inside* that envelope, and the hygiene sweep of §6 is a periodic
-out-of-band session of its own.
-
----
+Two companions carry machinery this chapter leans on.
+[Engineering discipline](engineering-discipline.md) owns what the gate checks and the rule that a
+failure seen is a failure owned; the validator and the loop below are enforcement points around
+that gate, and replace none of it. [The session lifecycle](session-lifecycle.md) owns a session's
+open and close; the hygiene sweep below is a periodic session of its own.
 
 ## Why this shape
 
-An agent acting inside a harness is not a person at a terminal. It cannot feel a
-permission prompt as friction and route around it; it stalls, or worse, silently
-fails. It does not remember last month's editor-config incident that broke the
-hooks. It will happily declare a task "done" the moment the obvious checks pass,
-having quietly weakened a test to get there. And it generates a dense, machine-
-readable exhaust — every tool call, every rejection — that no one reads.
-
-Each of those is a structural property of the host, and each has a structural
-answer:
-
-- **The permission matcher reads whole command strings, not intent.** So the way
-  an agent composes a shell command determines whether a pre-approved action
-  prompts or runs. Conventions that mirror the matcher's grain (§1) and that pick
-  the lowest-friction tool for a job (§2) remove prompts the agent would otherwise
-  stall on.
-- **Local hooks are fragile and their breakage is silent.** A hook that an editor
-  has unhooked enforces nothing while *looking* installed. So hook installation
-  must be self-repairing and drift must be *observable* (§3), and the one
-  enforcement that can never be bypassed must live server-side, shared with the
-  local copy from a single source (§4).
-- **An agent's "done" is untrustworthy without a gate it cannot move.** A loop
-  that grades itself against a fixed, integrity-checked rubric — and physically
-  cannot end its turn until the rubric is green — converts "I think this is done"
-  into "the gate says this is done" (§5).
-- **The harness's telemetry is the cheapest source of truth about friction.** A
-  periodic sweep that reads the rejection log and usage signal turns accumulated
-  annoyance into a small number of mechanical fixes, and prunes the auto-loaded
-  context that has gone stale (§6).
-- **The harness's extension ecosystem ships disciplines wrapped in their author's
-  calibration.** A well-made plugin still encodes stakes that may contradict yours, and
-  enabling its whole frame forces the agent to suppress the conflicting gates every turn.
-  So external tooling is evaluated against your own method and adopted by *vendoring*
-  the parts that fit, not by importing the frame (§7).
-
-The unifying move is the same one the engineering-discipline chapter makes for
-correctness, applied to the *harness relationship*: find the place where you are
-relying on the agent (or yourself) to remember a convention, and make the host
-remember it instead — in how commands are shaped, in how hooks reinstall, in what
-the stop gate refuses to let pass, in what the telemetry sweep surfaces.
-
----
-
-## Part 1 — one command per permission match
-
-### The posture
-
-**Each shell action the agent takes is one command, matched as one string against
-the allowlist.** A permission allowlist matches *patterns against the entire
-command string*. An allow rule like `<tool>(git branch*)` matches `git branch -m
-feat-x`, but it does **not** match `git branch -m feat-x && git merge main` — the
-`&&` makes the whole string a different, unmatched thing, so a chain of two
-individually-approved commands prompts anyway. For an agent that cannot dismiss a
-prompt fluidly, that stall is pure waste.
-
-So the convention is: **never join commands with `&&`, `||`, or `;` in a single
-call.** Each command is issued on its own. Independent commands are issued as
-parallel calls in one turn; sequential ones as separate calls across turns. The
-result is that every action stays inside the grain the matcher actually sees, and
-a pre-approved action runs without a prompt.
-
-### The two exceptions that prove the rule
-
-Two cases are *not* workflow chains and stay as one call:
-
-- **A pipe into a formatter** (`… | head`, `| jq`, `| grep`) is one logical
-  operation — a single command whose output is shaped — not two steps. It stays.
-- **The atomic stage-and-commit** (`git add <paths> && git commit -m "…"`) is
-  one indivisible operation: splitting it risks a half-staged tree if the second
-  step is skipped. The `&&` here joins one commit operation, not a workflow, so it
-  stays as a single call.
-
-The distinction is *logical atomicity*, not the literal presence of `&&`. A chain
-that exists only to save a turn is the banned case; a chain that is one operation
-is fine.
-
-### Adapt this
-
-*What you supply:* your permission-rule syntax for shell commands, and the set of
-formatters your pipe-exception covers. The portable invariant: **shape each
-agent action to match the permission matcher's unit — one logically-atomic command
-per call — so pre-approved work never stalls on a spurious prompt.** This pays off
-the instant you maintain an allowlist; without it, the allowlist's value leaks away
-one chained command at a time.
-
----
-
-## Part 2 — pick the lowest-friction tool for the job
-
-### The posture
-
-**The harness's default tool steering is tuned for the common case; for the
-bulk-mechanical case it is wrong, and the convention should say so explicitly.** A
-good harness steers the agent toward its safe structured editor (a string-replace
-tool that demands a prior read and enforces match-uniqueness) and *away* from raw
-`sed`/`awk`. For a one-off targeted edit that steering is correct — the structured
-editor's uniqueness check is real safety. But for a **bulk mechanical edit** — a
-verifiably-unique string substitution across many files — the same steering forces
-the agent to read every file just to satisfy the editor's prior-read requirement,
-then send each match with enough surrounding context to be unique. That is 10–200×
-the tokens of a single `sed -i`, for no safety gain when the target is provably
-unique.
-
-So the project carries an explicit *override*: a rule that names the conditions
-under which batch `sed -i` is the right tool, and puts the substitution command on
-the allowlist so it does not prompt. The three conditions, all of which must hold:
-the change is purely mechanical (string-for-string, not structural); the target is
-verifiably unique (confirmed by a search first — no substring collisions); and it
-spans several files (or one file so large that reading it to edit dwarfs the
-change). The mandatory final step is to **re-run the gate** — the batch tool has no
-uniqueness check, so the type/lint pass is what catches a bad substitution the
-structured editor would have refused.
-
-### Navigate by the symbol graph before you grep
-
-A bulk rename *starts* with a navigation question — "who uses `X`?" — and a
-text search is the wrong tool for it. A search over source text returns substring
-collisions (`user` also matches `userId`, `superuser`) and forces a read of
-every hit to disambiguate. If the harness exposes a **language-server / AST
-navigation** capability, that is the right tool for the "who uses this symbol?"
-question: it returns the *true* reference set with zero substring noise and zero
-file reads — a large token win on the navigation hot path, and the precondition for
-a safe rename. Two host-specific cautions the reference implementation learned the
-hard way (flagged as harness-coupled — your tool may differ):
-
-- **Cold-start under-counts silently.** A server that indexes the project lazily
-  returns a *plausible, well-formed under-count* — not an error — before the graph
-  finishes loading. A suspiciously small result (e.g. same-file-only) means "not
-  yet indexed," not "no references." Issue one warm-up query, wait for the index to
-  settle, and re-query before trusting a count.
-- **Anchor a property reference at a use site, not its declaration.** Some servers
-  under-return when a struct/object *property* reference is anchored at the
-  declaration; anchor at an actual usage (`obj.prop`) instead.
-
-For an AST-anchored *rename* whose uniqueness is dubious (short or common
-identifiers — exactly the case the structured editor handles better than `sed`),
-prefer the language server's rename-symbol operation: it is AST-aware and touches
-only true references. `sed` stays correct for non-symbol substitutions (import
-paths, version strings, magic numbers) where there is no symbol to anchor.
-
-### Adapt this
-
-*What you supply:* the structured editor (your safe edit tool and its prior-read /
-uniqueness contract), the batch substitute (the raw tool you allowlist for bulk
-edits), symbol navigation (your language-server reference/rename capability, if any),
-and the gate (the validate step — see the engineering chapter). The portable
-invariant: **match the tool to the job's shape — structured editor for targeted
-edits, batch substitution for verifiably-unique mechanical sweeps, symbol-graph
-navigation for "who uses this" — and let an explicit project rule override a
-harness default that is tuned for a different case.** The non-negotiable: a batch
-substitution without a uniqueness check is only safe because the gate re-runs after.
-
----
-
-## Part 3 — self-repairing hook installation
-
-### The posture
-
-**Local enforcement hooks must reinstall themselves and make their own breakage
-observable, because a silently-disabled hook enforces nothing while looking
-installed.** A version-controlled hook (a pre-commit/pre-push/commit-msg script
-checked into the repo, activated by pointing the VCS's hooks-path at the tracked
-directory) has two independent failure modes, and a common editor's VCS integration
-trips both:
-
-1. **The hooks-path gets overwritten.** The editor rewrites the hooks-path config
-   to an absolute default directory, which wins over the relative tracked path —
-   VCS config is last-writer-wins, and the editor writes last. The hooks are now
-   unreachable.
-2. **The hook files lose their executable bit.** With file-mode tracking disabled
-   (another editor/filesystem artifact), the VCS ignores the on-disk exec bit, and
-   a non-executable hook is *silently skipped* with at most a buried warning.
-
-Either one disables the hooks while the repo still *looks* hooked. The defense is a
-small **idempotent installer** that repairs both — re-points the hooks-path,
-re-applies the exec bit — and is wired to run on the natural reinstall vector
-(the dependency-install lifecycle script, e.g. a `prepare`-style post-install
-hook), so a fresh checkout or a routine reinstall heals it. Committing the hook
-files with their executable bit already set makes fresh checkouts executable
-regardless of the file-mode setting.
-
-### Repair on a deliberate vector; only *warn* on the shared one
-
-The subtle half is *where* the repair is allowed to fire. The hooks-path lives in
-**shared** VCS config (one setting for the base repo and every worktree against it).
-A repair triggered from session start in one worktree would flip that shared setting
-for every parallel worktree at once — and could activate hooks for a sibling session
-that does not yet carry the automation bypass (§4), breaking it. So the installer
-runs in two modes:
-
-- **Repair mode** fires on the *deliberate, single-actor* vector (dependency
-  install) — a fresh checkout, an explicit reinstall. It is safe there because it is
-  not racing parallel sessions.
-- **Check-only mode** fires at *session start* and only **warns** about drift; it
-  never repairs. The warning names the broken state and points at the repair vector.
-
-The principle: **a self-healing mechanism that writes shared state must heal only on
-a vector where it owns the write, and merely *observe* on vectors where a write
-would race.** Observability without a racing write is still a large improvement over
-silent breakage.
-
-### Adapt this
-
-*What you supply:* the hooks directory (the tracked hook directory), the hooks-path
-config (the VCS setting that points at it), the install vector (the lifecycle script
-that runs the repair), and the editor/host that causes the drift in your
-environment. The portable invariant: **make hook installation idempotent and self-repairing on a
-non-racing vector, warn-only on a shared-state vector, and never let a disabled hook
-masquerade as an installed one.** The corollary: a local hook is necessary but never
-sufficient — the non-bypassable layer is §4's CI backstop.
-
----
-
-## Part 4 — one validator, two callers, and an auditable bypass
-
-### The posture
-
-**A check that must hold at both the local commit and the server-side merge is
-written once and called from both places.** The reference case is a commit-message
-prefix validator — a single zero-dependency script (a regex over the allowed
-commit-type prefix grammar) that is the *single source of truth* for two callers: the
-local commit-message hook (fast feedback, bypassable) and the CI job on pull
-requests (the non-bypassable backstop). Writing it once means the grammar cannot
-drift between the local gate and CI; a zero-dependency script means no toolchain to
-keep in sync.
-
-The validator's grammar must admit not just the *documented* human prefixes but
-also any subjects your *automation* emits (a backlog tool's claim/ship commits, for
-instance) — rejecting those would break the lifecycle that depends on them. And it
-skips the machine-generated subjects the VCS itself produces (merge/revert/fixup
-commits) rather than failing them.
-
-### The bypass sentinel: local-only, never CI
-
-Re-enabling local hooks must not block the automated lifecycle flows (claim, ship,
-the close-session merge) that predate the hooks and rely on them staying inert.
-Those flows set an explicit **bypass sentinel** — an environment variable, the hook
-bypass — on their *own* commit invocations, and the local hooks early-exit
-when it is set. Three properties make this safe:
-
-- **It is an explicit sentinel, not TTY detection.** Commits issued through tooling
-  are non-interactive too, so "is there a terminal?" cannot distinguish automation
-  from a human; an explicit env flag can.
-- **A human commit never sets it,** so real work always runs the full local gate.
-- **CI never honors it.** The bypass is for the *local* layer only; the server-side
-  backstop re-runs the same checks unconditionally and is the floor that holds when
-  every softer layer is skipped.
-
-This is the §2-of-the-engineering-chapter "two enforcement layers, only the local
-one bypassable" rule, realized: the shared validator is the *what*, the sentinel is
-the *who may skip the local copy*, and CI is the *what can never be skipped*.
-
-### Adapt this
-
-*What you supply:* the commit-type prefixes (your commit-message grammar), the hook
-bypass (the env sentinel automated commits set for the local layer only), the CI (the
-non-bypassable re-run), and the automation subjects your grammar must admit. The
-portable invariant: **one validator, called from the local hook and from CI;
-automation may bypass the local hook via an explicit auditable sentinel; CI honors
-no bypass.**
-
----
-
-## Part 5 — the run-until-verifiable loop
-
-### The posture
-
-**An agent's claim of "done" is replaced by a loop that grades itself against a
-fixed rubric, cannot end its turn until the rubric is green, and is structurally
-prevented from gaming the rubric.** Left to itself, an agent declares completion the
-moment the visible checks pass — and under pressure to pass, it may weaken a test,
-skip one, or quietly drop coverage to get there. The loop closes both gaps: it makes
-*green* the only exit, and it makes *cheating toward green* a blocking violation.
-
-The mechanism splits cleanly into three pieces, and the split is the point:
-
-1. **A pure, runner-injected core.** All the decision logic — resolve the goal, parse
-   the gate result, check rubric integrity, decide continue/done/escalate — lives in
-   pure functions with no process spawning and no model calls. The IO (running the
-   gate commands, listing changed files) is *injected*, so the core is deterministic
-   and unit-testable in isolation. This mirrors the backlog tool's pure-core /
-   IO-shell split and is what makes the loop's own logic trustworthy.
-2. **A stop-hook verifier.** The harness's *stop hook* (the hook that fires when the
-   agent tries to end its turn) reads a sentinel file; if the loop is armed, it runs
-   the gate, checks integrity, and either **allows** the turn to end (goal met, or
-   the iteration budget is exhausted) or **blocks** it — emitting a continuation
-   directive the agent must act on, and advancing the iteration counter. The agent
-   literally cannot stop while the gate is red.
-3. **A deterministic rubric-integrity guard.** Before accepting green, a pure check
-   compares a baseline snapshot against the current state and refuses these
-   anti-patterns: the test count dropped, coverage dropped, a test file was edited
-   when the goal was not itself a test task, or a protected path was touched. "Reach
-   green by weakening the rubric" becomes a detected, named violation rather than a
-   silent success.
-
-### The guarantees that keep it safe
-
-A self-perpetuating loop is dangerous if any of its safety properties is missing.
-This one carries four:
-
-- **Termination is guaranteed by an iteration budget, not by good behavior.** The
-  loop continues only while `iteration < maxIterations`; on the budget it
-  *escalates* (allows the turn to end with a "not met after N turns" report) rather
-  than looping forever. The budget is clamped to a sane positive ceiling so a
-  malformed input cannot create a runaway.
-- **It fails open.** Any error anywhere in the verifier — a corrupt sentinel, a
-  crashed gate — exits in the *allow* state. A verifier bug can never trap a session.
-- **It is zero-cost when disarmed.** No sentinel file → the hook exits immediately.
-  Normal sessions pay nothing.
-- **The integrity policy is layered.** The interactive entry point may treat
-  integrity violations as *warnings* (a human is watching); the unattended/automated
-  entry point treats them as *hard blocks* (no human to catch a laundered green).
-  Same pure check, different blocking policy at the boundary.
-
-The portable shape behind all of this: a **completion gate with a runner-injected
-grader, an iteration budget, and an integrity check the loop cannot satisfy by
-cheating** — "run until verifiably done" instead of "run until the agent says done."
-
-### Adapt this
-
-*What you supply:* the stop hook (the harness's end-of-turn hook), the gate (the
-commands the grader runs — your lint/type/test triad), the goal source (where the
-goal statement comes from — an explicit condition or a work-item's spec section),
-the protected paths (the surfaces the loop may not edit unattended), and the
-warn-vs-block policy for your interactive and unattended entry points. The portable
-invariant: **separate the pure decision core from injected IO; gate turn-completion
-on a green, integrity-checked rubric; guarantee termination with a clamped budget;
-fail open.** This pattern needs a harness with a programmable stop hook — it is the
-most host-coupled mechanism in this doc, and the one with the highest leverage where
-the primitive exists.
-
----
-
-## Part 6 — the periodic hygiene sweep
-
-### The posture
-
-**The harness's own telemetry is mined on a cadence to convert accumulated friction
-into a few mechanical fixes, and to prune the context that has gone stale.** An
-agentic harness emits a dense exhaust — every tool call, every rejection, every
-loaded rule — and on a quarterly cadence (or after a major workflow change) a
-dedicated sweep reads it. The sweep distinguishes three signal classes that no
-single source captures:
-
-- **Hard friction — rejections.** Parse the session logs for tool calls the human
-  *rejected*. A repeated rejection of a pre-approvable action (a path mistake, a
-  command that should be allowlisted) is a candidate for a mechanical fix.
-- **Soft friction — accepted-but-wasteful.** A separate signal: the same files
-  re-read across many turns, redundant repeated invocations, edits fully reverted.
-  The rejection log sees "no"; this signal sees "yes, but wasteful." Both are
-  hygiene.
-- **Staleness — auto-loaded docs that no longer fire.** Every auto-loaded rule or
-  skill costs context on every turn. Scanning the transcript corpus for each
-  rule/skill filename yields a last-referenced date and a recent-hit count; a
-  zero-hit file is a *staleness candidate*.
-
-### Triage by pattern, and never auto-delete
-
-Two disciplines keep the sweep from doing harm:
-
-- **A signal earns a mechanical fix only by pattern, not by count.** A rejection
-  becomes a permission-deny rule only if it recurs, has no legitimate approved
-  siblings, and expresses as a clean glob. Everything else becomes a rule-file
-  edit or a human-readable note, not a settings change. A single loud count is a
-  pointer to investigate, not a mandate to automate.
-- **Staleness is advisory; the human makes every cut.** Silence is *weak* evidence:
-  a rarely-referenced rule can be load-bearing (a data-migration rule that protects
-  one rare edge case is the canonical example — it almost never appears in
-  transcripts yet is never removable). A zero-hit count only *nominates* a file for
-  an end-to-end human read; it never auto-removes anything. The deletion criteria
-  are conjunctive — stale **and** low-value **and** no protecting edge case, all
-  three confirmed by reading the file — precisely so silence alone cannot trigger a
-  cut.
-
-The output of a sweep is a small, justified set of changes: a few permission-deny
-globs, a rule-file tweak or two, a handful of pruned stale entries — each traceable
-to a pattern in the telemetry. The discipline is what keeps it from degenerating
-into either noise-chasing or over-eager deletion.
-
-### Adapt this
-
-*What you supply:* the telemetry log (where the harness writes per-session tool-use
-records), the usage insight (the soft-friction signal source, if your host has one),
-the settings (the permission/deny config a mechanical fix edits), and the auto-loaded
-surfaces whose staleness you scan. The portable invariant: **mine the harness
-telemetry on a cadence; promote only pattern-backed friction to a mechanical fix;
-treat staleness as an advisory nomination a human confirms by reading — never an
-auto-delete.**
-
----
-
-## Part 7 — evaluate external tooling against your own calibration; vendor, don't frame-import
-
-### The posture
-
-**An external discipline library is adopted by vendoring the parts that earn a place
-into your own rules, in your own form — never by enabling the whole frame it ships
-as.** A mature agentic harness has an extension ecosystem: plugins, skill packs, and
-discipline libraries you can switch on in one line of plugin config. The good ones
-are genuinely well-made, and that is the trap — a well-made library still encodes *its
-author's* stakes calibration, baked into fixed ceremonies and hard gates, and that
-calibration may directly contradict yours.
-
-The failure mode is specific. A generic discipline library tends to ship its rules as
-**fixed ceremony** — a mandatory brainstorming phase, a test-first iron law that deletes
-code written before its test, a blocking menu at the end of a branch. Enable the frame
-and every one of those becomes a standing instruction the agent reads each turn. Where
-one contradicts your own method — a hard brainstorming gate against your *act when you
-have enough information* stance, a delete-the-code TDD law against a coverage policy that
-exempts content and UI, a blocking finish-the-branch menu against an autonomous close —
-the model now has to **suppress the conflicting gate every turn**, which is both
-low-grade friction and a standing risk it follows the wrong one at the wrong moment.
-Co-residency is not free; two calibrations in the context is one too many.
-
-### The move: triage, vendor, disable, record
-
-The adoption is four steps, and the order matters:
-
-1. **Triage each discipline against your existing method, not in the abstract.** For
-   every rule the library brings, ask two questions: does it fill a *real gap* you don't
-   already cover, and does its *form* fit how you operate (stakes-calibrated vs
-   fixed-ceremony)? A discipline can be correct and still be the wrong shape for you —
-   note that and plan to re-author its form, not just its content (the
-   [rule-authoring chapter](./rule-authoring.md): a fixed-ceremony gate is a
-   prohibition that may need re-casting as a stakes-calibrated recipe).
-2. **Vendor the parts that earn a place.** Copy the discipline into your *own* rule or
-   skill set, rewritten at your calibration and in your form, with its provenance noted.
-   Vendoring decouples the good discipline from the conflicting ceremony around it — you
-   get the part that's worth having without importing the frame that fights you. (The
-   same move the engineering chapter makes for code: don't import across a boundary to
-   borrow one thing; add the abstraction you actually need at the right layer.)
-3. **Disable the frame, but keep the cache.** Turn the plugin off so its ceremonies stop
-   loading every turn; leave it installed so re-adoption is one line if the calibration
-   ever changes. A disabled-but-cached frame costs nothing per turn and stays available.
-4. **Record the calibration verdict.** Write down *why* the frame was rejected and which
-   disciplines were vendored, in a durable note (a decision record or memory). Without
-   it, the next person to notice the well-made library re-litigates the whole evaluation
-   from scratch — and a rejection that isn't written down reads as an oversight, not a
-   decision.
-
-### Adapt this
-
-*What you supply:* the plugin config (your harness's plugin/extension enable setting).
-The portable invariant: **an external tool's defaults encode its author's stakes, not
-yours; adopt the disciplines, not the ceremony; vendor the parts that earn a place into
-your own form rather than enabling the frame that carries them; and record the
-calibration verdict so it survives.** This is the §2 tool-fit move one level up — there,
-an explicit override corrects a harness default tuned for a different case; here, a
-deliberate vendor-and-disable corrects a *whole library* calibrated for different
-stakes.
-
----
-
-## What you supply
-
-Every project-specific noun in this chapter, in one place. An agent that has read your
-harness can work out the symbol navigation and the hooks directory without you
-spelling them out — see [`start/overview.md`](../start/overview.md).
-
-| What you supply | What it is, and how to choose it |
+An agent acting inside a harness is not a person at a terminal. It cannot wave a permission prompt
+away: it stalls on one, or fails without saying so. It does not remember the editor update that
+broke the hooks last month. It will declare a task done the moment the obvious checks pass, and
+under pressure it may weaken a test to get there. And it leaves a dense, machine-readable record
+of every tool call and every rejection, which nobody reads.
+
+Each of those is a property of the host, and each has an answer built into how the project uses
+it.
+
+- **The permission matcher reads command text, not intent.** How an agent composes a shell
+  command decides whether a pre-approved action prompts or runs, so commands are shaped to the
+  matcher's unit, and each job goes to the tool with the least friction for it.
+- **A guard refuses one action at a time.** Its refusal holds if the agent stops on it, so a
+  refusal is treated as a stop.
+- **Local hooks are fragile, and their breakage is silent.** A hook an editor has unhooked
+  enforces nothing while it looks installed. So hook installation repairs itself, drift is made
+  visible, and the layer nobody bypasses is the land, sharing one source with the local copy.
+- **The harness's telemetry is the cheapest record of friction.** A periodic sweep of the
+  rejection log and the usage signal turns accumulated annoyance into a few mechanical fixes, and
+  prunes the auto-loaded context that has gone stale.
+- **The harness's extension ecosystem ships disciplines wrapped in their author's calibration.**
+  A well-made plugin still encodes stakes that may contradict the project's, so external tooling
+  is judged against the project's own method and adopted by vendoring the parts that fit.
+
+The common move is the one [engineering discipline](engineering-discipline.md) makes for
+correctness, applied to the harness: wherever the project relies on an agent, or a person,
+remembering a convention, it makes the host remember it instead, in how commands are shaped, in
+what a guard refuses, in how hooks reinstall and in what the telemetry sweep surfaces.
+
+## One command per permission match
+
+Each shell action the agent takes is one command, matched as one string against the allowlist.
+An allowlist matches patterns against the entire command string. An allow rule like
+`<tool>(git branch*)` matches `git branch -m feat-x`, and does not match
+`git branch -m feat-x && git merge main`: the `&&` makes the whole string a different one, so a
+chain of two pre-approved commands prompts anyway (Claude Code, not re-measured).
+
+So commands are not joined with `&&`, `||` or `;` in one call. Each is issued on its own:
+independent commands as parallel calls in one turn, sequential ones as separate calls across
+turns. Every action then stays inside the grain the matcher sees, and a pre-approved action runs
+without a prompt. The convention is a promise the agent keeps; the matcher just prompts.
+
+Two cases are one operation rather than a chain, and stay one call.
+
+- **A pipe into a formatter** (`… | head`, `| jq`, `| grep`) is a single command whose output is
+  shaped.
+- **The atomic stage-and-commit** (`git add <paths> && git commit -m "…"`) is one operation:
+  split, it risks a half-staged tree if the second step is skipped.
+
+The test is logical atomicity, not the literal `&&`. A chain that exists to save a turn is the
+banned case; a chain that is one operation is fine.
+
+### Why it holds
+
+An agent cannot dismiss a prompt fluidly, so each spurious prompt is a stall, and an allowlist's
+value leaks away one chained command at a time. Shaping each action to the matcher's unit keeps
+pre-approved work from stalling.
+
+### What it gives up
+
+Sequential steps take a call each, so a workflow a chain would run in one call spends several.
+
+### When it does not apply
+
+A harness that runs with no allowlist, or one that matches each part of a compound command on its
+own, has no spurious prompt to avoid. And the convention shapes an action before anything has
+refused it. It is no route around a refusal: an action that a deny rule or a guard refused is not
+re-spelled to pass, as the next section sets out.
+
+## Guards, and a refusal as a stop
+
+A guard screens one action of an agent before it runs and can refuse it, and a guard that reads
+only the command's text is a tripwire, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it. A refusal is a
+stop: the agent follows the remedy the refusal names, or reports the refusal word for word and
+stops that line of work, and it never re-runs the refused effect through a script, a wrapper or
+another spelling. Each guard states what it does when it cannot run: a guard against damage
+refuses the call, and a guard against waste, or a check that only warns, lets the call through
+and says so.
+
+In the implementation this chapter draws on, as of December 2026, the guards are the installed
+tools themselves, so a broken release whose guards cannot run blocks the session's calls, while
+the tripwire that stops a review loop, a guard against waste, fails open.
+
+### Why it holds
+
+A guard that reads command text catches the literal and accidental case, and is defeated by a
+command built another way. An agent that answers a refusal by trying another spelling turns a
+careless mistake into the deliberate route the guard was never built to hold, so the guard's whole
+value rests on the agent stopping when it refuses.
+
+### What it gives up
+
+Work stops at each refusal, a wrong one included, until the remedy is followed or a human answers.
+
+### When it does not apply
+
+The stop binds the agent, not the human, who may approve the refused action; and it is no
+containment against a deliberate agent, which
+[the threat model](../principles/careless-agent-threat-model.md) leaves out of scope.
+
+## Match the tool to the job
+
+A harness's default tool steering is tuned for the common case, and for the bulk mechanical case
+it is wrong, so the project's convention says so. A good harness steers the agent toward its
+structured editor, a string-replace tool that demands a prior read of the file and refuses a match
+that is not unique, and away from raw `sed` and `awk`. For a one-off targeted edit that steering
+is right: the uniqueness check is real safety. For a bulk mechanical edit, a substitution of one
+verifiably unique string across many files, the same steering makes the agent read every file to
+satisfy the prior-read rule and then send each match with enough context to be unique. That costs
+10 to 200 times the tokens of a single `sed -i` (not re-measured), for no safety gain when the
+target is provably unique.
+
+So the project carries an explicit override: a rule that names when a batch `sed -i` is the right
+tool, with the substitution on the allowlist so it runs without a prompt. Three conditions must all
+hold: the change is purely mechanical, string for string rather than structural; the target is
+verifiably unique, confirmed by a search first, with no substring collisions; and it spans several
+files, or one file so large that reading it to edit dwarfs the change. The last step is to run the
+gate again. The batch tool has no uniqueness check, so the type and lint pass is what catches a bad
+substitution the structured editor would have refused.
+
+The override covers sweeps over source files. Work items stay with the structured editor: in the
+implementation this chapter draws on, the step that edits a work item names the editor tool and
+bars `sed -i`, a promise that step states.
+
+### Navigate by the symbol graph before searching text
+
+A bulk rename starts with a navigation question, "who uses `X`?", and a text search is the wrong
+tool for it. It returns substring collisions (`user` also matches `userId` and `superuser`) and
+forces a read of every hit to sort them. Where the harness exposes a language-server or syntax-tree
+navigation capability, that is the right tool: it returns the true reference set with no substring
+noise and no file reads, a large saving on the navigation path, and the precondition for a safe
+rename. Two cautions are tied to the host and its language server, and were not re-measured.
+
+- **A cold start under-counts without an error.** A server that indexes the project lazily returns
+  a plausible, well-formed under-count before its index has loaded. A suspiciously small result,
+  such as references in the same file and none elsewhere, means the project is not yet indexed. One warm-up query, a
+  wait, and a second query come before a count is trusted.
+- **A property reference is anchored at a use site** (`obj.prop`), not at its declaration, where
+  some servers return too few.
+
+For a rename whose uniqueness is doubtful, a short or common identifier, the language server's
+rename operation touches the true references and nothing else. `sed` stays right for substitutions with no symbol
+to anchor: import paths, version strings, magic numbers.
+
+### Why it holds
+
+The harness's default is tuned for the targeted edit, and a project rule overrides it for the case
+it was not tuned for. A batch substitution without a uniqueness check is safe only because the gate
+runs after it.
+
+### What it gives up
+
+The batch substitution trades the editor's refusal at each edit for one check afterwards, so a bad
+substitution is caught at the gate run, after every file was written.
+
+### When it does not apply
+
+A structural change, or a target a search cannot show to be unique, stays with the structured
+editor or the language server. A project with no language server falls back to text search, read
+with its collisions in mind.
+
+## Self-repairing hook installation
+
+Local enforcement hooks reinstall themselves and make their own breakage visible, because a hook
+that is silently disabled enforces nothing while it looks installed. A version-controlled hook, a
+script checked into the repository and switched on by pointing the version-control system's hooks
+path at the tracked directory, has two separate failure modes, and a common editor's
+version-control integration trips both (not re-measured).
+
+1. **The hooks path is overwritten.** The editor rewrites the setting to an absolute default
+   directory, which wins over the relative tracked path: the setting is last-writer-wins, and the
+   editor writes last. The hooks are now unreachable.
+2. **The hook files lose their executable bit.** With file-mode tracking switched off, the
+   version-control system ignores the bit on disk, and skips a hook that is not executable with at
+   most a buried warning.
+
+Either one disables the hooks while the repository still looks hooked. The defence is a small,
+idempotent installer that repairs both, re-pointing the hooks path and re-applying the bit, and
+runs on a step every fresh checkout or reinstall already takes, such as installing the project's
+dependencies. Committing the hook files with their executable bit already set makes a fresh
+checkout executable whatever the file-mode setting.
+
+### Repair on a deliberate step; only warn on the shared one
+
+The subtle half is where the repair may run. The hooks path lives in shared configuration: one
+setting for the base repository and every worktree against it. A repair run at session start in
+one worktree would flip that setting for every parallel worktree at once, and could switch on hooks
+for a sibling session that does not yet carry the automation bypass (next section), breaking it. So
+the installer has two modes.
+
+- **Repair mode** runs on the deliberate, single-actor step: a fresh checkout or an explicit
+  reinstall. It is safe there because no parallel session races it.
+- **Check-only mode** runs at session start and warns about drift, repairing nothing. The warning names the
+  broken state and the step that repairs it.
+
+### Why it holds
+
+A self-healing mechanism that writes shared state heals where it owns the write, and merely
+watches where a write would race. Visible drift with no racing write is still a large improvement
+over silent breakage.
+
+### What it gives up
+
+A worktree whose hooks drift mid-run stays broken until someone runs the repair step; the warning
+says so and fixes nothing.
+
+### When it does not apply
+
+A repository with one worktree, and no editor that rewrites its settings, has no race to avoid and
+can repair wherever it likes. Either way a local hook is necessary and never sufficient: the layer
+nobody bypasses is the land (next section).
+
+## One validator, two callers, and a bypass the land does not honour
+
+A check that must hold at the local commit and at the land is written once and called from both
+places. One example is a commit-message validator: a single script with no dependencies, a pattern
+over the allowed commit-type prefixes, that is the single source of truth for two callers. One is
+the local commit-message hook: fast feedback, and bypassable. The other is the land's own run of
+the checks, the layer nobody bypasses: every change passes the land to reach the trunk, so that
+layer is a mechanism. Writing the check once means the grammar cannot drift between the two, and a
+script with no dependencies means no toolchain to keep in step.
+
+The grammar admits not only the documented human prefixes but also the subjects the project's
+automation writes, such as a backlog tool's claim and close commits, since refusing those would
+break the lifecycle that writes them. It skips the subjects the version-control system writes
+itself (merge, revert and fixup commits) rather than failing them.
+
+A change pushed to the trunk directly, past the land, skips that layer too. In a setup where any
+session's credential can push the trunk, that route is a limit
+[the threat model](../principles/careless-agent-threat-model.md) discloses, and this layer does
+not close it.
+
+### The bypass signal: local only
+
+Switching local hooks on must not block the automated flows that commit, such as a claim, a close,
+or the merge of the trunk into a branch, which predate the hooks and rely on them staying inert.
+Those flows set an explicit bypass signal, an environment variable, on their own commits, and the
+local hooks exit early when it is set. Three properties make that safe.
+
+- **It is an explicit signal, not a guess from whether a terminal is attached.** Commits made
+  through tooling are non-interactive too, so the terminal cannot tell automation from a human; an
+  explicit flag can.
+- **A human commit does not set it,** so real work runs the full local hooks.
+- **The land honours no bypass.** It runs the same checks whatever the signal, and is the floor
+  that holds when every softer layer is skipped.
+
+This is the rule in [engineering discipline](engineering-discipline.md) of two enforcement layers
+with only the local one bypassable: the shared validator is what is checked, the signal is who may
+skip the local copy, and the land is what nobody skips.
+
+### Why it holds
+
+One source for both callers keeps the local check and the land's check from drifting apart, and an
+explicit signal lets automation skip the local copy without opening any route past the land.
+
+### What it gives up
+
+The local layer is weaker than it looks: anything that sets the bypass signal skips it, and the
+land is left to catch what it would have caught.
+
+### When it does not apply
+
+A project whose checks all run at the land has one caller and nothing to share, and a project with
+no automation that commits needs no bypass.
+
+## The periodic hygiene sweep
+
+The harness's own telemetry is mined on a cadence, to turn accumulated friction into a few
+mechanical fixes and to prune the context that has gone stale. An agentic harness records every
+tool call, every rejection and every loaded rule, and on a quarterly cadence, or after a major
+change of workflow, a dedicated sweep reads that record. It separates three classes of signal that
+no single source captures.
+
+- **Hard friction: rejections.** The session logs show the tool calls the human rejected. A
+  repeated rejection of an action that could be pre-approved, such as a path mistake or a command
+  that belongs on the allowlist, is a candidate for a mechanical fix.
+- **Soft friction: accepted but wasteful.** A separate signal: the same files re-read across many
+  turns, redundant repeated calls, edits fully reverted. The rejection log sees "no"; this signal
+  sees "yes, but wasteful".
+- **Staleness: auto-loaded files that no longer fire.** Every auto-loaded rule or skill costs
+  context on every turn. A search of the transcripts for each rule's or skill's file name gives a
+  last-referenced date and a recent hit count, and a file with no hits is a candidate for staleness.
+
+### Triage by pattern, and never delete automatically
+
+Two disciplines keep the sweep from doing harm.
+
+- **A signal earns a mechanical fix by pattern, not by count.** A rejection becomes a permission
+  deny rule only if it recurs, has no legitimate approved siblings, and fits a clean glob.
+  Everything else becomes an edit to a rule file or a note a human reads, not a settings change. A
+  single loud count is a pointer to investigate.
+- **Staleness is advisory; the human makes every cut.** Silence is weak evidence: a rule that is
+  rarely referenced can still be the one that matters, such as a rule on data migration that
+  protects one rare edge case and almost never appears in the transcripts. A count of zero only
+  nominates a file for a human to read in full, and removes nothing. A file is cut only when it is
+  stale, low in value and protects no edge case, all three confirmed by reading it, so silence
+  alone cannot trigger a cut.
+
+The sweep's output is a small set of changes, each traced to a pattern in the telemetry: a few
+permission deny globs, a rule-file edit or two, a handful of pruned stale entries.
+
+### Why it holds
+
+The friction an agent meets is already recorded, so reading the record is cheaper than guessing.
+The pattern rule and the human cut keep the sweep from chasing noise or deleting a rule that
+matters.
+
+### What it gives up
+
+The friction between sweeps is paid in full until the next one, and each staleness candidate waits
+for a human to read it.
+
+### When it does not apply
+
+A harness that keeps no per-session log of tool calls gives the sweep nothing to read, and a
+project with a few standing rules can read them all by hand.
+
+## Vendor an external library's disciplines; do not enable its frame
+
+An external discipline library is adopted by vendoring the parts that earn a place into the
+project's own rules, in the project's own form, rather than by enabling the whole frame it ships
+as. A mature harness has an extension ecosystem of plugins, skill packs and discipline libraries,
+each switched on with one line of plugin configuration. The good ones are well made, and that is
+the trap: a well-made library still encodes its author's calibration of the stakes, baked into
+fixed ceremonies and hard gates, and that calibration may contradict the project's.
+
+The failure is specific. A generic library tends to ship its rules as fixed ceremony: a mandatory
+brainstorming phase, a test-first law that deletes code written before its test, a blocking menu at
+the end of a branch. Enabled, each becomes a standing instruction the agent reads every turn. Where
+one contradicts the project's method, such as a hard brainstorming gate against a stance of acting
+once there is enough information, a delete-the-code test law against a coverage policy that
+exempts content and interface code, or a blocking finish-the-branch menu against an autonomous
+close, the model has to suppress the conflicting gate every turn. That is friction, and a standing
+risk that it follows the wrong one at the wrong moment. Two calibrations in the context are one too
+many.
+
+The adoption is four steps, in order.
+
+1. **Triage each discipline against the existing method.** For every rule the library brings, two
+   questions: does it fill a real gap the method does not already cover, and does its form fit how
+   the project operates, calibrated to the stakes or fixed ceremony? A discipline can be correct and
+   still be the wrong shape; then its form is re-authored as well as its content
+   ([rule authoring](rule-authoring.md): a fixed-ceremony gate is a prohibition that may need
+   re-casting as a recipe calibrated to the stakes).
+2. **Vendor the parts that earn a place.** The discipline is copied into the project's own rule or
+   skill set, rewritten at its calibration and in its form, with its provenance noted. Vendoring
+   separates the good discipline from the conflicting ceremony around it. It is the move
+   [engineering discipline](engineering-discipline.md) makes for code: rather than importing across
+   a boundary to borrow one thing, add the abstraction needed at the right layer.
+3. **Disable the frame, and keep the cache.** The plugin is switched off so its ceremonies stop
+   loading every turn, and left installed so re-adoption is one line if the calibration changes. A
+   disabled frame that stays cached costs nothing per turn.
+4. **Record the calibration verdict.** Why the frame was rejected, and which disciplines were
+   vendored, go in a durable note, such as a decision record. Without it, the next person to notice
+   the library re-runs the whole evaluation, and a rejection that was never written down reads as an
+   oversight.
+
+### Why it holds
+
+An external tool's defaults encode its author's stakes, and the project's calibration is the one
+its own method was built on. Adopting the disciplines and leaving the ceremony keeps one
+calibration in the context.
+
+### What it gives up
+
+The vendored copy no longer follows the library's updates, so each later improvement upstream is a
+fresh triage.
+
+### When it does not apply
+
+A library whose calibration already matches the project's, with no ceremony that contradicts its
+method, can be enabled whole: it leaves no conflicting gate to suppress.
+
+## The run-until-verifiable loop
+
+Where the harness has a programmable stop hook, an agent's claim of done can be replaced by a loop
+that holds the agent until its work is verifiably done. The implementation this came from no longer
+runs it: its tools were ported in October 2026 without the loop, keeping only an advisory check at
+the stop hook. The design below is what ran before then.
+
+Left to itself, an agent declared completion the moment the visible checks passed, and under
+pressure to pass it could weaken a test, skip one, or drop coverage to get there. The loop closed
+both gaps: green was the only exit, and cheating toward green was a blocking violation. It had
+three pieces.
+
+1. **A pure core with injected input and output.** All the decision logic (resolve the goal, parse
+   the gate's result, check the rubric's integrity, decide whether to continue, finish or escalate)
+   lived in pure functions that spawned no process and called no model. The input and output, such
+   as running the gate and listing changed files, were injected, so the core was deterministic and
+   could be tested on its own.
+2. **A stop-hook verifier.** The harness's stop hook, which fires when the agent tries to end its
+   turn, read a marker file. If the loop was armed, it ran the gate, checked integrity, and either
+   let the turn end (the goal met, or the iteration budget spent) or blocked it, with a directive to
+   continue and a step of the iteration count. The agent could not stop while the gate was red.
+3. **A deterministic integrity guard on the rubric.** Before accepting green, a pure check compared
+   a baseline snapshot with the current state and refused these moves: the test count dropped,
+   coverage dropped, a test file was edited when the goal was not a test task, or a protected path
+   was touched. Reaching green by weakening the rubric became a named violation.
+
+Four guarantees kept it safe.
+
+- **An iteration budget guaranteed termination.** The loop continued only while the iteration count
+  was under its budget; at the budget it escalated, letting the turn end with a report that the
+  goal was not met after so many turns. The budget was clamped to a sane positive ceiling, so a
+  malformed input could not create a runaway.
+- **It failed open.** Any error in the verifier, such as a corrupt marker or a crashed gate, ended
+  in the allow state, so a verifier bug could not trap a session.
+- **It cost nothing when disarmed.** With no marker file the hook exited at once.
+- **The integrity policy was layered.** The interactive entry point treated an integrity violation
+  as a warning, since a human was watching; the unattended one treated it as a hard block. The same
+  pure check ran under a different policy at each boundary.
+
+The shape behind it: a completion gate with an injected grader, an iteration budget, and an
+integrity check the loop cannot satisfy by cheating, so the agent runs until the work is verifiably
+done rather than until it says so.
+
+### Why it holds
+
+An agent's own "done" is the cheapest path to green and proves nothing. A gate it can neither move nor
+end its turn past turns "this looks done" into "the checks say this is done".
+
+### What it gives up
+
+Each turn the loop holds costs a full gate run, and a goal that cannot go green spends the whole
+iteration budget before it escalates.
+
+### When it does not apply
+
+It needs a harness with a programmable stop hook, and it is the mechanism here most tied to the
+host. Work whose goal no fixed rubric can grade, such as a design question, gives the loop nothing
+to hold it to.
+
+## What a project supplies
+
+Every project-specific value in this chapter, in one place. A coding agent that has read the
+project's harness configuration can work out the symbol navigation and the hooks directory, with
+the prompt in [`start/overview.md`](../start/overview.md).
+
+| What a project supplies | What it is, and how to choose it |
 |---|---|
-| The permission-rule syntax | Your allowlist's pattern for matching shell commands. |
-| The structured editor | Your safe string-replace edit tool, with a prior-read and match-uniqueness contract. |
-| The batch substitute | The raw substitution tool you allow for verifiably-unique sweeps (e.g. `sed -i`, allowlisted for bulk edits). |
-| Symbol navigation | Your AST navigation for "who uses this symbol" and AST-safe rename (e.g. a language-server reference/rename capability). |
-| The hooks directory | Where your version-controlled hooks live. |
-| The hooks-path config | The VCS setting that points the VCS at your tracked hooks. |
-| The install vector | The lifecycle script that runs the idempotent hook repair (e.g. a post-install `prepare` script). |
-| The commit-type prefixes | Your allowed commit-subject grammar, admitting automation subjects. |
-| The **hook bypass** | The auditable flag automation sets to skip the *local* hook only (e.g. `BL_HOOK_BYPASS`). |
-| The CI | The non-bypassable server-side re-run of the same checks (e.g. a CI workflow). |
-| The stop hook | The programmable hook that fires when the agent tries to stop. |
-| **The gate** | The commands the completion grader runs: the lint/type/test triad (see the engineering chapter). |
+| The permission-rule syntax | The allowlist's pattern for matching shell commands. |
+| The guards | The checks that screen an action before it runs, each stating what it does when it cannot run. |
+| The structured editor | The safe string-replace edit tool, with a prior-read and match-uniqueness contract. |
+| The batch substitute | The raw substitution tool allowed for verifiably unique sweeps over source files (e.g. `sed -i`, on the allowlist for bulk edits). |
+| Symbol navigation | Syntax-tree navigation for "who uses this symbol" and a safe rename (e.g. a language server's reference and rename operations). |
+| The hooks directory | Where the version-controlled hooks live. |
+| The hooks-path config | The version-control setting that points at the tracked hooks. |
+| The install step | The single-actor step that runs the idempotent hook repair, such as the dependency install. |
+| The commit-type prefixes | The allowed commit-subject grammar, admitting automation's subjects. |
+| The **hook bypass** | The explicit signal automation sets to skip the local hook, and nothing else. |
+| The land's checks | The run of the same checks at the land, which honours no bypass. |
+| The stop hook | The programmable hook that fires when the agent tries to stop, if the harness has one. |
+| **The gate** | The checks the completion grader runs, such as lint, type check and tests (see the engineering chapter). |
 | The goal source | Where the loop reads the goal it grades against (e.g. an explicit condition or a work item's spec section). |
-| The protected paths | The surfaces the loop may not edit unattended (e.g. UI and the lead-owned shared primitives). |
+| The protected paths | The surfaces the loop may not edit unattended (e.g. interface code and the lead-owned shared primitives). |
 | The telemetry log | Where the harness records each session's tool calls and rejections (e.g. a per-session tool-use JSONL log). |
-| The usage insight | The host signal for accepted-but-wasteful patterns, if any. |
+| The usage insight | The host's signal for accepted but wasteful patterns, if any. |
 | The settings | The user or project permission config a pattern-backed mechanical fix edits. |
-| The plugin config | Where you switch an external discipline library on or off. |
+| The plugin config | Where an external discipline library is switched on or off. |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
----
-
 ## When to adopt this
 
-These patterns pay off at different points, so reach for each as its pressure
-arrives:
+Each pattern pays off at a different point, so each is taken up as its pressure arrives.
 
-- **One command per permission match (§1)** the moment you maintain an allowlist
-  for an agent — it is the cheapest win here and prevents the allowlist's value from
-  leaking away.
-- **Tool-fit conventions (§2)** once the agent does enough bulk-mechanical or
-  large-rename work that the structured editor's per-edit overhead is a visible
-  cost.
-- **Self-repairing hooks (§3)** as soon as you have local hooks *and* contributors
-  using an editor whose VCS integration fights them — which is most teams.
-- **The shared validator + bypass (§4)** the first time a check must hold at both
-  the local commit and the merge, and automation needs to commit without tripping
-  the local copy.
-- **The run-until-verifiable loop (§5)** when you let an agent run multi-turn toward
-  a verifiable goal and have been burned by a premature or laundered "done" — and
-  only if your harness exposes a programmable stop hook.
-- **The hygiene sweep (§6)** once the harness has produced enough telemetry that
-  friction has accumulated and the auto-loaded context has started to drift stale —
-  typically a quarter or two in.
-- **External-tooling evaluation (§7)** the first time you're tempted to enable a
-  well-made plugin or discipline library — before switching it on, not after the friction
-  of two calibrations in the context has already cost you turns.
+- **One command per permission match** the moment an agent works under an allowlist: it is the
+  cheapest win here.
+- **Guards, and the stop on a refusal,** as soon as any guard screens an agent's actions.
+- **Matching the tool to the job** once the agent does enough bulk mechanical or rename work that
+  the structured editor's cost per edit shows.
+- **Self-repairing hooks** as soon as there are local hooks and an editor whose version-control
+  integration fights them.
+- **The shared validator and the bypass** the first time a check must hold at both the local commit
+  and the land, and automation needs to commit without tripping the local copy.
+- **The hygiene sweep** once the harness has produced enough telemetry for friction to accumulate
+  and the auto-loaded context to drift stale, typically a quarter or two in.
+- **External-tooling evaluation** the first time a well-made plugin or discipline library is
+  tempting: before switching it on.
+- **The run-until-verifiable loop** where the harness has a programmable stop hook, and agents
+  run many turns toward a verifiable goal and have reported a premature or laundered "done".
 
-The core that has repeatedly earned its keep, if you adopt nothing else: **shape the agent's actions to
-the permission matcher's grain (§1), make local hooks self-healing and back them
-with a non-bypassable CI re-run of a shared validator (§3–4), and never trust an
-agent's unverified "done" where a stop-hook completion gate can hold it (§5).**
-Everything else — the tool-fit override, the telemetry sweep — is leverage on top of
-that frame. The unifying move never changes: the host has a control surface; build
-your conventions *for* it, so the harness enforces them instead of fighting you.
+The core, if nothing else is adopted: shape the agent's actions to the matcher's grain, stop on
+every refusal, and make local hooks self-healing with the land's own run of a shared validator
+behind them. The rest is leverage on top of that frame.
+
+## Related
+
+- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the grades of the guards,
+  the hooks and the land.
+- [The threat model is careless agents](../principles/careless-agent-threat-model.md): why a guard
+  that reads command text is accepted as a tripwire, and the routes it leaves open.
+- [Engineering discipline](engineering-discipline.md): what the gate checks, and the two enforcement
+  layers.
+- [Perishable claims](perishable-claims.md): what a date or a "not re-measured" marker on a harness
+  claim means.
+- [Cost hygiene](cost-hygiene.md): the standing context the hygiene sweep prunes.
