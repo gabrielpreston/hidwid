@@ -5,7 +5,7 @@
 > worktrees.
 
 **TL;DR**
-- **One file per item.** Its stage lives in the file's frontmatter, moves one way through a short ladder, and never moves the file between folders.
+- **One file per item.** Its stage lives in the file's frontmatter, moves one way through a short ladder, and changes in place; the file moves only once, at its close.
 - **The board first.** In practice items live on a shared board with one writer; a project tree can hold them instead, where a stage can differ between branches.
 - **A claim is an exclusive-create git ref**, so of two sessions racing for one item, exactly one wins, and a liveness probe tells a dead claimant from a live one.
 - **One relation orders work.** Only the hard dependency orders items; the soft link carries no direction, as a count of real links showed.
@@ -109,9 +109,9 @@ Items live in one of two homes.
   writer: a host whose board lives on another host sends its board work there as a request
   between sessions, the form [multi-agent coordination](multi-agent-coordination.md) describes.
 - **The project tree.** The item files travel with the project's repository, in a backlog
-  directory and a shipped directory. This home is simpler to start, and it brings two
-  problems of its own, each answered below: a stage can differ between branches, and an item
-  filed on a branch is stranded there until that branch lands.
+  directory and a shipped directory. This home brings two problems of its own, each answered
+  below: a stage can differ between branches, and an item filed on a branch is stranded there
+  until that branch lands.
 
 In either home a claim is a ref local to the host that made it.
 
@@ -314,10 +314,10 @@ is handed out.
 
 ### Why it holds
 
-An item that was really two, with nothing to check it, is found mid-session, after a branch
-exists, as [work-item refinement](work-item-curation.md) describes. When the check refuses,
-the fix is a split. Enumerating a coverage-add item turns a surprise during the session into a
-budgeted list.
+An item that was really two, with nothing to check it, is usually found mid-session, after a
+branch exists, as [work-item refinement](work-item-curation.md) describes. When the check
+refuses, the fix is a split. Enumerating a coverage-add item turns a surprise during the
+session into a budgeted list.
 
 ## Release on pause and adopt
 
