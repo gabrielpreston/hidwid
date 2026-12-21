@@ -82,14 +82,6 @@ reusable.
 Overlap is where drift breeds. If two personas both review the first-run experience, they
 collapse into one generic voice.
 
-### What it gives up
-
-Each archetype on the roster is one more brief to write and keep current.
-
-### When it does not apply
-
-A product whose users share one archetype needs one persona, and no roster.
-
 ## Three ways to spawn a persona
 
 - **A design review, the default seat.** Before a design is committed, one or two persona
@@ -120,23 +112,12 @@ Personas are matched to the artifact under review:
 Each mode puts a persona where its lens matches the risk: a design before it is committed, the
 changed surfaces before a release, and the one surface a real report points at.
 
-### What it gives up
-
-Each persona seat is one more agent run on the review, and a targeted spawn waits for real
-feedback to point at a gap.
-
-### When it does not apply
-
-A change with no user-facing surface, such as an internal refactor, gives a persona nothing
-to react to.
-
 ## A persona sees only what its user sees
 
 A persona sees only what its real user would see. Every dispatch gives a persona:
 
 - the artifact or surface under review;
-- a rendering of it, such as a screenshot, a transcript or a sample output. A visual artifact
-  with no rendering cannot be reviewed by a persona, so one is produced first: a persona
+- a rendering of it, such as a screenshot, a transcript or a sample output: a persona
   reacting to a description of a screen instead of the screen is guessing;
 - at most one design-context document, read once, to calibrate its lens.
 
@@ -150,13 +131,8 @@ builder, and its feedback collapses into craft critique.
 
 ### What it gives up
 
-A persona has no way to explain the friction it reports, since the internals behind it stay
-out of its view, and every visual review waits on a rendering.
-
-### When it does not apply
-
-Where the real user reads the source, as the user of a developer library may, the source is
-part of the surface that user sees, and the persona gets what that user would read.
+A visual artifact with no rendering cannot be reviewed by a persona, so one is produced
+first.
 
 ## The honesty clause
 
@@ -169,15 +145,6 @@ anything is miscalibrated.
 A persona that always finds friction is noise. The signal is a persona with a strong,
 specific perspective that lands on a surface and reports that it is fine for that audience.
 
-### What it gives up
-
-Each review spends part of its output on what worked.
-
-### When it does not apply
-
-The clause guards a review that hunts for friction. The refuter's pass hunts for the opposite,
-whether a friction is real, and needs no such clause.
-
 ## The refuter pairing
 
 Concurring opinions are not averaged; a refuter is paired with the finding. After a persona
@@ -188,14 +155,6 @@ persona re-run and told to prove that the friction is not real for its archetype
 
 Friction that survives a refutation is real, and friction that evaporates was invented. That
 test matters more than a second concurring persona.
-
-### What it gives up
-
-Every reported friction costs a second pass before it is trusted.
-
-### When it does not apply
-
-A friction real users have already reported needs no refuter: the report is the ground truth.
 
 ## Calibration against ground truth
 
@@ -214,15 +173,6 @@ sacred.
 Persona output is unfalsifiable inside a single review, so the check has to come from
 outside it, from what real users did report.
 
-### What it gives up
-
-Calibration needs a surface with real user feedback already in hand. A new product has none,
-so its personas run uncalibrated until it does.
-
-### When it does not apply
-
-A persona run once, on one surface, and given no standing seat, is not calibrated first.
-
 ## A cheap tier, sized to the review
 
 Personas take a mid or economy model tier by default, and the top tiers are kept for the
@@ -239,16 +189,6 @@ where the artifact's risk calls for them.
 
 Personas are stable, narrow lenses, not deep reasoners. Holding a fixed archetype and reacting
 to a surface is a mid-tier task, and does not need the most capable, most expensive model.
-
-### What it gives up
-
-A persona on a cheap tier can return weaker output, which shows when someone reads it,
-and its upgrade waits until then.
-
-### When it does not apply
-
-A project with one model tier has no tier to choose, and the number of personas is set by cost
-alone.
 
 ## The boundary with craft reviewers
 
@@ -268,16 +208,6 @@ change to whoever owns the surface. The persona's job ends at the honest reactio
 
 Disagreement is signal. A persona finding friction the craft reviewer judged acceptable is
 exactly the gap the persona exists to catch.
-
-### What it gives up
-
-The synthesizer carries the work of reconciling two kinds of verdict, and of routing each
-change a reaction implies to the surface's owner.
-
-### When it does not apply
-
-A review with no craft reviewer beside the persona has no boundary to draw, though the persona
-still proposes no fixes.
 
 ## Checklist: instantiating a persona from scratch
 

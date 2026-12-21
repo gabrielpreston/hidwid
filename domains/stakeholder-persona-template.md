@@ -32,8 +32,8 @@ specific user archetype would; a **craft reviewer** asks whether the work is wel
 **brief** is the file that defines one persona agent; the **synthesizer** is whoever
 dispatches the personas and reconciles what they report.
 
-This page is a form. Its head says what the template is for, why it works, what it gives up
-and when it does not apply; the rest is the form itself, whose fill-in prompts keep their
+This page is a form. Its head says what the template is for and why it works; the rest is
+the form itself, whose fill-in prompts keep their
 structure and speak to the persona in the second person, as a brief does. No tool in
 [`implementations.md`](../implementations.md) implements the template, so its rules are
 promises the author of each brief keeps.
@@ -75,18 +75,6 @@ template keeps all three:
 3. **The ban on craft critique.** The persona narrates a reaction
    (`I'm staring at this and I don't know which control matters`), never a verdict
    (`the affordance is weak`). If the output reads like a review, the brief failed.
-
-## What it gives up
-
-Every placeholder needs real specificity, so each persona costs the backstory and the values
-of one invented person, written out. The fixed frame gives every persona the same sections,
-and leaves an archetype one or two voice rules of its own.
-
-## When it does not apply
-
-A question that needs a builder's judgement, such as whether the code is correct, belongs to a
-craft reviewer, and no persona brief serves it. A surface no user meets, such as a batch job
-nobody watches, has no persona to give it.
 
 ## How to use this template
 

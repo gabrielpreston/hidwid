@@ -100,16 +100,6 @@ generic abstraction. Both push toward a specific noun the project owns.
 A wordlist names the tokens one model happened to pick, and the shapes above are how a model
 reasons about good writing, so they hold when the tokens move.
 
-### What it gives up
-
-A structural mode takes judgement to spot, where a wordlist can be matched by a search, so
-the rubric costs a reader's attention on every surface it covers.
-
-### When it does not apply
-
-Text no reader of the product sees, such as a log line or an internal note, has no register
-to defend, and the rubric is not run on it.
-
 ## Quarantine the lexical tells in a dated appendix
 
 A wordlist still earns a place, as an appendix marked to be re-audited each model tier and
@@ -124,16 +114,6 @@ and the perishable half never stands in for the durable one.
 ### Why it holds
 
 A stale list is worse than no list, because text that passes it feels checked.
-
-### What it gives up
-
-The list costs a date and a re-audit at every change of model tier, and between audits it
-lags whatever the current model has moved to.
-
-### When it does not apply
-
-Where the prose comes from people rather than from a model, a list of one model's tells has
-nothing to track.
 
 ## Read the draft aloud before editing it
 
@@ -150,17 +130,11 @@ mechanism behind it.
 
 ### Why it holds
 
-It costs a minute and catches most failure modes on sight.
+It catches most failure modes on sight.
 
 ### What it gives up
 
-That minute is spent on every surface before its edit, and the pass depends on the
-reader's ear on that read.
-
-### When it does not apply
-
-Text that is not authored prose, such as generated data or a quoted source, is read for
-accuracy rather than for voice.
+It costs a minute for each prose surface, before the edit.
 
 ## Calibrate the rubric per voice
 
@@ -175,15 +149,6 @@ paragraph hide behind "that is just the voice".
 A failure mode on one surface is the correct register on another, so a rubric applied
 uniformly breaks the surfaces that were already right.
 
-### What it gives up
-
-Each voice the product ships needs its own line in the calibration, and a reviewer has to
-know which voice a surface is in before scoring it.
-
-### When it does not apply
-
-A product that ships one voice has nothing to calibrate, and the rubric applies as written.
-
 ## A reader and a critic for a substantive batch
 
 Review weight scales with stakes. A trivial single-line tweak leans on the rubric the
@@ -195,10 +160,6 @@ addition or a corpus page, earns a dedicated review pass with two distinct stanc
 
 The two are different jobs, and one seat cannot do both, because the reader's immersion is
 exactly what the critic must suspend.
-
-### What it gives up
-
-A substantive batch costs two review passes instead of one.
 
 ### When it does not apply
 

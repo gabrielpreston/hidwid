@@ -123,18 +123,6 @@ value leaves the default nothing to fill, and a set of candidates that differ le
 single answer to fall into. The block is re-audited whenever the model tier changes, because
 a stale block is worse than none: it creates false confidence.
 
-### What it gives up
-
-Every exact value is a decision someone makes before the build starts, and each new surface
-costs a human pick among the proposals. The block and the warning go stale with the model
-tier, so each tier change costs a re-audit and a fresh look at what the new default is.
-
-### When it does not apply
-
-Where no model produces user-facing UI, there is no house default to break. A direction
-already pinned to exact tokens leaves the default little to reclaim, so the warning matters
-less there, though the block still sets a floor.
-
 ## Split the font policy by surface
 
 Anti-slop guidance that says to avoid system fonts is right for display surfaces and wrong
@@ -154,16 +142,6 @@ itself, the surface is body or data, and legibility wins.
 System fonts are the operating system's reading-optimized choice for long-form and dense
 text. Overriding them everywhere trades legibility for distinctiveness on surfaces that gain
 nothing from it, an accessibility regression dressed as a design choice.
-
-### What it gives up
-
-A product carries two type policies instead of one, and its body text looks like any other
-product's text on the same platform.
-
-### When it does not apply
-
-A product with no long-form or dense text has only display surfaces, and the split reduces to
-the full ban.
 
 ## Look at the pixels before changing them
 
@@ -209,12 +187,6 @@ change catches the regressions the test suite cannot measure, such as a hierarch
 a lost high-impact moment or an accidental density spike, and it does so before the work is
 reported done rather than after.
 
-### What it gives up
-
-Each UI task pays for running the app and capturing it before the first edit, and a
-refactor that might move pixels pays a capture, a change, a recapture and a diff to prove it
-did not.
-
 ### When it does not apply
 
 A change is not user-facing when its rendered output is pixel-identical (a pure refactor, a
@@ -251,14 +223,12 @@ ends.
 
 ### What it gives up
 
-The loop can stop with high-severity findings still open. When it does, it stops, reports
-them and lets a human decide, rather than entering another cycle, so those findings wait on
-the human.
+High-severity findings can remain after the cap. The loop then stops, reports them and lets
+a human decide, rather than entering another cycle.
 
 ### When it does not apply
 
-A single specified change needs no loop: it gets the before and after captures of the
-previous idea and nothing more.
+The loop is for a surface that needs polish. A single specified change does not need it.
 
 ## Keep verification out of the lead's context
 
@@ -278,11 +248,6 @@ answers the question, no screenshot is taken at all.
 
 It is the visual case of a general rule for agent work: large intermediate results stay out
 of the lead, and only conclusions flow up to it.
-
-### What it gives up
-
-Each verdict costs a subagent run, and the lead acts on a one-line verdict about pixels it
-did not see.
 
 ### When it does not apply
 
