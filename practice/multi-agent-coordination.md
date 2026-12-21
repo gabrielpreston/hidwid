@@ -9,7 +9,7 @@
 - **Lanes report to the lead.** Each lane is one agent on one piece of work, in its own worktree and on its own branch, and the lead lands what the lanes return.
 - **One constitution, inherited by every lane.** A role brief stacks on top of it.
 - **Context goes into the prompt, and its delivery is measured.** An obligation is worded against what an agent can do and what reaches it, never against a type name.
-- **A model per role.** Each role's tier is set in its definition. Reasoning effort is a second lever, and at the bottom of its range an agent declines the task while reporting success.
+- **A model per role.** Each role's default tier is named in its definition. Reasoning effort is a second lever, and at the bottom of its range an agent declines the task while reporting success.
 - **A refuter beats agreement.** Lanes that concur are not evidence; one agent told to disprove is.
 - **Isolation is necessary and not sufficient.** A lane that holds a shell needs its own worktree, and a worktree still shares the repository database.
 - **A request between sessions carries an id**, and is answered with a result the sender can check.
@@ -83,7 +83,7 @@ before they are dispatched. Work whose parts share a contract is integrated thro
 A deletion is bigger than it looks, in two directions. Removing an export turns tests red far
 from the diff, so a removal needs a full-suite run rather than the scoped one its line count
 suggests. It also strands every note and rule that prescribed the thing removed, and no test
-fails on any of them. A removal is budgeted as a sweep, of the prose beside the code as well as
+fails on any of them. A removal should be budgeted as a sweep, of the prose beside the code as well as
 the code.
 
 The number of lanes at once is capped low (the lane cap, such as 5 to 7). Cost scales linearly,
@@ -98,14 +98,14 @@ layer that echoes every message makes a long one cost double.
 
 ### Live means reachable, not present
 
-Every file path and symbol a task names is searched for before the task goes to a lane. Docs
+Every file path and symbol a task names should be searched for before the task goes to a lane. Docs
 and notes are snapshots, and parallel sessions orphan targets; a lane sent to edit a renamed file
 wastes its whole run.
 
 A search hit proves only that a line exists. It does not prove that anything renders it, calls it
 or reaches it, and dead code type-checks and passes its tests, so lint, typecheck and unit checks
-are all blind to it. A UI target is traced to the render root; a helper is confirmed to have an
-importer outside the tests.
+are all blind to it. A UI target should be traced to the render root, and a helper confirmed to
+have an importer outside the tests.
 
 The search pattern can also be unable to match the real call site. A property-access pattern
 (`obj.field.sub`) never matches a consumer that destructures (`const { sub } = obj.field`), so the
@@ -120,8 +120,8 @@ changed nothing a user could see. A dispatched agent that questioned its own bri
 ### Why it holds
 
 Each lane's fresh context holds one piece of work, and the lead holds the rest: which lanes run,
-what they touch and what lands. The bar and the cap keep the cost of lanes below what they save,
-and the search for live targets keeps a lane from spending its run on a target that is gone.
+what they touch and what lands. Cost scales linearly with the number of lanes, so the cap is a
+budget, and the search for live targets keeps a lane from spending its run on a target that is gone.
 
 ### When it does not apply
 
@@ -196,7 +196,7 @@ clause measures duplication rather than enforcement.
 
 So the rule is worded against capability and coverage, never against a type name. *"Embed this
 when the agent can run commands and does not receive the resident rules"* survives a harness
-renaming its agent types; *"embed this for the generic agent"* does not. The probe runs again
+renaming its agent types; *"embed this for the generic agent"* does not. The probe should run again
 after a harness upgrade, since this kind of claim goes stale silently; see
 [perishable claims](perishable-claims.md).
 
@@ -223,20 +223,19 @@ lead controls, and a probe is what shows what the harness delivers.
 
 ## A model per role
 
-Each role is routed to a model tier, and tiers are defined as aliases (`mechanical`,
-`technical`, `reasoning` and so on) that resolve to the current best model in that class, so the
-roster rides model upgrades without an edit to any brief.
-
-Each role an agent fills gets a model tier of its own, set in the role's definition. In the
-implementation this chapter draws on, whose agent definitions were read on 2026-12-20, the land
-reviewer, the cross-platform and security reviewers and the adversarial persona run on the costly
-tier, the two other persona reviewers on a mid tier, and the read-only search agent on the
-cheapest; the build role sets no tier and inherits the one its dispatcher runs on.
+Tiers should be defined as aliases (`mechanical`, `technical`, `reasoning` and so on) that
+resolve to the current best model in that class, so the roster rides model upgrades without an
+edit to any brief. Each role's definition names the model it runs on by default. In the
+implementation this chapter draws on (its agent definitions read on 2026-12-20), the review seat,
+the cross-platform and security reviewers and the adversarial persona name the costly tier, the two
+other persona reviewers a mid tier, and the read-only search agent the cheapest. The build role's
+definition names none of its own and inherits its dispatcher's, and the review seat's dispatch
+prompt may set another.
 
 A standing tier bump is a prune trigger, not a growth one: when a whole tier moves to a costlier
 model, each role in it is re-examined for whether it still needs that tier. Switching the lead's
-own model mid-session is separately costly, since it resets the context cache, so it is fixed at
-session start; an override for one lane is free, since each lane has its own context.
+own model mid-session is separately costly, since it resets the context cache, so it should be
+fixed at session start; an override for one lane is free, since each lane has its own context.
 
 ### Effort is a second lever
 
@@ -252,29 +251,21 @@ task, and it does so while reporting success.
 
 Two rules follow:
 
-- **Effort is declared per role, next to its tier**, so the pairing is visible in one place and a
+- **Effort should be declared per role, next to its tier**, so the pairing is visible in one place and a
   reviewer can see that a cheap role is cheap in both dimensions.
-- **Only a value the harness accepts is written.** An effort value outside its vocabulary does not
+- **Only a value the harness accepts should be written.** An effort value outside its vocabulary does not
   error: it is ignored, silently, and the agent runs at the default while the brief claims
-  otherwise. The accepted set is checked before a rung is invented.
+  otherwise. The accepted set should be checked before a rung is invented.
 
 ### Why it holds
 
 A cheap agent on a hard task fails expensively, and the alias lets the roster ride model upgrades
 without an edit to any brief.
 
-### What it gives up
-
-A pinned role pays the costly tier on its easy instances too.
-
-### When it does not apply
-
-A project with one or two agent roles has nothing to pin against and can keep one default tier.
-
 ## A refuter over agreement, and review in two waves
 
-Whatever the shape, convergence requires a refuter. Concurring opinions are not averaged; an
-explicit critic, prompted to disprove the finding, is added, since consensus among agents given
+Whatever the shape, convergence requires a refuter. Concurring opinions should not be averaged; an
+explicit critic, prompted to disprove the finding, should be added, since consensus among agents given
 the same prompt is not evidence. How that critic is prompted, and why a coverage pass asks for
 everything and ranks apart, is in [review stances](review-stances.md).
 
@@ -286,16 +277,16 @@ Design-heavy work is reviewed at two distinct points, not in one pass at the end
   together.
 
 Wave 1 is sized to the design, as
-[size the ceremony to the change](../principles/size-the-ceremony.md) sets out. Wave 2 is not skipped: every land gets the land review that
-[session lifecycle](session-lifecycle.md) sets out. Reviewers are picked for a scope that
-overlaps the surface under change, not from a fixed list, and each finding they report gets one
-disposition, as review stances sets out.
+[size the ceremony to the change](../principles/size-the-ceremony.md) sets out. Wave 2 is not
+skipped: every land gets the land review that [session lifecycle](session-lifecycle.md) sets out.
+Reviewers should be picked for a scope that overlaps the surface under change, not from a fixed
+list, and each finding they report gets one disposition, as review stances sets out.
 
 ### Why it holds
 
-Agreement among agents given the same prompt measures how legible the work is, not whether it is
-right; an agent trying to break it is what tests it. A bad contract is cheapest to change before
-anything is built on it.
+Agreement among agents given the same prompt does not show whether the work is right; an agent
+trying to break it is what tests it. A bad contract is cheapest to change before anything is built
+on it.
 
 ### When it does not apply
 
@@ -325,8 +316,8 @@ A lane is verified with a delta, never with "nothing committed". The natural che
 that the agent committed nothing, is the one this chapter got wrong for months, and it fails in
 the worst way: an agent that destroyed the lead's working tree satisfies it fully, because
 destroying a tree commits nothing. "Working tree clean" is no better, since row 2's agents are
-dirty by design. The list of dirty files is taken before the dispatch, and afterwards the delta is
-confirmed to be exactly the agent's declared writes.
+dirty by design. The list of dirty files should be taken before the dispatch, and afterwards the
+delta confirmed to be exactly the agent's declared writes.
 
 The shared half is why isolation is necessary and never sufficient. Any operation on a common
 ref, on the worktree registry or on the shared object store reaches every sibling from inside an
@@ -346,9 +337,9 @@ drops the entry, and the other session's work is gone with no commit and no bran
 recover it from. Isolation would not have prevented it, and neither did this chapter: the agent
 sat in row 2 and passed row 2's stated check.
 
-So a lane that holds a shell does not run an unconditional "take whatever is on top" command
-against shared state: it names the entry, or better, commits to its own branch and touches no
-shared ref. A guard at the tool-call boundary is preferred to the prose rule, since this exact
+So a lane that holds a shell should never run an unconditional "take whatever is on top" command
+against shared state: it should name the entry, or better, commit to its own branch and touch no
+shared ref. A guard at the tool-call boundary should be preferred to the prose rule, since this exact
 lesson had already shipped as prose once and the incident above was its recurrence.
 
 ### Why it holds
@@ -359,8 +350,8 @@ the verb covers it.
 
 ### What it gives up
 
-A guard on the shared verbs that reads only the command's text is a tripwire, not a containment boundary, so the rule behind it is still
-a promise each lane keeps.
+A guard on the shared verbs that reads only the command's text is a tripwire, not a containment
+boundary, so the rule behind it is still a promise each lane keeps.
 
 ### When it does not apply
 
@@ -419,7 +410,7 @@ otherwise. The stanza is a trail the lead's review can search.
 ### Why it holds
 
 The validation pass is cheap enough to run on every lane's return, and it catches a lane that left
-its scope or broke the build before that work is merged with the rest.
+its scope or no longer compiles before that work is merged with the rest.
 
 ## Requests between sessions
 
@@ -460,8 +451,8 @@ and skipping ones already complete or out of scope, so no agent is dispatched on
    lives.
 4. **Triage.** Every open question is split into one an agent can resolve (from convention, best
    practice or analysis of the code, and locked directly) and one that needs the human (creative or
-   design judgement, surfaced as a short list). What an agent can settle is not escalated, and what
-   needs a human is not settled by an agent.
+   design judgement, surfaced as a short list). What an agent can settle should not be escalated,
+   and what needs a human should not be settled by an agent.
 
 The shape fits any task that is a broad sweep with shallow reasoning per item and no shared
 writes, research or not.
@@ -473,8 +464,8 @@ no write conflicts), a deterministic workflow harness beats lanes run by hand. T
 five: shallowness per target, no writes to shared files, a declared cost ceiling, a refuter or
 converger stage in the script (pure fan-out averages noise, as the refuter section says), and named
 agent types bound where a specialist brief is needed. A sweep that misses any one goes back to
-lanes the lead coordinates. A whole session is not switched into a maximum-parallelism mode by
-default: that removes the judgement per task that tells a fit for lanes from a fit for a workflow.
+lanes the lead coordinates. A whole session should not be switched into a maximum-parallelism mode
+by default: that removes the judgement per task that tells a fit for lanes from a fit for a workflow.
 
 ## What a project supplies
 
@@ -489,7 +480,7 @@ the way [`start/overview.md`](../start/overview.md)'s prompt asks.
 | The gate | The validation commands run before a report, fastest first (such as lint, then typecheck, then test). |
 | The layer rules | The architecture's dependency rules, such as an enforced import-boundary block, or none. |
 | The lane cap | The budget for lanes running at once (such as 5 to 7). |
-| The model tiers | The tier aliases, each mapped to the current best model in its class (such as `haiku`, `sonnet` and `opus`), and each role's tier set in its definition. |
+| The model tiers | The tier aliases, each mapped to the current best model in its class (such as `haiku`, `sonnet` and `opus`), and each role's default tier named in its definition. |
 | The isolation flag | How a shell-holding lane gets its own working copy (such as a worktree flag per agent), and what the version control still shares between them (the companion chapter). |
 | The code-navigation module | Opt-in: an exact "who uses X?" tool over the syntax tree, such as an LSP bridge, where one exists. |
 | The UI-discipline module | Opt-in, for lanes that touch UI: capture the state before the change (a screenshot), then review across the audience's viewports (such as desktop and mobile); dropped entirely where no UI ships. |
@@ -498,18 +489,6 @@ The two opt-in modules are separable on purpose: the constitution works without 
 project with no UI or no LSP bridge drops them cleanly rather than carrying dead rules.
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
-## When to adopt this
-
-This pays off once a single task is too big for one context and decomposes into parallel pieces
-with independent scopes: a feature across layers, a broad audit, a research sweep over many items.
-
-The core that has earned its keep, if nothing else is adopted: a constitution that forbids git
-writes outside a lane's own branch and protects shared files, context embedded in the prompt rather
-than rediscovered, a refuter over consensus, and a validation pass the lead runs on each lane's
-work before accepting it. Those four are what make lanes produce better output than the lead alone, rather
-than louder output. The model tiers, the fan-out pattern and the move to a workflow are leverage on
-top.
 
 ## Related
 

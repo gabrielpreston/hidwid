@@ -1,7 +1,7 @@
 # Review stances: the two ends of the funnel, and why the prompt decides which one runs
 
 > **In one line.** A reviewer told to disprove and a reviewer told to cover find disjoint defects,
-> so the stance is named before the reviewer is dispatched, the divergent one runs at the front of
+> so the stance should be named before the reviewer is dispatched, the divergent one runs at the front of
 > the funnel and the convergent one at the back, and concurring opinions stand in for neither.
 
 **TL;DR**
@@ -16,7 +16,7 @@
 **Read this when** a design, plan or diff is about to go in front of a reviewer, human or agent,
 and what the reviewer is being asked to do is not yet decided.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
-**Depends on:** [multi-agent coordination](multi-agent-coordination.md) (the lead that dispatches each reviewer) · [measurement discipline](measurement-discipline.md) (a reviewer's own claims are measurements, and inherit every trap there)
+**Depends on:** [multi-agent coordination](multi-agent-coordination.md) (the lead that dispatches the reviewers) · [measurement discipline](measurement-discipline.md) (a reviewer's own claims are measurements, and inherit every trap there)
 
 ---
 
@@ -55,9 +55,9 @@ including fewer of the high-severity findings it was asked for. The filter does 
 generation; it runs during it, and it suppresses the exploratory behaviour that surfaced the
 serious finding in the first place.
 
-So a coverage pass is prompted for coverage: every issue seen, each with a confidence and a
+So a coverage pass should be prompted for coverage: every issue seen, each with a confidence and a
 severity. A separate pass then ranks, where ranking is the whole job and nothing is being
-generated. Ranking does not happen at finding time.
+generated. Ranking is never done at finding time.
 
 ### Why it holds
 
@@ -117,7 +117,7 @@ ordinary review.
   judgement.
 - **Hygiene.** Read-only. A fresh dispatch per work item, never resident: a reviewer carried across
   items accumulates the project's assumptions, which are the exact thing it exists to see around.
-  Any external tool it needs is allowed in advance, or it stalls silently behind a permission
+  Any external tool it needs should be allowed in advance, or it stalls silently behind a permission
   prompt nobody is watching.
 
 ### Why it holds
@@ -165,9 +165,10 @@ Two rules are violated despite being written down:
    present, the verdict is banded, the format validates) while providing none of the property those
    checks exist to certify. A "fork" or "inherit context" mode of dispatch, where a harness offers
    one, never satisfies a refuter mandate.
-2. **The lead dispatches each reviewer.** No reviewer dispatches a sub-reviewer: a reviewer's
-   definition gives it no tool to dispatch agents, and a nested-review obligation handed to a seat
-   that cannot perform it produces silence, not a refusal.
+2. **A nested review needs a seat that can dispatch.** No named reviewer definition carries a tool
+   to dispatch agents. A pass that needs a nested agent runs on an agent type that has one, and a
+   nested-review obligation handed to a seat that cannot perform it produces silence, not a
+   refusal.
 
 After a second callback on one work item the rounds stop, and the shared premise goes to the
 operator, as [size the ceremony to the change](../principles/size-the-ceremony.md) sets out.
@@ -182,7 +183,7 @@ already believe, and a skip nobody recorded is indistinguishable from a review t
 The loophole is deliberate, and it is a disclosure, not an escape hatch. When the named form
 cannot run (the tooling is absent, the cost is not justifiable, the question was already settled
 with the human owner, or a mechanical refutation is simply stronger than any reviewer), the review
-says so on the record: it names the form actually used and closes with a verdict line anyway. A
+should say so on the record: it names the form actually used and closes with a verdict line anyway. A
 disclosed downgrade is compliant and needs no apology. A silent skip means the step did not
 happen, even when the work looks finished.
 
@@ -207,9 +208,9 @@ reach. The negative was unreachable by construction.
 
 Two lessons transfer:
 
-- **Every self-emitted metric is tested against this shape.** Where the emitter is also the actor
+- **Every self-emitted metric should be tested against this shape.** Where the emitter is also the actor
   whose work the metric grades, the question is what the negative value would feel like to emit. If
-  the answer is "incoherent", the field is decorative, and it is deleted rather than left to
+  the answer is "incoherent", the field is decorative, and it should be deleted rather than left to
   accumulate a record of unanimous success.
 - **Counts survive where verdicts do not.** Findings produced and findings adopted are both
   observable facts with real variance, and their ratio carries the signal the verdict was supposed
@@ -237,8 +238,8 @@ to stop:
 | "Tightening the prompt will cut the noise." | Asking a coverage pass for only serious findings lowers total recall, serious findings included. A second pass ranks. |
 | "The discovery pass can run after the design settles." | After the lock, its findings are expensive and get deferred. The pass fires while the proposal is still cheap, or it is theatre. |
 | "The plan is sound; review can wait for the end." | A solo plan is a draft. Review only at the end lets an early wrong assumption compound through everything built on it. |
-| "This is the existing approach, so it is probably fine." | The baseline is a starting point, not a verdict. The design, the plan and the process artifact are questioned, this table included. |
-| "It came back green, so the coverage held." | Green is the cheapest path, not proof. Reviewers reach it by weakening assertions and hollowing coverage. The diff is refuted, not the pass count. |
+| "This is the existing approach, so it is probably fine." | The baseline is a starting point, not a verdict. The design, the plan and the process artifact should all be questioned, this table included. |
+| "It came back green, so the coverage held." | Green is the cheapest path, not proof. Reviewers reach it by weakening assertions and hollowing coverage. The diff should be refuted, not the pass count. |
 
 A clean self-report, a concurring panel and a green suite are each no substitute for a reviewer
 told to disprove. And a reviewer skipped silently means the step did not happen.
@@ -261,4 +262,4 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 - [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the land review as a
   promise.
 - [Coordinating the agents a lead dispatches](multi-agent-coordination.md): the lead that
-  dispatches each reviewer.
+  dispatches the reviewers.

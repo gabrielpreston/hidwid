@@ -112,7 +112,7 @@ live calibration:
   terse: the choice is not between shallow always and deep always, but terse by default with depth
   one sentence away.
 
-The register is designed on purpose, and calibrated again as the system's vocabulary grows. It is
+The register should be designed on purpose, and calibrated again as the system's vocabulary grows. It is
 not set once. The project's language keeps evolving ahead of the director's comfort with it, and
 the report has to keep being pulled back to plain. A summary that drifted out of reach is a
 regression of the first rank, on the same footing as a failing test, because an unreadable fleet is
@@ -121,8 +121,8 @@ an undirectable one, however green it is.
 Silence during a long parallel run is itself a register failure, even when every agent is
 progressing correctly. A director in the middle of a run wants, unprompted, where the quota stands,
 where the backlog is in its processing, and anything that needs a decision. "Nothing broke" is not
-the same as "nothing to report". The status beat is built into the loop, not left until asked for,
-since by the time it is asked for the window to redirect cheaply has usually closed.
+the same as "nothing to report". The status beat should be built into the loop, not left until asked
+for, since by the time it is asked for the window to redirect cheaply has usually closed.
 
 ### Why it holds
 
@@ -134,7 +134,9 @@ to read is supervision that does not happen.
 The register here is one that worked for one director, not the register. A reader who thinks
 concrete-first, or supervises by dashboard rather than by summary, chooses a different report
 register. What carries over is the mechanism, fixing and re-calibrating how the fleet reports, not
-the specific format.
+the specific format. And while what the fleet is doing still fits in the director's head, the
+register protocol is ceremony not yet needed: the [bounded-autonomy](bounded-autonomy.md) machinery
+is the whole job.
 
 ## Set altitude by category, in both directions
 
@@ -145,7 +147,7 @@ decides the altitude before the mood does:
 
 - **Lean on process, tooling, scripts, ceremony and developer-facing ergonomics:** defer, file a
   work item rather than implement, ship and iterate. The reflex here is not to over-engineer: flag
-  real issues only, and say so when it is clean. An instrument is deferred until there is real
+  real issues only, and say so when it is clean. An instrument should be deferred until there is real
   signal for it to catch, rather than built ahead of data. Over-building is the common failure
   here, and it is nearly invisible because it looks like conscientiousness.
 - **Full rigor on invariants, safety gates, persistence and data correctness, the boundary of what
@@ -199,22 +201,23 @@ default it was gated behind can relax. Until that flip:
 - **The refuter is the standing substitute for the review the director is not doing.** The director
   does not read every diff before it lands, and every land gets the land review that
   [session lifecycle](session-lifecycle.md) sets out: an independent, read-only critic in a fresh
-  context, prompted to disprove rather than confirm. Concurring opinions are not a refuter.
+  context, prompted to disprove rather than confirm. That review is required infrastructure, not
+  optional polish. Concurring opinions are not a refuter.
   Agreement among agents is weak evidence; only an agent trying to break the result counts as
   scrutiny. The full mechanism is in [bounded autonomy](bounded-autonomy.md).
 - **Verify against the artifact, never the account.** Any prior agent's written summary (a work
   item's own prose, a doc's description of itself, a reported green, the lead's own summary) is a
   hypothesis, not a fact. The trusted source is the live artifact: the code, the git diff, the test
-  output reproduced first-hand. A reported green is not trusted until the suite is run again.
+  output reproduced first-hand. A reported green should not be trusted until the suite has been run again.
 
 Granting trust up front and auditing on exit is what lets the fleet move. A dispatched lane gets
-full ownership of its piece: its own worktree and branch, and its own decisions in mid-flight. Its
-definition gives it no tool to dispatch agents of its own, so the lead dispatches every agent. The
+full ownership of its piece: its own worktree and branch, and its own decisions in mid-flight. A
+build lane's definition gives it no tool to dispatch agents of its own. The
 finished diff is policed at the gate, not each action along the way. Autonomy is broad and the
 audit is total, and the two together cost less than supervising every step. The grant is bounded
 the same way in the small as in the large: a corrective finding is applied without asking, while
-widening scope in response to a finding still needs containment. The flaw is fixed freely, and the
-fix does not become a new project.
+widening scope in response to a finding still needs containment. The flaw should be fixed freely, and the
+fix should not become a new project.
 
 ### Why it holds
 
@@ -224,7 +227,8 @@ trial is what tests the second, so the status changes on the trial and not on th
 ### When it does not apply
 
 Where agents run with the director watching every time, the trust ladder and the gating behind it
-are overhead; the refuter still earns its place, and the rest may not.
+are overhead; the refuter still earns its place, and the rest may not. Likewise, while what the
+fleet is doing still fits in the director's head, the trust ladder is ceremony not yet needed.
 
 ## Run two registers at once: collaborator and gatekeeper
 
@@ -234,7 +238,7 @@ take, the productive register is a peer designer's: *"one more pass, with both a
 stress-testing running side by side. A director who only issues specs gets worse designs than one
 who argues with the fleet.
 
-At the commit boundary the register flips hard. Every dispatch carries an explicit fence. For a
+At the commit boundary the register flips hard. Nearly every dispatch carries an explicit fence. For a
 build lane it is a declared write scope, its own branch and no land: the lane commits to its branch
 and hands back, and the lead lands. A review lane gets no write scope. The fence does
 not soften because the design conversation was warm. The two registers are the same trust model at
@@ -304,26 +308,6 @@ neither, is redirected rather than punished, and honesty stays the cheaper path.
 | The dispatch fence | The scope clause on dispatched work (such as a declared write scope, its own branch, and no land). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
-## When to adopt this
-
-This is for when the safety machinery is working and the bottleneck has moved from *"is this safe?"*
-to *"can this still be directed?"*: concretely, when more work is running at once than the director
-can read line by line, and summaries are being rubber-stamped without being followed, or diffs
-supposedly delegated are being read again. Below that line the [bounded-autonomy](bounded-autonomy.md)
-machinery is the whole job: while what the fleet is doing still fits in the director's head, the
-register protocol and the trust ladder are ceremony not yet needed.
-
-The core that has earned its keep, if nothing else is adopted: decide how the fleet reports to the
-director before it scales, set altitude by work category rather than by mood, and grant trust as a
-dated status that graduates on a named real trial, never as a completion checkbox. Those three keep
-a safe fleet directable; without them it runs correctly and steers nowhere. The two registers and
-the one line an agent does not cross are leverage on top, and start mattering once enough work is
-being directed for that boundary to be tested.
-
-This is one operator's answer to staying in command of a fleet that can no longer be read line by
-line, written down so the moving parts are visible. It is not a personality to adopt or a standard
-to conform to, and the ideas that rest on an assumption say which one under their own headings.
 
 ## Related
 
