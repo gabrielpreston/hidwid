@@ -2,7 +2,7 @@
 
 > **In one line.** Convert each engineering discipline from a habit anyone can skip into
 > a structure the build itself enforces, so that a violation is a visible failure rather
-> than a silent omission.
+> than a silent omission, and name the one check no build runs as a promise.
 
 **TL;DR**
 - Transitive ownership: a failure a session sees is its own to fix, capture or surface,
@@ -40,9 +40,9 @@ editing it turn over. Each discipline it covers ("write tests", "don't couple th
 "own the failures", "don't break old data") is a cultural habit until something enforces it.
 A discipline that survives as good intention alone is skipped sooner or later: under
 pressure, by a newcomer, or by an agent that never absorbed the culture, and the skip is
-silent until it costs something. The move, applied eight ways below, is to encode the
+silent until it costs something. The move is applied eight ways below. Seven encode the
 discipline as a gate, a floor, a boundary or a census, so that violating it is a visible
-failure.
+failure; one, the second-platform test, is a promise the lead keeps beside the gate.
 
 A project supplies its own values, such as its layer set, its lint rules and its coverage
 tool; [What a project supplies](#what-a-project-supplies) near the end collects them. What
@@ -74,9 +74,9 @@ migration census that refuses a gap: none of these depends on anyone remembering
 Each turns "should" into "may not proceed until", the one form of discipline that survives
 pressure, turnover and erosion.
 
-The eight ideas below are applications of that one move, roughly in dependency order.
-Ownership is the posture; the gate is the enforcement point; the second-platform test
-extends the gate to a platform one host does not run; the boundary, the floor, the
+The eight ideas below apply that move, roughly in dependency order. Ownership is the
+posture; the gate is the enforcement point; the second-platform test is a promise the lead
+keeps beside the gate, for a platform one host does not run; the boundary, the floor, the
 never-wipe contract and the no-singleton contract are the standing invariants the gate
 defends; and the speculative pass protects the costliest change of all, a widening of the
 shared type contract, by measuring its blast radius before the work is scoped.
@@ -156,11 +156,6 @@ ownership keeps inherited breakage from becoming background noise that trains ev
 ignore red. The opening baseline exists to force the observation early, so the choice is made
 deliberately at the start rather than discovered at the close.
 
-### When it does not apply
-
-The posture pays from the moment more than one session, person or agent touches the
-repository over time.
-
 ## The gate
 
 Nothing lands until a fixed, ordered set of checks passes. The same checks run when a session
@@ -184,8 +179,8 @@ and fixing it first avoids chasing a phantom.
 
 The type checker and the linter run in their strictest mode: full strict-type flags and
 type-aware lint rules, not syntax checks alone. Loose settings let whole categories of bug
-commit cleanly. A suppression (an inline disable directive) is permitted for a genuine false
-positive or an irreducible test-mock case, always with a comment stating why, and never
+commit cleanly. A suppression (an inline disable directive) is permitted only for a genuine
+false positive or an irreducible test-mock case, always with a comment stating why, and never
 file-wide. A suppression without a reason is itself a violation the reviewer rejects. The
 structural rules are the ones no suppression may dodge: a layer-boundary violation is fixed
 by restructuring, not silenced.
@@ -252,10 +247,6 @@ result instead of the true count, because the stale cache cuts the run short. Wh
 violation counts or verifying a `warn → error` flip, the cache is cleared or the run is
 uncached; a cached number under-reports the debt and mis-sizes the sweep.
 
-A batch of small, mechanical fixes within one or two layers, touching no shared contract, may
-run the gate once for the batch rather than once per fix. Feature work and any change to a
-shared type get no such exemption.
-
 ### Two layers, and the one a bypass does not reach
 
 The gate works as two layers, so that neither a forgetful contributor nor a misconfigured
@@ -273,19 +264,24 @@ local hook can land unchecked code.
   the land, a gap [promises versus mechanisms](../principles/promises-and-mechanisms.md)
   states openly.
 
+When the work is editing the gate's own checks, and that editing is itself substantial, a
+batch of small, same-layer fixes may run the gate once for the batch rather than once per fix,
+but only when the changes are mechanical, within one or two layers, and touch no shared
+contract. Feature work and any change to a shared type get no batch exemption.
+
 ### What the fast checks leave out
 
 The triad is the fast part of the gate. Heavy end-to-end tests (browser-driven, slow, flaky
-under parallel contention) are deliberately kept out of the commit loop: they run in a slower
-server-side run, often a subset of them, and on demand. That keeps the loop fast, and it opens
-a blind spot. A change that alters UI selectors, navigation flow or render order can pass
-lint, types and unit tests while reddening the full end-to-end suite, and because nothing in
-the commit loop runs that suite, the regression reaches the trunk and resurfaces later as an
-undated "pre-existing red".
+under parallel contention) are deliberately kept out of the commit loop: they run apart from
+it, in a slower run where a project has one, often as a subset, and on demand. That keeps the
+loop fast, and it opens a blind spot. A change that alters UI selectors, navigation flow or
+render order can pass lint, types and unit tests while reddening the full end-to-end suite, and
+because nothing in the commit loop runs that suite, the regression reaches the trunk and
+resurfaces later as an undated "pre-existing red".
 
 The mitigation is a gate at the merge rather than a habit. The end-to-end suite is fused into
-the step that merges a branch to the trunk, so the merge itself runs it, against the same build
-the server-side run uses, and refuses on failure. The merge is the right place for two reasons:
+the step that merges a branch to the trunk, so the merge itself runs it, against the
+production-shaped build, and refuses on failure. The merge is the right place for two reasons:
 the commit-loop checks have to stay fast, so the suite stays out of the commit loop; and a run
 after the merge comes too late to block a merge that already happened, so the branch going in
 is the last moment the regression can be stopped. Changes that touch no UI (docs, config) skip
@@ -295,10 +291,10 @@ specs before merging", and that is how a UI regression reached the trunk.
 
 A sharper form of the same trap is a dev server diverging from the production bundle.
 End-to-end specs run against a dev server behave differently from the same specs run against
-a production-shaped bundle, the build the server-side run makes, because build-time flag
-elimination differs between the two. A test-only affordance gated on a dev-only build flag
-renders under the dev server, so the spec passes locally, and is stripped from the production
-bundle, so the same spec times out in the server-side run. Two consequences follow. An
+a production-shaped bundle, because build-time flag elimination differs between the two. A
+test-only affordance gated on a dev-only build flag renders under the dev server, so the spec
+passes locally, and is stripped from the production bundle, so the same spec times out against
+that bundle. Two consequences follow. An
 affordance end-to-end tests reach is gated on the same condition the test harness runs
 under: the dev flag or a dedicated test-hooks flag (`dev-flag || test-hooks-flag`), not a
 bare dev-only flag; the test-hooks flag is the one the production-shaped bundle sets, so it is
@@ -320,10 +316,9 @@ A gate that refuses can wedge the trunk, as
 
 ### When it does not apply
 
-The gate is worth building as soon as a project has a lint, a type checker and a test suite
-worth not breaking. Where the human reviews every merge and is the gate, the checks support
-that reader rather than carry the weight alone, the case
-[the gate is the product](../principles/gate-is-the-product.md) names.
+Where the human reviews every merge and is the gate, the checks support that reader rather than
+carry the weight alone, the case [the gate is the product](../principles/gate-is-the-product.md)
+names.
 
 ## The second-platform test
 
@@ -387,11 +382,6 @@ An upward or sideways import creates coupling that compounds. Once one exists th
 easier to justify, until the layers are a ball of mud. A lint error stops the first one, where
 a review convention relies on someone noticing it.
 
-### When it does not apply
-
-The boundary pays once a codebase is large enough that "everything can import everything" has
-started to hurt, and adopting it before that point is cheaper than after.
-
 ## Coverage floors as regression floors
 
 Coverage floors are a choice a project makes where its stack has a coverage tool; what one
@@ -416,7 +406,10 @@ Two numbers are kept apart.
 - **The aspirational target** is where the area should end up. It is documented and not
   gated, so it pulls effort without failing builds on the way.
 
-New tests are tied to events, not to a vague "add coverage" backlog:
+### When a test is owed
+
+Whether or not a project keeps floors, new tests are tied to events, not to a vague "add
+coverage" backlog:
 
 - Every new unit of domain logic gets at least one happy-path test and one edge-case test.
 - Every change to the shape of persisted data gets a round-trip test (see the migration idea
@@ -424,9 +417,9 @@ New tests are tied to events, not to a vague "add coverage" backlog:
 - Every bug fix gets a regression test that proves the fix holds. This is the one that
   compounds, because it turns each bug into permanent protection against its own recurrence.
 
-Now and then, or before a major release, a dedicated hardening pass targets the
-under-covered complexity the floors do not force: the parameter-combination explosions and
-state-transition matrices where bugs hide.
+Where floors are kept, a dedicated hardening pass now and then, or before a major release,
+targets the under-covered complexity the floors do not force: the parameter-combination
+explosions and state-transition matrices where bugs hide.
 
 A coverage run that instruments zero tests, because a filter excluded them all, can report a
 vacuous green. The gate fails loudly on "ran but measured nothing" rather than passing.
@@ -439,8 +432,7 @@ moves one way records each gain.
 
 ### When it does not apply
 
-Floors pay once a project has a test suite worth defending against silent erosion. A
-presentation area better served by end-to-end or integration tests may be left out of the
+A presentation area better served by end-to-end or integration tests may be left out of the
 unit rollup, as above.
 
 ## Forward-migrate, never wipe
@@ -496,9 +488,7 @@ and the backfill ban keeps a default from living in memory, where the next reloa
 
 ### When it does not apply
 
-The contract starts to matter the first time real persisted data exists that a user would be
-upset to lose, which is usually sooner than expected. Catastrophic corruption is the one case
-for the wipe, as above.
+Catastrophic corruption is the one case for the wipe, as above.
 
 ## No single-tenant assumptions in the data model
 
@@ -538,11 +528,6 @@ when multiplicity arrives. It is a data-modelling discipline, not a feature.
 This is the cheapest-now, most-expensive-later invariant in the set. An id parameter and a
 namespaced key cost a few characters while the model is young; retrofitting them means
 touching every operation and every stored key.
-
-### When it does not apply
-
-The contract is worth adopting from day one wherever there is any chance of a second tenant,
-since it is far cheaper before the first line of model code than after.
 
 ## The speculative pass for shared-type changes
 
@@ -586,11 +571,6 @@ sites sit in the indirect layer: test fixtures that spread the narrowed shape, s
 that accept a derived sub-shape and see the narrowing collapse through the call graph, and
 pure helpers that read several fields off the type. A grep on the field name sees none of
 them; the type checker sees all of them.
-
-### When it does not apply
-
-The pass becomes a standing discipline the first time a shared-type change turns a
-one-session scope into an unplanned multi-session refactor.
 
 ## What a project supplies
 

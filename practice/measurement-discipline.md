@@ -74,7 +74,9 @@ perfectly after the correction ("for an outward, system-modifying action, verify
 current docs, not memory"), but applied it after the error rather than before. The judgement
 was present; it arrived downstream of the error. The instrument half has a crueller form of
 the same asymmetry: nobody corrects anyone, because the instrument keeps printing numbers and
-the gate keeps passing.
+the gate keeps passing. So the denominator question, what is in the bottom of the fraction and
+whether it completed, has to be asked when the number is authored, by the person who wants it
+to be true.
 
 ## The trigger is the category of the claim
 

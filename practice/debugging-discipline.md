@@ -89,10 +89,10 @@ and skipping ahead is how the reflex returns.
    new hypothesis formed, with no second change stacked on an unconfirmed first. What is not
    understood is said plainly, not papered over with a confident-sounding edit.
 4. **Fix.** Write a failing test that reproduces the bug first: every bug fix earns a
-   regression test that proves the fix holds and fails without it, as the engineering
-   chapter's coverage idea requires. Make one change that addresses the root cause: no refactor
-   done in passing, no bundled cleanup, nothing the cause did not demand. Then verify with
-   fresh evidence before calling it fixed: run the covering checks, read the output, and
+   regression test that proves the fix holds and fails without it, as the engineering chapter's
+   rule on when a test is owed requires. Make one change that addresses the root cause: no
+   refactor done in passing, no bundled cleanup, nothing the cause did not demand. Then verify
+   with fresh evidence before calling it fixed: run the covering checks, read the output, and
    confirm the symptom is gone and nothing adjacent broke. A green remembered from two edits
    ago is not evidence, and confidence is not evidence. This is the debugging-time face of the
    rule that a completion claim needs proof; the engineering chapter states the general

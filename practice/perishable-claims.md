@@ -114,14 +114,8 @@ to.
 
 ### When it does not apply
 
-The threshold is specific: documentation about tooling that has outlived a version bump of that
-tooling, where nobody can tell by reading which parts survived. Before that, the documentation
-is small enough and recent enough that its authors remember what they measured. After it, each
-claim reads as a fact whether or not it still is, and the ones that hurt are the ones something
-was built on. Tagging starts with new claims as they are written; retrofitting the existing
-documentation is a separate and much larger job, and the scan says how large, which is itself a
-useful first measurement. Documentation about the project's own system ages well, as above,
-and a claim that is genuinely not version-perishable is exempt.
+Documentation about the project's own system ages well, as above. A claim that is not
+version-perishable is exempt.
 
 ## A standing claim, or a record
 
@@ -145,7 +139,7 @@ tagged swell it with history, and a report that is mostly noise stops being read
 
 When the scan puts a pinned claim in front of someone, there are two legitimate responses.
 
-- **Re-measure.** Re-run the probe the marker names, and update the version and the date. When
+- **Re-measure.** Re-run the probe the marker names, and update the version and the date. If
   the behaviour changed, a real defect has been caught, likely one that has been steering
   decisions for a while.
 - **Disclose.** Append an explicit not-re-run clause to the marker. This is a true record ("this
