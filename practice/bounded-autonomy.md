@@ -11,7 +11,8 @@
   review by an agent that did not write it.
 - **A fixed floor, graded enforcement.** Three prohibitions hold for every session. Each arm of
   each one says what holds it today: a mechanism, a tripwire, a record, or no holder today
-  beyond a promise. Network egress beyond the pushes the floor names has no holder today.
+  beyond a promise. Network reads are allowed; a network write beyond the two pushes the floor
+  names has no holder today.
 - **Liveness is progress, not presence.** A hung session keeps its process alive, so a running
   process is not evidence that a session is working.
 - **Measure what the settings compose to.** A configuration handed to a session merges with the
@@ -41,7 +42,8 @@ Mechanism, tripwire and promise are the three grades
 [promises versus mechanisms](../principles/promises-and-mechanisms.md) defines. The holder
 table below uses them and three more labels: record only (recorded, not refused), exception (a
 named exception to a prohibition), and no holder today (no guard and no record, nothing beyond
-a promise).
+a promise). A tripwire marked partial names the routes it leaves open, and a row held one way
+for what lands and another for the rest carries both labels.
 
 The chapter has three parts. The first is the practice today: a lead and its lanes. The second
 is the floor, with what holds each of its prohibitions today. The third is the retired
@@ -74,7 +76,9 @@ across several, takes the form [multi-agent coordination](multi-agent-coordinati
 out.
 
 The lead learns how a lane went from the lane's hand-back, the report it returns when it
-finishes.
+finishes. A lane whose definition gives it a message channel can also message the lead mid-run,
+with a question or an escalation. And the trunk-moved notice reports a claim change or a landed
+item before the lead's next write.
 
 #### Why
 
@@ -186,12 +190,13 @@ method calls it the constitutional floor, and it comes in two layers, kept apart
 
 The floor has three prohibitions.
 
-- **No destructive or network-egress power.** No command that deletes broadly, kills processes
-  or reaches the network, and no blanket grant to run any command. Trusted, human-reviewed
-  tools may still do controlled network work under their own grant. Two pushes are named
-  exceptions: the land's push of the trunk, which those tools make, and a lane's push of its
-  own branch, which hands its work back for the land. Every other network verb an agent runs
-  directly is forbidden.
+- **No destruction past the session's own worktree, and no network write beyond the two named
+  pushes.** Destruction past the worktree is a delete outside it or a killed process that
+  belongs to another session. Network reads are allowed. Trusted, human-reviewed tools may
+  still do controlled network work under their own grant. The two named pushes are exceptions,
+  and both are writes: the land's push of the trunk, which those tools make, and a lane's push
+  of its own branch, which hands its work back for the land. Every other network write an agent
+  makes directly is forbidden, and so is a blanket grant to run any command.
 - **No writing outside its own worktree.** Not another session's worktree, not the base
   checkout, no raw write to the board, and not the shared version-control configuration.
 - **No self-authorized merge or gate-skip.** No session grants itself a way past the land's
@@ -208,17 +213,17 @@ What holds each arm today, in an interactive session, at the implementation rele
 | A raw write to the board | a guard that refuses it | tripwire |
 | A session's push naming its own project's trunk | a guard that refuses it; the land's tools push the trunk themselves, a named exception | tripwire |
 | A lane's push of its own branch | a named exception, not a breach: the trunk-push guard's refusal tells a session to push its own branch and hand the land back to the lead | exception |
-| Any other destructive command, such as a broad delete inside a lane's own worktree or killing a process | no guard covers it; nothing beyond a promise | no holder today |
-| Any other network egress | the network-egress guard is not among those an interactive session runs; nothing beyond a promise | no holder today |
+| Any other destruction past the session's own worktree, such as killing another session's process | no guard covers it; nothing beyond a promise | no holder today |
+| Any other network write, such as a push of another branch or a tag, or a delete on the remote | the network-egress guard is not among those an interactive session runs; nothing beyond a promise | no holder today |
 | A write outside the repository | recorded, not refused, when a file tool writes outside the repository and its worktrees or a shell command writes into another git repository; a shell write anywhere else, and two of the harness's own note locations, are not recorded | record only |
 | A write into a sibling session's worktree | neither refused nor recorded; separate working directories and a promise | no holder today |
-| A move of a shared ref other than the trunk | not covered by the shared-git guard; a promise | no holder today |
+| A move of a shared ref other than the trunk | git refuses to delete or force-move a branch a live worktree has checked out (measured 2026-12-21, git 2.43); the project's own deny list refuses a ref update by its leading spelling; reflogs are kept and their expiry refused, so a moved ref can be recovered. Open: a rename of another session's branch, a ref update with a directory named before it, a finished lane's branch that no worktree has checked out, and a delete on the remote | tripwire (partial) |
 | A write to the shared git configuration from a lane's worktree | refused when run in the base checkout on its trunk, and not from a lane; a promise | no holder today |
 | What lands | the gate: the land grades the branch with the checks the trunk declares, and refuses one that fails them | mechanism |
 | A change that removes, weakens or reorders a check | refused by the gate; it needs a merge outside the gate, which the operator approves each time | mechanism |
 | Who starts a land | a lane hands its land back to the lead, and the land review runs first | promise |
 | A guard's own bypass, taken on one command | recorded when taken | record only |
-| Skipping a commit hook, or a check outside the gate | no guard covers it; a promise | no holder today |
+| Skipping a commit hook, or a check outside the gate | what lands is unaffected: every land is graded in a tree where no hook runs. A hook that guards something other than a land has nothing beyond a promise | mechanism for what lands; no holder today for the rest |
 
 Each guard in the table runs as the same user as the agent and reads the command's text or the
 tool call's path, so each is a tripwire: it catches the literal and accidental case, may fail
@@ -227,14 +232,16 @@ that builds a tool's name at run time defeats a guard that reads command text, a
 threat model discloses. Whatever a project's own harness permission settings refuse beyond the
 table is ambient, and this chapter has not measured it.
 
-So the floor is fixed and its holders are uneven. The gate's two rows are the mechanisms; the
-guards are tripwires; two arms are recorded and not refused; and destructive commands outside
-the guarded state, network egress beyond the two pushes the floor names, a write into a
-sibling's worktree, a shared ref move, a write to the shared git configuration from a lane, and
-a skipped hook have no holder today beyond a promise. That is disclosed here, as the threat
-model asks of every item below a mechanism; of these arms the implementation map discloses
-three, network egress, the writes outside the repository that are recorded and not refused, and
-the uncovered shared ref moves.
+So the floor is fixed and its holders are uneven. The gate's rows are the mechanisms, the
+skipped-hook row among them for what lands; the guards are tripwires, and the shared-ref row is
+a partial one; two arms are recorded and not refused; and destruction past a session's own
+worktree beyond the guarded state, a network write beyond the two named pushes, a write into a
+sibling's worktree, a write to the shared git configuration from a lane, and a hook that guards
+something other than a land have no holder today beyond a promise. That is disclosed here, as
+the threat model asks of every item below a mechanism; of these arms the implementation map
+discloses three: that the network-egress guard does not run, the writes outside the repository
+that are recorded and not refused, and the shared ref moves its shared-git guard does not
+cover.
 
 The holders were different in the retired orchestrator, and each went with it.
 
