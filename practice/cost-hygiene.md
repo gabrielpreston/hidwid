@@ -1,576 +1,583 @@
 # Cost hygiene: measure every session's spend, budget the standing context
 
-> **In one line.** Make every session leave a cost trace attributed to its work, and keep
-> the standing context every session re-reads on a budget — so spend is explained and the
-> context tax can't grow unnoticed.
+> **In one line.** Make every session leave a cost record attributed to its work, and keep the
+> standing context every session re-reads on a budget, so spend is explained and the context tax
+> cannot grow unnoticed.
 
-**TL;DR — the mechanisms**
-- One shared capture point logs every session's cost, tagged by ticket and branch.
-- A context budget caps the always-loaded surface so it can't creep silently.
-- Path-scoped rules auto-load only when a matching file is read — a third mode between resident and read-on-demand.
-- Mid-session levers — compact, clear, rewind — bound the context tax as you go.
-- Effort tiers match model spend to how hard the task actually is.
-- A parallel **value** ledger records what the spend *produced*, emitted when each ceremony concludes — with absence, zero and *deliberately-suppressed* as three distinct values, and a write-down path so the instrument cannot drift toward "everything ran."
+**TL;DR**
+- One capture point records every session's cost, tagged with its work item and branch, and every
+  exit path routes through it.
+- Attribution comes from the most authoritative source still alive when the record is written.
+- A value ledger records what the spend produced, with absent, zero and deliberately suppressed as
+  three different values, and a way to retract an entry so the ledger cannot drift toward
+  "everything ran".
+- A flat log is the floor; richer monitoring waits for a measured trigger.
+- A ceiling on shared usage, set by the human, sizes how many agents run at once.
+- A budget on each always-loaded surface, and a ceiling over all of them, keep the standing context
+  from creeping.
+- Path-scoped rules load only when a matching file is read: a third mode between resident and read
+  on demand.
+- A warning at session start, and a shed paired with every add, keep the standing set bounded.
+- Mid-session, the prompt cache is kept intact, compaction runs at named points, effort matches the
+  work, and bulk output stays out of the lead's context.
 
-**Read this when** spend is unexplained and you want it measured, not guessed.
+**Read this when** spend is unexplained and is to be measured, not guessed.
 **Big ideas:** [measured, attributed cost](../start/overview.md#6-measured-attributed-cost)
-**Depends on:** [review stances](review-stances.md) (what the value ledger is measuring, and the self-graded-metric trap it must avoid) · [measurement discipline](measurement-discipline.md) (the denominator rules every ledger rate inherits)
+**Depends on:** [review stances](review-stances.md) (what the value ledger measures, and the self-graded metric it must avoid) · [measurement discipline](measurement-discipline.md) (the denominator rules every ledger rate inherits)
 
 ---
 
-How to make a fleet of agent sessions **leave a measured cost trace** and **pay a
-bounded, accounted-for context tax** — so that "what did that work cost?" and
-"which work is expensive?" are answerable, and the standing context every session
-re-reads cannot grow without someone noticing.
+Terms used here: a **session** is one person or agent doing one piece of work, from entry to close;
+a **work item** is the tracked unit of work a session is attributed to; the **harness** is the
+program an agent runs inside; the **standing context** is what the harness reads into every
+session at its start (instructions, rule files, a memory index, agent briefs); a surface is
+**resident**, or always-loaded, when it is part of that set; the **close ceremony** is the
+session's deliberate last steps, which end in the land; the **lead** is the agent session that
+dispatches the other agents and runs the lands; the **gate** is the set of checks a change must
+pass to land; the **operator** is the one human who owns the project and its design decisions.
 
-Two disciplines, one premise. The premise is that an agent harness spends real
-money per session and re-reads its standing context every turn, and that both are
-*invisible by default*: a session ends and the spend evaporates from view; a rule
-file grows by ten lines and no one feels it until every future session is slower.
-The fix for each is the same shape — **instrument the thing, attribute it to the
-work that caused it, and shed structurally** rather than relying on good
-intentions.
+This chapter covers two disciplines: making a fleet of agent sessions leave a measured cost
+record, and keeping the context every session re-reads on a budget. With both, "what did that work
+cost?" and "which work is expensive?" have answers, and the standing context cannot grow without
+someone noticing. The chapter is drawn from a working implementation and meant for any project. A
+project supplies its own values, such as its cost tool and its hook names; the section *What a
+project supplies* near the end collects them. What hidwid-tools, one implementation of this method,
+does for this chapter is mapped in [`implementations.md`](../implementations.md).
 
-This is project-agnostic method drawn from a working implementation. It names the
-things a project must supply for itself, such as its cost tool and its hook names, and
-leaves each value to you. The *What you supply* section near the end collects them in
-one place.
-
-It is the **context/cost-discipline companion** to the
-[session lifecycle chapter](./session-lifecycle.md): that doc owns the
-temporal envelope (open ceremony, close ceremony, the merge gate) and names two
-*opt-in modules* it deliberately does not specify — an **instrumentation module**
-(cost capture at session exit) and a **context-discipline** concern (budgets, the
-compaction checkpoint). This doc is those modules. A project can adopt the
-lifecycle without them; this is what it adopts when it wants them.
-
----
+It is the cost and context companion to [the session lifecycle](session-lifecycle.md). That
+chapter owns a session's open and close and names two opt-in modules it does not specify: an
+instrumentation module (cost capture at session exit) and a context-discipline concern (budgets,
+compaction checkpoints). This chapter is those modules. A project can adopt the lifecycle without
+them; this is what it adopts when it wants them.
 
 ## Why this shape
 
+An agent harness spends money per session and re-reads its standing context every turn, and both
+are invisible by default: a session ends and its spend leaves view; a rule file grows by ten lines
+and nobody feels it until every later session is slower. The answer to each has one shape:
+instrument the thing, attribute it to the work that caused it, and shed through a structure rather
+than through good intentions.
+
 ### Cost: the measurement makes the method falsifiable
 
-A team accumulates workflow methods — "use cheaper models for mechanical work,"
-"fan out only when the task is parallel," "this kind of ticket is heavy." Every one
-of those claims is a *cost hypothesis*, and without per-session measurement none of
-them can be tested. You cannot tell whether a method paid off, whether a category
-of work is structurally expensive, or whether a model-mix change helped — you can
-only assert. **The cost trace is what turns assertion into evidence.** The design
-follows from one requirement: *every* session must leave a record, attributed to
-*the work it was doing*, captured *at write time* (because the upstream cost data
-ages out and a later re-join would lose the attribution).
+A team gathers ways of working: "use cheaper models for mechanical work", "fan out only when the
+task is parallel", "this kind of ticket is heavy". Each is a cost hypothesis, and without a
+measurement per session none can be tested: whether a practice paid off, whether a category of
+work is expensive by its nature, whether a change of model mix helped. The cost record turns
+assertion into evidence. The design follows from one requirement: every session leaves a record,
+attributed to the work it was doing, captured when it is written, because the upstream cost data
+ages out and a later re-join would lose the attribution.
 
-### Context: the auto-loaded surface is a per-turn tax
+### Context: the auto-loaded surface is a tax on every turn
 
-An agent harness reads a set of standing surfaces into context at the start of
-every session — instructions, rules, a memory index, agent briefs. That set is paid
-for on **every turn of every session**, forever. Unbounded growth there is the most
-expensive kind of creep because it is silent and compounding: each added line is
-cheap once and costly a million times. The discipline is to **budget each
-auto-loaded surface, warn when it exceeds budget, and pair every addition with a
-shed** so the standing set stays curated rather than accreting.
+A harness reads its standing context at the start of every session, and that set is paid for on
+every turn of every session. Unbounded growth there is the costliest kind of creep, because it is
+silent and compounding: each added line is cheap once and costly a million times. So each
+auto-loaded surface has a budget, a warning fires when it is over, and every addition is paired
+with a shed, so the standing set stays curated.
 
-The two halves share a method: measure spend per session so each cost claim can be
-tested, and shed context through a structural gate because nobody sheds it by
-intention.
+## One capture point, deduped by session
 
----
+Cost capture lives in exactly one place, the capture script, and every path by which a session
+exits routes through it rather than re-implementing capture. A new exit path then cannot skip
+instrumentation without anyone seeing: there is one place to call, and a new path that does not
+call it shows in the review of that path. Which exit paths call it in hidwid-tools is in
+[`implementations.md`](../implementations.md).
 
-## Part 1 — the measured cost trace
+Each caller names itself in the record, so a record shows which path wrote it, and attributes the
+work (next section). Dedup is by session id: before appending, the script checks whether the
+session is already logged, by a fixed-string match on the log. Whichever caller fires first wins,
+and any later one, another path or a re-run, does nothing. That is what makes it safe to wire many
+callers without counting twice, and it leaves the set of caller labels open: a new exit path adds
+its own caller and label without changing the record's shape.
 
-### One capture point, many callers, deduped by session
+Not every exit path is equally reliable. A hook on the harness's clean-shutdown event is the
+obvious capture point and the wrong one to rely on: any setup where a session can be killed hard
+(a remote session archived from another client, a crashed terminal, a process killed for memory)
+never emits the clean-shutdown event, so the hook never fires. A deliberate close step runs to
+completion before the session is torn down. A project wires both, and relies on the close.
 
-The load-bearing structural choice: cost capture lives in **exactly one place**
-(the **capture script**), and every session-exit path *routes through it* rather than
-re-implementing capture. This is what guarantees a new exit verb cannot silently
-skip instrumentation — there is one place to call, and forgetting to call it is
-visible in code review of the new verb.
+The record carries the detail as well as the headline: the cost and token split for each model
+used. That detail is captured when the record is written, though it could in principle be derived
+later, because the upstream cost tool rotates old transcripts, and a later re-join by session id
+would lose the breakdown for any session whose transcript has aged out. The record's shape carries
+a version, so the append-only log stays self-describing as fields are added, and the upstream keys
+are renamed into the project's own names, so the record does not depend on the cost tool's format.
+The breakdown can hold rows for models of another provider, run in the same session window, so a
+consumer does not assume every row is from one.
 
-A representative caller set (yours may differ in number, not in kind):
+Capture fails open. It is instrumentation, not a gate: an error anywhere in the capture path exits
+successfully and silently, so a failed capture never blocks a session from ending. A missing record
+is a tolerable loss; a session that cannot exit because its accountant crashed is not.
 
-| Caller | When it fires | Reliability |
-|---|---|---|
-| A **graceful-exit hook** | the harness emits a clean-shutdown event | fires only on *graceful* exit — a hard-killed process never reaches it |
-| The **close ceremony** | a deliberate, run-to-completion user action | the **reliable** path — runs before the session can be torn down |
-| The **pause verb** | a multi-session sub-session ends without shipping | closes the hole where long-running work captured *zero* cost |
+### The lifecycle matrix
 
-Each caller **names itself** (a self-naming label, stamped into the record so you can
-see which path wrote it) and **attributes the work** (the session ticket, below).
+What keeps the one capture point complete is an audit table: every way a session can start and
+end, and for each, whether cost is captured, how it is attributed and by what mechanism. Entry
+paths carry no record, since capture happens at exit. A new lifecycle path lands a row in the
+matrix and routes through the shared capture point, which is how the audit stays complete. Its
+value is that it makes each gap explicit and classifies it as a bug to fix or a gap by design:
+aborted work is not attributable to its item, spend by a sub-agent rolls into its parent session's
+total, and a hard kill or crash fires no exit path and is a documented limit. Running the audit is
+what surfaced the one gap that needed fixing in the implementation this came from: a pause path
+that captured nothing until it was wired in. A later gap the matrix shows is filed as its own work
+item, so the table stays a standing invariant rather than a one-time pass.
 
-**Dedup is by session id.** Before appending, the script checks whether this
-session is already logged (a fixed-string match on the log). Whichever caller fires
-first wins; any later one — another path, or a re-run — is a silent no-op. This is
-what makes it safe to wire *many* callers: they cannot double-count. The
-label's value set is therefore **open** — a new exit verb adds its own
-caller and its own label without changing the record shape.
+### Why it holds
 
-> **Why the reliable path is the close ceremony, not the graceful-exit hook.** A
-> graceful-exit hook is the obvious capture point and the wrong *primary* one: any
-> environment where the session can be killed hard (a remote session archived from
-> a separate client, a crashed terminal, an OOM) never emits the clean-shutdown
-> event, so the hook never fires. A deliberate close ceremony, by contrast, runs to
-> completion *before* the session is torn down. Wire both — the hook catches the
-> sessions that close gracefully without a ceremony — but treat the ceremony as the
-> path you rely on.
->
-> **The pause caveat.** Because pause records cost-so-far and dedup then no-ops the
-> later graceful-exit capture, spend *after* a pause in the same session is not
-> recaptured. Pause is by convention a session's final act, so this is acceptable;
-> the alternative (no record for paused work at all) is strictly worse.
+With one place to capture, the record's completeness is a property of the code, checked when a new
+exit path is reviewed, rather than of every exit path's author remembering. Dedup is what lets every
+path call it safely.
 
-### Attribution is layered, because the obvious source disappears too early
+### What it gives up
 
-The record must say *which work item* the cost belongs to — that is the whole point
-(cost-per-item is the lever). The trap: the obvious source of the item id (an
-active claim, a "current ticket" marker) is often **deleted by the ship step before
-cost capture runs**, so a single-source lookup writes an empty attribution for
-every shipped session — exactly the sessions you most want to measure.
+The record for a session killed hard is lost, and a session that exits by a path not yet wired
+leaves no record until the matrix shows the gap.
 
-The fix is a **precedence chain**, most-authoritative first:
+### When it does not apply
 
-1. **An explicit hand-off variable** (the session ticket) the close ceremony sets
-   from the live claim *while it still exists*, before ship deletes it. This is the
-   deterministic fix for the reliable path — independent of any ref that ship may
-   have removed.
-2. **The live claim/marker** pointing at the current commit — covers a pre-ship
-   (still-live) session, and a graceful-exit hook firing before any ship.
-3. **A terminal-record fallback** — match the closed work-item by branch in the
-   terminal store. Backstop for a graceful exit *after* a ship with neither the
-   variable nor the claim in scope. (Read the match deterministically — e.g. an
-   exact branch-line match, **no modification-time sort**, because a sync step
-   touches sibling files and would poison "newest first.")
+A project that runs a session or two, with no claim about which work is expensive, has no
+hypothesis for the record to test, and the capture point is overhead until it does.
 
-A session that ships nothing correctly leaves the attribution empty. The principle
-generalizes: **capture attribution from the most authoritative source still alive
-at capture time, and fall back explicitly** — never assume the obvious source
-outlives the work.
+## Attribution from the most authoritative source still alive
 
-### Capture the detail at write time — the upstream data rotates
+The record says which work item the cost belongs to; cost per item is the lever. The trap: the
+obvious source of the item's id, such as an active claim or a current-item marker, is often
+deleted by the close step before cost capture runs, so a lookup with one source writes an empty
+attribution for every closed session, exactly the sessions most worth measuring.
 
-The cost record carries not just a headline number but the per-model breakdown
-(cost and token split per model used). **Capture this at write time**, even though
-it could in principle be re-derived later, because the upstream cost tool *rotates
-old transcripts* — a later re-join by session id would silently lose the breakdown
-for any session whose transcript has aged out. Version the record shape
-(`recordSchema`) so the append-only log stays self-describing as fields are added,
-and **rename upstream keys into your own schema** so your record format is decoupled
-from the cost tool's format. (Note that the breakdown array may contain rows for
-*non-native* models — a different CLI run in the same session window — so a consumer
-should not assume every row is the same provider.)
+The fix is a chain of sources, most authoritative first.
 
-### Fail open, always
+1. **An explicit hand-off variable**, the session's item id, set by the close ceremony from the
+   live claim while it still exists, before the close deletes it. This is the fix for the path the
+   project relies on, and it depends on no ref the close may have removed.
+2. **The live claim or marker** that points at the current commit. It covers a session that has not
+   yet closed, and a shutdown hook that fires before any close.
+3. **A fallback to the terminal record**: the closed work item matched by branch in the store of
+   closed items. It covers a shutdown after a close, with neither the variable nor the claim in
+   scope. The match is read deterministically, such as an exact match on the branch line, with no
+   sort by modification time, because a sync step touches sibling files and would poison "newest
+   first".
 
-Cost capture is instrumentation, not a gate. **Any error in the capture path exits
-successfully and silently**, so a failed capture never blocks a session from
-ending. A missing cost trace is a tolerable loss; a session that cannot exit because
-its accountant crashed is not.
+A session that closes nothing correctly leaves the attribution empty.
 
-### The lifecycle instrumentation matrix
+### Why it holds
 
-The discipline that keeps capture honest is an **audit table**: enumerate *every*
-way a session can start and end, and mark for each whether cost is captured, how it
-is attributed, and by what mechanism. Entry paths carry no record (they acquire the
-work the session begins under); capture happens only at exit. The matrix is the
-canonical surface — **a new lifecycle verb must land a row in it and route through
-the shared capture point**, which is how the audit stays complete rather than
-drifting.
+The source most likely to be right is the one most likely to be gone by capture time, so the chain
+asks the most authoritative source still alive and falls back explicitly, rather than assuming the
+obvious source outlives the work.
 
-The audit's value is that it makes the *gaps* explicit and forces each to be
-classified as either a bug to fix or sound-by-design:
+### What it gives up
 
-| Exit kind | Captured? | Why |
-|---|---|---|
-| Close ceremony | ✅ | reliable path, explicit attribution |
-| Graceful-exit hook | ✅ (graceful only) | fallback attribution |
-| Pause | ✅ | the fix for "long work captured nothing" |
-| Abort/release verb | ❌ by design | aborted work is not attributable to its item |
-| Sub-agent / fan-out spend | ✅ in the session total | rolled into the parent session by the cost tool; the eventual exit captures it |
-| Hard-kill / crash | ❌ irrecoverable | no exit path fires; documented limitation, not a bug |
+The chain is three lookups to keep working rather than one, and the last of them can match the
+wrong item if two closed items ever share a branch name.
 
-Running the audit is what surfaces the *actionable* hole (in the source
-implementation, exactly one: the pause path captured nothing until it was wired in).
-The remaining ❌ rows are sound-by-design or covered by aggregation. **Any future
-hole the matrix exposes is filed as its own work-item rather than absorbed
-silently** — the table is a standing invariant, not a one-time pass.
+### When it does not apply
 
-### The value ledger — did the discipline pay off?
+A project whose close step keeps the claim until after capture has its one source alive at capture
+time, and needs no chain.
 
-Cost records tell you what a session *spent*; they do not tell you what that spend
-*produced*. A parallel optional field on each record (the **value signal**) captures
-whether the session's review/critic/refuter pass caught anything — a simple
-categorical: *caught a high-severity issue* / *caught noise or minor findings* /
-*nothing*.
+## The value ledger: what the spend produced
 
-Two principles govern the value ledger:
+A cost record says what a session spent, not what that spend produced. An optional field on each
+record, the value signal, says whether the session's review, critic or refuter pass caught
+anything: a high-severity issue, noise or minor findings, or nothing.
 
-- **Zero is the signal, not a failure to hide.** A session whose critic pass catches
-  nothing is correctly recorded as zero-catch. The ledger's purpose is to surface a
-  *sustained* zero-catch rate on a specific ceremony type, which is the prune trigger
-  — not to justify any individual session's spend after the fact.
-- **Aggregate, don't grade.** A single zero-catch does not indict a ceremony. A
-  ceremony whose last N sessions all returned zero-catch, across a variety of
-  work-item types, is a candidate for removal or scope reduction. That judgment
-  belongs to a human reviewing the ledger, not to an automated threshold that fires
-  per-session.
+Two principles govern it.
 
-The value field is optional; sessions that don't run a critic pass leave it absent
-rather than fabricating a value. A consumer querying the ledger can filter to
-records that carry the field and group by ceremony type — that is the analysis that
-answers "which disciplines pay for themselves?"
+- **Zero is the signal, not a failure to hide.** A critic pass that catches nothing is recorded as
+  zero. The ledger's purpose is to show a sustained zero rate on one type of ceremony, which is the
+  prune trigger, not to justify one session's spend after the fact.
+- **Aggregate, don't grade.** A single zero does not indict a ceremony. A ceremony whose last N
+  sessions all returned zero, across a variety of item types, is a candidate for removal or a
+  smaller scope. That judgement belongs to a human reading the ledger, not to an automated
+  threshold that fires per session.
 
-#### Emit at the moment the ceremony concludes, not at close
+A session that runs no critic pass leaves the field absent rather than inventing a value, so a
+query that keeps the records with the field and groups them by ceremony type answers "which
+disciplines pay for themselves?"
 
-The field is captured **when the pass ends**, as a marker in the session's own output that
-a stop-hook persists — not reconstructed from memory during the close ceremony. Anything
-reconstructed at close is reconstructed by someone who has already decided the session went
-well.
+### Emit when the ceremony ends, not at the close
 
-**The lead emits, not the reviewer.** This looks like plumbing and is not: fields like
-*findings that changed the design* or *did this flip the verdict* are defined as a
-**disposition taken after the reviewer exits**. The reviewer cannot know them. A subagent
-that self-reports its own impact is the self-graded metric problem in
-[review stances](review-stances.md#instrumenting-the-gate--and-the-trap-that-voided-the-first-attempt),
-one layer down.
+The field is captured when the pass ends, as a marker in the session's own output that a hook
+persists, never reconstructed during the close. Anything reconstructed at the close is
+reconstructed by someone who has already decided the session went well.
 
-#### Three values, because "didn't run" and "chose not to run" are different
+The lead emits it, not the reviewer. Fields such as "findings that changed the design" or "did this
+flip the verdict" are defined as a disposition taken after the reviewer exits, and the reviewer
+cannot know them. A subagent that reports its own impact is the self-graded metric problem
+[review stances](review-stances.md) describes, one layer down.
 
-Absence means *did not run*. Zero means *ran, caught nothing* — the prune signal. A third
-value is worth the complexity: **`suppressed:<reason>`**, meaning *I deliberately did not
-run this, and here is why*.
+### Three values, because "did not run" and "chose not to run" differ
 
-It pays for itself twice. It separates a legitimately trivial item from a skipped ceremony
-— which a bare absence cannot — and it lets you make disclosure the **cheaper** path:
-record a suppression and the absence-nag goes quiet; skip silently and it does not.
-**Disclose and you are not nagged** is a better incentive than any amount of exhortation,
-and it converts the skip rate from invisible into measured.
+Absence means the pass did not run. Zero means it ran and caught nothing: the prune signal. A third
+value earns its complexity: suppressed, with a reason, meaning the pass was deliberately not run,
+and why. It separates a trivial item from a skipped ceremony, which a bare absence cannot, and it
+makes disclosure the cheaper path: a recorded suppression quiets the nag about a missing value, and
+a silent skip does not. That incentive turns the skip rate from invisible into measured. The reason
+is held to a short slug the parser accepts, since a malformed suppression that coerces to absence
+recreates the silent cell the value exists to remove.
 
-Constrain the reason to a slug your parser accepts. A malformed suppression that coerces
-to absence recreates the exact silent cell the value was introduced to abolish.
+### A way to retract an entry
 
-#### Give the ledger a write-down path
+An append-only instrument where a field can only be added drifts one way: toward "everything ran".
+For an instrument whose job is deciding which ceremonies to prune, that bias points the wrong way,
+since it overstates the load it is meant to help cut. So the ledger has an explicit retraction that
+resolves to absence, not to zero, and cascades across groups of fields that stand or fall together,
+so a partial retraction cannot leave an invalid half-record. It is allowed until the first capture
+at the session's end; after that the row is banked and the log is append-only. A retraction of a
+retraction is not needed: a spurious retraction reads a ceremony as not run, which is the safe
+direction. When an instrument cannot be exact, its error points at "less may have been done than
+recorded", never at "all of this was certainly done".
 
-An append-only instrument where a field can only ever be **added** drifts in one direction:
-toward *everything ran*. For an instrument whose whole job is deciding which ceremonies to
-**prune**, that bias points the wrong way — it systematically overstates the ceremony load
-it is meant to help you cut.
+### Why it holds
 
-So provide an explicit retraction that resolves to **absence**, not to a zero value, and
-make it cascade across all-or-none groups so a partial retraction cannot leave an invalid
-half-record. Bound it to before the first terminal capture; after that the row is banked and
-the log is append-only.
+Cost alone cannot say whether a ceremony is worth what it costs. A value recorded at the moment the
+pass ends, by the lead, with absence, zero and suppression kept apart, lets a human prune a
+ceremony on evidence.
 
-No meta-retraction is needed, and the reason is worth internalising as a general principle
-for this class of tool: a spurious retraction reads a ceremony as *not-run*, which is the
-**safe** direction. When you cannot make an instrument perfectly accurate, make its
-failure mode point at "we may have done less than recorded" rather than "we definitely did
-all of this."
+### What it gives up
 
-### Reading the data
+Every reviewed session pays a field the lead has to emit at the right moment, and the
+suppression reasons are a vocabulary to keep.
 
-Keep the log as **append-only JSONL at a location that survives ephemeral
-workspaces** (e.g. the base repo root, not a per-worktree dir) so it aggregates
-across parallel sessions. Because each record is flat and self-describing, the
-common questions are one query each: **total per work-item** (group the records by
-their work-item field), the **per-item per-model mix** — the model-mix lever — (the
-same group-by, but first fan each record out across its nested per-model breakdown
-array, since the per-model cost lives *inside* the breakdown, not at the top level),
-or a live burn view from the cost tool directly. Keep the headline scalars (total
-cost, token split) flat at the top of the record so a human can read a line by eye
-or pull one figure without unpacking the nested detail.
+### When it does not apply
 
-### When to escalate beyond a flat log
+A project that runs no review, critic or refuter passes has nothing to record, and one that never
+prunes a ceremony has no use for the prune signal.
 
-A flat JSONL log is the right floor. **Escalate to live monitoring / richer
-telemetry only on a measured trigger** — e.g. a single session *regularly* exceeds
-a cost threshold, or routinely consumes most of a rate-limit window. The discipline
-here is the same as everywhere in this doc: let the *data already being captured*
-tell you when the cheap instrument is no longer enough, rather than building
-dashboards speculatively. If cost is *explained* (a known model floor plus a known
-mega-project tail) it is not an anomaly needing more instrumentation — only an
-unexplained detachment from a known driver is.
+## Read the log, and escalate on a measured trigger
 
-### The merge-timing ledger — watching the merge window grow
+The log is append-only, one JSON record per line, kept at a location that survives short-lived
+workspaces, such as the base repository's root rather than a worktree's own directory, so it
+gathers records from parallel sessions. Each record is flat and self-describing, so the common
+questions are one query each: the total per work item (group by the item field); the mix of models
+per item, which is the model-mix lever (the same group, after fanning each record out across its
+nested breakdown, since the cost per model lives inside it); or a live view of the burn from the
+cost tool itself. The headline figures (total cost, token split) stay flat at the top of the record,
+so a human can read a line by eye.
 
-Session cost answers "what did that work spend?" A sibling question worth a
-separate log is "how long does the merge take?" The merge window is dominated by
-the pre-merge end-to-end gate (see the [engineering-discipline companion](./engineering-discipline.md)),
-and that gate grows with the test suite — so the curve is worth watching as a trend
-rather than treating as folklore.
+A flat log is the floor. Live monitoring or richer telemetry comes only on a measured trigger, such
+as a single session that regularly passes a cost threshold, or routinely spends most of a rate
+window. The data already being captured says when the cheap instrument is no longer enough;
+dashboards built ahead of it are speculation. A cost that is explained, a known floor of model
+spend plus a known tail from one large project, needs no more instrumentation; an unexplained
+departure from a known driver does.
 
-Keep a **second append-only JSONL log** (the merge-timings log) at the same
-location as the cost log (a location that survives worktree cleanup and aggregates
-across parallel sessions). One record per *merge event*, not per session — a pause
-or graceful-exit path never merges, which is why this is a dedicated ledger rather
-than a field on the cost log. Each record carries two distinct metrics:
+### A second log for the merge window
 
-| Metric | What | Emitted by |
-|---|---|---|
-| `e2e_gate` | Seconds the pre-merge end-to-end gate ran, plus its outcome (passed/failed) | the gate script |
-| `lock_held` | Seconds the merge-lock was held | the lock-release step |
+Session cost answers "what did that work spend?" A sibling question earns a log of its own: "how
+long does the merge take?" The merge window is dominated by the end-to-end check before the merge
+(see [engineering discipline](engineering-discipline.md)), and that check grows with the test suite,
+so its curve is worth watching as a trend. A second append-only log, kept beside the cost log,
+holds one record per merge event rather than per session, since a pause or a shutdown never
+merges. Each record carries two figures: the seconds the end-to-end check ran, with its outcome,
+and the seconds the merge-lock was held. Both are differences of timestamps taken when the record
+is written, so the hot path pays nothing, and both fail open. Kept apart, they make the trend
+readable: the first follows the suite's growth, the second whether the window of contention is
+widening on its own. A periodic query with a rolling average, not a look after every merge, turns
+"why is this taking so long?" into "which tests were added?"
 
-Both are timestamp differences computed at write time — no hot-path overhead — and
-both fail open (a timing-write error never blocks the merge). Separating the two
-metrics makes the trend readable: `e2e_gate` tracks suite growth over time;
-`lock_held` tracks whether the contention window is widening independently.
+### Why it holds
 
-The ledger's job is to make the trend visible before the merge window becomes a
-point of friction. Query it periodically — not after every merge — with a rolling
-average. When the gate time starts to grow, the question becomes "what tests were
-added?" rather than "why is this taking so long?" A measurement that exists answers
-that question; folklore does not.
+The record already in hand is the cheapest evidence for whether more instrumentation is needed, and
+a trend that is logged can be read before it becomes friction.
 
----
+### What it gives up
 
-## Part 2 — the context budget
+A flat log answers questions after the fact: a session that runs away is seen at its end, not while
+it runs.
 
-### Budget every auto-loaded surface
+### When it does not apply
 
-Enumerate the surfaces read into context **at session start, every session** — the
-standing instructions, each rule file, the memory index, the shared agent brief —
-and give each a **budget**, measured in the unit the *writer feels at edit time*
-(lines, not bytes; a writer feels line count as they edit). A representative set:
+A setup that already runs live cost monitoring for other reasons can read it directly, and a
+project whose merges are rare or fast has no window to watch.
+
+## A ceiling on shared usage
+
+Money per session is one cost. The other is a shared usage limit that every session draws on, such
+as a weekly allowance on the harness's subscription. The human sets a ceiling on that usage, and
+the lead sizes how many agents run in parallel to it, and starts no new agent once usage nears the
+ceiling. In the system this chapter draws on, a hook prints where usage stands at the start of each
+session, so the lead reads the figure rather than guessing it. The hook only prints: nothing refuses
+a new agent past the ceiling, so the ceiling is a promise the lead keeps. How many agents a team
+holds is the [multi-agent chapter](multi-agent-coordination.md)'s subject; this chapter adds only
+that the shared limit is one of its inputs.
+
+### Why it holds
+
+A shared allowance is spent by every session that draws on it, and part of it may be meant for
+other work. A burst of parallel agents can spend it before anyone sees the total, and a ceiling the
+human sets keeps that spend inside what the human chose.
+
+### What it gives up
+
+Work queues behind the ceiling, so a backlog that could run in parallel takes longer to clear.
+
+### When it does not apply
+
+A setup with no shared limit, paying only for what it uses, or one that runs one agent at a time,
+has no ceiling to size against; the cost record above still applies.
+
+## Budget every standing surface, and cap the total
+
+Each surface read into context at session start, every session, has a budget: the standing
+instructions, each rule file, the memory index, the shared agent brief. The budget is in the unit
+the writer feels when editing: lines, not bytes.
 
 | Surface | Budget unit | Enforcement |
 |---|---|---|
-| Standing instruction file(s) | lines | session-start warning when exceeded |
-| Each rule / policy file | lines | session-start warning when exceeded |
-| Memory / knowledge **index** | the **loader's own limit**, in the loader's own units (its lines and its size), never an entry count | session-start warning as the index nears that limit (e.g. from 80% of it); **never an automatic shed** — see below |
-| Shared agent brief | lines | warning; cost is *multiplied* by team size |
+| Standing instruction file(s) | lines | a warning at session start when exceeded |
+| Each rule or policy file | lines | a warning at session start when exceeded |
+| Memory or knowledge **index** | the **loader's own limit**, in the loader's own units (its lines and its size), never an entry count | a warning at session start as the index nears that limit (e.g. from 80% of it); **no automatic shed**, see below |
+| Shared agent brief | lines | a warning; its cost is multiplied by the size of the team |
 
-Pick the numbers off a **calibration datum** — the largest file that genuinely
-earns every line — and set the budget a little above it. Too tight and the warning
-fires on healthy files and trains everyone to ignore it; too loose and it never
-fires. The budget's job is to stay *meaningful*: a file over budget has probably
-absorbed content that belongs in a load-on-demand location, not in the
-always-loaded set.
+The numbers come from a calibration datum, the largest file that earns every line, with the budget
+set a little above it. Too tight, and the warning fires on healthy files and trains everyone to
+ignore it; too loose, and it never fires. A file over budget has probably absorbed content that
+belongs somewhere loaded on demand.
 
-**Two corrections, both learned the hard way, both reversing an earlier version of this
-advice.**
+Two corrections were learned in use, and each reversed an earlier version of this advice.
 
-**The index budget is size, not entry count — and going over it drops the tail
-*silently*.** An auto-loaded index is read into context by the harness, and a harness that
-caps the surface it injects does not fail loudly when a file exceeds the cap: it loads
-*part* of the file. Every entry past the cutoff is simply absent, and nothing in the
-session says so. The reader — you, or an agent — sees a well-formed index and has no way
-to know it is truncated. So budget the unit the **loader** enforces (its lines and its
-size, or tokens; a loader can cap more than one, and stops at whichever it reaches
-first), not the unit that is easiest to count, and set no number of your own: warn while
-the index sits near the loader's limit (from about 80% of it), and say the tail is dropped
-past it. An entry count measures the wrong thing, and a second, picked number beside the
-loader's fires every session and trains the reader to skip the warning.
+- **The index budget is size, not entry count, and going over it drops the tail silently.** A
+  harness that caps the surface it injects does not fail loudly when a file passes the cap: it
+  loads part of the file (Claude Code's memory index, not re-measured). Every entry past the cutoff
+  is absent, and nothing in the session says so; the reader sees a well-formed index with no way to
+  know it was cut. So the budget is the unit the loader enforces (its lines and its size, or tokens;
+  a loader can cap more than one, and stops at whichever it reaches first), with no number of the
+  project's own: a warning while the index sits near the loader's limit, from about 80% of it, and
+  a statement that the tail is dropped past it. An entry count measures the wrong thing, and a
+  second number beside the loader's fires every session and trains the reader to skip it.
+- **An over-budget index does not trigger an automatic shed.** Evicting the least-used entries is
+  the wrong repair, and a dangerous one: the entries evicted first are by construction the ones
+  least recently useful, which correlates with "hard-won and rarely needed" at least as strongly as
+  with "obsolete". An automatic shed quietly deletes the knowledge that cost the most. The repair is
+  to shorten the index lines, one line per item with the hook alone, and push detail into the
+  linked file; that keeps every entry reachable while cutting the bytes. Shedding is a deliberate
+  human act, and an index over its limit is answered with a de-list, which keeps the file and
+  removes its index line, rather than a delete. What to de-list is picked by judgement about what a
+  session would miss, not by read counts: a good index line is one nobody needs to open, so usage
+  ranks it last.
 
-**Do not let an over-budget index trigger an automatic shed.** The instinct — the index is
-too big, so evict the least-used entries — is the wrong repair, and it is dangerous in a
-specific way: the entries evicted first are by construction the ones *least recently
-useful*, which correlates with *hard-won and rarely needed* at least as strongly as it
-correlates with *obsolete*. An automatic shed quietly deletes the knowledge you paid the
-most for.
+### An aggregate ceiling over the rule files
 
-The right repair is to shorten the **index lines** — one line per item, the hook only —
-and push detail into the linked file. That keeps every entry reachable while cutting the
-bytes. Make shedding a deliberate human act, and answer an over-limit index with a
-**de-list** (keeps the file, removes the index line) rather than a delete. Pick what to
-de-list by judgment about what a session would miss, not by read counts: a good index
-line is one nobody needs to open, so usage ranks it last.
+Per-file budgets bound each file and leave the total uncapped: a team that adds a rule file every
+few sessions still grows the tax on every session, even if each file stays in budget. So an
+aggregate ceiling caps the total size of the always-loaded rule files, in the same unit, lines, for
+the same reason. Passing it is a prune trigger, not an automatic block:
 
-### Aggregate corpus ceiling — per-file budgets times an unbounded file count is still unbounded
+- verbose design rationale moves to a location loaded on demand, such as a design-doc directory a
+  session reads only when the work needs it;
+- a rule file collapses to a pointer stub that names its rationale's new home;
+- only then is a new file neutral to the total.
 
-Per-file budgets control each file's size but leave the total auto-loaded surface
-uncapped: a team that adds a new rule file every few sessions still grows the
-session tax indefinitely, even if every individual file stays in budget. The fix is
-an **aggregate ceiling** (the corpus ceiling) on the total size of the always-loaded
-rule corpus — measured in the same unit (lines) for the same reason. Exceeding it is
-a **prune trigger**, not an automatic block:
+The ceiling sits a little above the measured baseline, with enough headroom to absorb a run of new
+rules before the signal fires. Adding a rule file without pruning as much elsewhere is what trips
+it. The session-start warning checks the total beside each file: one script, one run, two signals.
 
-- Rehome verbose design rationale to a load-on-demand location (e.g. a design-doc
-  directory that a session reads only when the work needs it).
-- Collapse a rule file to a pointer-stub that names the rationale's new home.
-- Only then is adding a new file deficit-neutral.
+### Why it holds
 
-Set the ceiling a little above the measured baseline (the same philosophy as the
-per-file budget: enough headroom to absorb a run of new rules before the signal
-fires). Adding a new rule file without pruning equivalent volume elsewhere is what
-trips the gate. The session-start warning checks the aggregate alongside each
-per-file check — one script, one run, two signals.
+A budget turns silent growth into a visible number at the moment it happens, and the total's
+ceiling closes the gap that budgets per file leave open.
 
-### Path-scope the situational rules so they cost nothing until they apply
+### What it gives up
 
-The budget and the ceiling fight the always-loaded surface's *size*; a third lever
-attacks its *membership*. Not every rule needs to be resident every session. A rule
-that only applies when you touch a particular surface — a deploy rule when editing the
-deploy config, a migration rule when editing the persistence layer — can be
-**path-scoped**: tagged with the file globs it governs and loaded
-*automatically but conditionally*, only when the session (lead or subagent) reads a
-matching file, instead of always-on. It is a third mode between the two the rest of
-Part 2 assumes:
+A budget is a picked number, and picking it is a judgement that can be wrong both ways; each warning
+also costs a look, even when the right answer is to leave the file alone.
 
-- **Always-loaded (resident).** In the context every turn; pays the full per-turn tax;
-  the surface the budget and the ceiling bound.
-- **Load-on-demand (rehomed).** Moved to a location a human reads deliberately; zero
-  standing cost, but it only arrives if someone remembers to fetch it.
-- **Path-scoped (conditional auto-load).** Keeps the *automatic delivery* of the
-  resident mode — it fires without anyone remembering — while shedding the *standing
-  cost*, because it isn't in the context when the work doesn't touch its surface.
+### When it does not apply
 
-Path-scoping is what lets the resident set shrink to the genuinely cross-cutting rules
-without exiling the situational ones to a directory nobody reads. Two properties to
-hold straight: **measure the budget and the ceiling against the resident set only** —
-path-scoped rules aren't always present, so counting them would re-inflate the number
-you moved them out of; and the resident set is **snapshotted at session start**, so
-re-scoping a rule takes effect next session, not mid-one. The discriminator for which
-mode a rule belongs in is one question: *must this hold regardless of which file is
-open?* If yes, it is resident; if it only governs a surface, path-scope it.
+A project whose standing context is a single short file, edited by one person, can see its size by
+reading it, and needs no budget.
 
-### Warn at the moment of orientation; gate at the moment of writing
+## Path-scope the situational rules
 
-Two enforcement points, deliberately different in force:
+The budget and the ceiling bound the always-loaded surface's size; path-scoping changes its
+membership. A rule that applies only when a session touches one surface, such as a deploy rule when
+the deploy config is edited, or a migration rule when the persistence layer is, can be tagged with
+the file globs it governs and loaded automatically but conditionally: only when the session, the
+lead or a subagent, reads a matching file. That is a third mode beside the other two.
 
-- **A session-start warning** (the budget check) measures every surface and
-  prints a visible, **non-blocking** notice when any is over budget. Non-blocking is
-  the point: a blocking budget check invites workarounds, whereas a visible signal
-  *at the moment the operator is orienting* creates the right incentive without
-  becoming a gate to route around.
-- **A close-ceremony shed** is the structural counterpart — enforcement at
-  **write time, paired with the add**. Two rules: (1) before writing a new
-  standing-knowledge entry, check whether an existing one is now stale or redundant
-  and remove it *in the same change* — the add does not ship without the shed; (2)
-  while the index warning fires, de-list index lines (the files stay) before the new
-  entry is admitted; archive a file (to a dated archive file, never a rolling one) only
-  when it is wrong or retired.
+- **Always loaded (resident).** In the context every turn, paying the full tax; the surface the
+  budget and the ceiling bound.
+- **Loaded on demand (rehomed).** Moved somewhere a reader opens deliberately; no standing cost, and
+  it arrives only if someone remembers to fetch it.
+- **Path-scoped (conditional auto-load).** It keeps the automatic delivery of the resident mode,
+  arriving without anyone remembering, and sheds the standing cost, since it is absent when the work
+  does not touch its surface.
 
-The warning is the *observable signal*; the paired shed is the *structural gate*.
-Neither alone holds the line — the warning is ignorable and the shed only fires when
-someone is adding — but together the surface stays bounded.
+Two properties hold. The budget and the ceiling are measured against the resident set alone: a
+path-scoped rule is not always present, so counting it would re-inflate the number it was moved out
+of. And the resident set is read once at session start (Claude Code, not re-measured), so a rule
+re-scoped mid-session takes effect in the next one. The question that decides a rule's mode: must
+it hold whichever file is open? If so, it is resident; if it governs one surface, it is
+path-scoped.
 
-### Catalog completeness needs its own check
+### Why it holds
 
-If you keep a load-on-demand **full catalog** alongside the curated index, note that
-it has its own silent-drift failure mode: nothing forces it to stay complete, so it
-diverges from the actual file set over time. A second non-blocking session-start
-check (the catalog check) that diffs the catalog against the real files —
-warning on both *missing* rows (a file with no entry) and *stale* rows (an entry
-whose file is gone) — catches this. Same posture as every check here: **warn, never
-gate**, and reconcile in the same session the warning fires.
+The resident set can then shrink to the rules that cross every surface, without exiling the
+situational ones to a directory nobody reads.
 
-### The write protocol that prevents creep at the source
+### What it gives up
 
-The cheapest enforcement is at authoring time. Require every new rule/policy file to
-open with two short stanzas: a **Purpose** (one sentence: what this governs) and an
-**Out of scope** (what looks like it belongs here but does not). The stanzas force a
-write-time decision — *is this a rule, or is it rationale that belongs in a design
-doc?* — which is the decision whose absence causes creep. Self-policing at the point
-of writing beats any after-the-fact sweep.
+A path-scoped rule is absent from any session that never reads a matching file, including one that
+should have followed it while editing the surface by another route.
 
----
+### When it does not apply
 
-## Part 3 — context preservation and effort, mid-session
+A harness with no conditional loading has the two other modes alone, and a rule that must hold
+whatever file is open stays resident.
 
-Two operational disciplines that sit alongside the budgets — they govern the *live*
-context of a running session rather than the standing surfaces.
+## Warn at orientation; shed with the add
 
-### Preserve the prompt cache
+Two enforcement points, deliberately different in force.
 
-If the harness caches the conversation prefix with a short time-to-live, certain
-mid-session actions **invalidate the cached prefix and force a full re-read** of the
-context — paying for the whole conversation again. The high-cost invalidators are
-typically: adding or removing tool providers (e.g. MCP servers) mid-session,
-switching the model mid-session, and adding/removing plugins. The discipline is to **lock these at
-session start** rather than toggling them mid-flight. (Per-agent overrides in
-*separate* contexts — e.g. a sub-agent on a cheaper model — do **not** invalidate
-the parent's cache, because they run in their own context; the rule is specifically
-about mutating the *lead* session's prefix.)
+- **A warning at session start**, the budget check, measures every surface and prints a visible,
+  non-blocking notice when one is over budget. Non-blocking is the point: a blocking budget check
+  invites workarounds, and a visible signal at the moment the operator is orienting creates the right
+  incentive without becoming a gate to route around.
+- **A shed paired with the add** is the structural counterpart, enforced when an entry is written.
+  Before a new standing entry is written, the writer checks whether an existing one is now stale or
+  redundant, and removes it in the same change: the add does not ship without the shed. While the
+  index warning fires, index lines are de-listed (the files stay) before a new entry is admitted,
+  and a file is archived, to a dated archive file and never a rolling one, only when it is wrong or
+  retired. The shed is a deliberate act of the writer, never an automatic one, and it is paired with
+  the add wherever the add happens.
 
-There is also a time dimension worth a single sentence of method: if the cache has
-a fixed TTL, a deliberate *wait* that crosses it pays a full re-read on the next
-turn — so when a session must idle, idle either comfortably *inside* the window or
-commit to a long wait that amortizes the one re-read, never land just past the
-boundary repeatedly.
+The warning is the signal anyone can see; the paired shed is the structural gate. Neither holds the
+line alone, since the warning can be ignored and the shed fires only when someone adds, but
+together they keep the surface bounded.
 
-### Compact at named gates, not just on a usage threshold
+### A load-on-demand catalog needs its own check
 
-Run the context-compaction verb **proactively at structural
-boundaries** — after a design is locked and before implementation, after integration
-and before verification, after the tests pass and before the close phase — not only
-when usage crosses a high-water mark. Auto-compaction is a safety net, not a
-substitute: compacting at a *named gate* discards the now-irrelevant exploration
-context exactly when it has gone cold, which is cheaper and cleaner than letting it
-ride until a threshold forces a worse-timed compaction. Pair it with the cheaper
-context resets where they fit: a *clear* when switching to unrelated work, a *rewind*
-to drop a bad turn rather than correcting on top of it.
+A full catalog kept on demand beside the curated index drifts on its own: nothing forces it to stay
+complete. A second non-blocking check at session start, the catalog check, compares the catalog with
+the real files and warns on missing rows (a file with no entry) and stale ones (an entry whose file
+is gone), and the drift is reconciled in the session the warning fires.
 
-### Match effort to the work
+### A write protocol that stops creep at the source
 
-If the harness exposes a tunable effort/reasoning level, treat it as a **cost lever
-with a floor, not a free dial**. The method has two parts:
+The cheapest enforcement is at authoring time. Each new rule or policy file opens with two short
+stanzas: a Purpose, one sentence on what it governs, and an Out of scope, what looks as if it
+belongs and does not. The stanzas force the decision whose absence causes creep: is this a rule, or
+rationale that belongs in a design doc?
 
-- **There is a floor for intelligence-sensitive work.** Multi-file, cross-layer,
-  design, and planning work has a minimum effort rung below which the model
-  *under-thinks* — and the symptom (shallow reasoning) is fixed by *raising effort*,
-  not by prompting around it. Reserve the low rungs for genuinely single-concern,
-  well-specified, latency-sensitive tasks.
-- **Effort is strict at the low end on some models.** A model may honor a low effort
-  setting *literally* — scoping work to exactly what was asked and no further — which
-  makes a low/medium default a **hard scope-limiter**, not a neutral middle. Know
-  your model's calibration: if low effort means "do the minimum," then a moderately
-  complex task at that setting is mis-rung, and the fix is to match the rung to the
-  work rather than to write more prompt.
+### Why it holds
 
-### Push bulk and research spend out of the lead context
+A blocking check invites routes around it, and a shed left to good intentions does not happen. A
+visible warning plus a shed tied to the add keeps the line with neither cost.
 
-The lead session's context is the most expensive place to do work, because it is the
-longest-lived and most-cached. Two standing moves:
+### What it gives up
 
-- **Delegate by cost tier.** Mechanical bulk work (search, transforms, data
-  generation) goes to the cheapest model; scoped research and implementation to a
-  mid tier; reserve the expensive tier for planning, design, and cross-layer
-  integration. Each delegate runs its **own** context, so a large research result
-  never lands in the lead window.
-- **Keep bulk output out of context.** Prefer a single bulk command over a long
-  chain of individual tool calls when the operation is mechanical and verifiable;
-  tee verbose tool output to a scratch file and grep it for the part that matters
-  rather than reading the whole thing into context.
+Every add costs a look at the existing entries, and the warning is ignorable, so the line holds only
+as well as the writers keep the pairing.
 
----
+### When it does not apply
 
-## What you supply
+A standing set that nobody adds to needs no paired shed, and a project with no curated index has no
+de-list to make.
 
-Matching the capture script and the cost tool to whatever you actually run is work an
-agent can do from your scripts — [`start/overview.md`](../start/overview.md) has the prompt.
+## Mid-session: the cache, compaction, effort and bulk output
 
-| What you supply | What it is, and how to choose it |
+These disciplines govern the live context of a running session rather than the standing surfaces.
+
+- **Keep the prompt cache intact.** Where the harness caches the conversation's prefix with a short
+  time-to-live, some mid-session actions invalidate the cached prefix and force a full re-read of
+  the context, paying for the whole conversation again. The costly ones are typically adding or
+  removing tool providers (e.g. MCP servers), switching the model, and adding or removing plugins
+  (Claude Code, not re-measured). These are fixed at session start rather than toggled mid-flight.
+  An override for an agent in a separate context, such as a sub-agent on a cheaper model, does not
+  invalidate the parent's cache, since it runs in its own context; the rule is about mutating the
+  lead session's prefix. Where the cache has a fixed time-to-live, a deliberate wait that crosses it
+  pays one full re-read on the next turn, so a session that must idle stays inside the window or
+  commits to a wait long enough to amortize the re-read, and does not land just past the boundary
+  again and again.
+- **Compact at named points, not only on a usage threshold.** The compaction verb runs at
+  structural boundaries: after a design is fixed and before implementation, after integration and
+  before verification, after the tests pass and before the close. Automatic compaction is a safety
+  net. Compacting at a named point drops the exploration context exactly when it has gone cold,
+  which is cheaper and cleaner than letting a threshold force a worse-timed compaction. The cheaper
+  resets fit beside it: a clear when switching to unrelated work, a rewind to drop a bad turn rather
+  than correcting on top of it.
+- **Match effort to the work.** Where the harness exposes a tunable effort or reasoning level, it is
+  a cost lever with a floor. Multi-file, cross-layer, design and planning work has a minimum level
+  below which the model under-thinks, and the symptom, shallow reasoning, is fixed by raising the
+  effort, not by prompting around it; the low levels are for single-concern, well-specified,
+  latency-sensitive tasks. Some models honour a low setting literally, scoping the work to exactly
+  what was asked and no further (not re-measured), which makes a low or medium default a hard limit
+  on scope rather than a neutral middle. Where that holds, a moderately complex task at a low setting
+  is mis-set, and the fix is to match the level to the work.
+- **Keep bulk and research spend out of the lead's context.** The lead's context is the costliest
+  place to do work, since it lives longest and is cached most. Work handed to another agent runs in
+  that agent's own context, so a large research result does not land in the lead's window; which
+  model each kind of agent runs on is the [multi-agent chapter](multi-agent-coordination.md)'s
+  subject. A single bulk command beats a long chain of separate tool calls when the operation is
+  mechanical and verifiable, and verbose tool output goes to a scratch file that is searched for the
+  part that matters rather than read whole.
+
+### Why it holds
+
+The lead's live context is paid for on every turn, so anything that re-reads it, bloats it or
+reasons at the wrong level of effort multiplies across the rest of the session.
+
+### What it gives up
+
+Fixing the tools and model at session start means a session that needs a new tool mid-way either
+pays the re-read or restarts, and compacting at named points costs the session the detail it drops.
+
+### When it does not apply
+
+A harness with no prompt cache, no compaction verb or no effort dial has nothing here to manage, and
+a short session that ends before its context grows needs none of it.
+
+## What a project supplies
+
+Matching the capture script and the cost tool to what a project runs is work an agent can do from
+the project's scripts, with the prompt in [`start/overview.md`](../start/overview.md).
+
+| What a project supplies | What it is, and how to choose it |
 |---|---|
-| The **capture script** | Your one shared cost-capture entry point that every exit verb routes through. |
-| The graceful-exit hook | Your harness's clean-shutdown event, if it has one: a fallback caller, not the primary one. |
+| The **capture script** | The one shared cost-capture entry point every exit path routes through. |
+| The exit paths | Whichever ways a session ends that call the capture script, with the deliberate close relied on and a shutdown hook, if the harness has one, as a fallback. |
 | The self-naming label | A label each caller stamps into the record, so a record names the path that wrote it. |
-| The **session-ticket** hand-off variable | The explicit work-item id the close ceremony sets from the live claim before ship deletes it. |
-| The cost tool | Whatever reports per-session cost offline (e.g. a CLI that aggregates per-session cost from the local session transcripts); match sessions by a stable id. |
-| The budget check | Your non-blocking start-of-session budget warning over the auto-loaded surfaces. |
-| The catalog check | Your non-blocking start-of-session check that a load-on-demand catalog matches the real file set. |
+| The **session-ticket** hand-off variable | The explicit work-item id the close ceremony sets from the live claim before the close deletes it. |
+| The cost tool | Whatever reports per-session cost offline (e.g. a CLI that aggregates per-session cost from the local session transcripts); sessions matched by a stable id. |
+| The usage reading | Where the shared usage limit's current level is read, if the harness or its subscription has one. |
+| The budget check | The non-blocking start-of-session budget warning over the auto-loaded surfaces. |
+| The catalog check | The non-blocking start-of-session check that a load-on-demand catalog matches the real file set. |
 | The value signal | The optional per-session categorical (caught / noise / nothing) that powers the ceremony-value ledger. |
-| The merge-timings log | Your append-only per-merge-event timing log (e2e gate seconds + lock-held seconds), kept beside the session cost log and separate from it. |
-| The corpus ceiling | Your aggregate cap, in lines, over all auto-loaded rule files; a prune trigger when exceeded. |
-| The path scope | Your mechanism for loading a situational rule only when a matching file is read, by the lead or a subagent (e.g. a `paths:` field in a rule file's frontmatter); measured against the resident set, not always-on. |
-| The context-management verbs | Your harness's compact, reset and drop-last-turn operations. |
-| The effort lever | Your harness's reasoning or effort dial, if it has one: a cost lever with an intelligence floor. |
-| The escalation trigger | Your measured per-session cost threshold for graduating from a flat log to live monitoring. |
+| The merge-timings log | The append-only per-merge-event timing log (seconds of the end-to-end check, seconds the lock was held), kept beside the session cost log and separate from it. |
+| The aggregate ceiling | The cap, in lines, over all auto-loaded rule files; a prune trigger when exceeded. |
+| The path scope | The mechanism for loading a situational rule only when a matching file is read, by the lead or a subagent (e.g. a `paths:` field in a rule file's frontmatter); measured against the resident set, not always on. |
+| The context-management verbs | The harness's compact, reset and drop-last-turn operations. |
+| The effort lever | The harness's reasoning or effort dial, if it has one: a cost lever with a floor. |
+| The escalation trigger | The measured per-session cost threshold for moving from a flat log to live monitoring. |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
----
-
 ## When to adopt this
 
-The cost half pays off the moment **you want to test a workflow-cost claim with
-evidence instead of asserting it** — which is as soon as you have more than a couple
-of sessions and any method about how to run them. The context half pays off the
-moment **a standing surface is read into every session** and more than one person
-(or one model, over time) edits it.
+The cost half pays off the moment a claim about what a way of working costs is to be tested with
+evidence rather than asserted, which is as soon as there are more than a couple of sessions and
+any practice about how to run them. The context half pays off the moment a standing surface is read
+into every session and more than one person, or one model over time, edits it. The usage ceiling
+pays off the moment several agents draw on one shared allowance.
 
-The core that has repeatedly earned its keep, if you adopt nothing else: **one shared capture point that
-every exit routes through**, **attribution captured from the most authoritative
-source still alive at capture time**, **a lifecycle matrix that makes every
-capture gap explicit**, and on the context side **a budget per auto-loaded surface
-with a shed paired to every add**. Those four are what make cost *falsifiable* and
-context *bounded*. The instrumentation matrix audit, the prompt-cache rules, the
-effort calibration, and the delegation tiers are leverage on top — adopt them as the
-measured data shows you need them, which is the whole point of measuring.
+The core, if nothing else is adopted: one shared capture point every exit routes through,
+attribution from the most authoritative source still alive at capture time, a matrix that makes
+every gap in capture explicit, and, on the context side, a budget per auto-loaded surface with a
+shed paired to every add. Those four make cost falsifiable and context bounded. The prompt-cache
+rules, the effort floor and the value ledger are leverage on top, adopted as the measured data shows
+they are needed.
+
+## Related
+
+- [The session lifecycle](session-lifecycle.md): the close ceremony these modules plug into.
+- [Review stances](review-stances.md): what the value ledger measures, and the self-graded metric
+  trap.
+- [Measurement discipline](measurement-discipline.md): the rules every rate from the ledger
+  inherits.
+- [Multi-agent coordination](multi-agent-coordination.md): the model each role runs on, and how many
+  agents a team holds.
+- [Working with the harness](claude-code-harness.md): the hygiene sweep that prunes stale standing
+  context.
