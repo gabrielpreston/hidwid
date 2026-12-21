@@ -11,8 +11,8 @@
 - A roster of archetypes, each a narrow read-only reviewer, kept apart by concern.
 - Three spawn modes: a design review, a sweep before a release, a targeted check.
 - A persona sees only the surface its user sees, and not the code.
-- An honesty clause, a refuter and a calibration against real feedback keep personas from
-  inventing friction.
+- An honesty clause, a refuter and a calibration against real feedback keep a persona from
+  manufacturing friction.
 - A cheap model tier, and one or two persona seats beside the review a change already earns.
 - A clear boundary with craft reviewers: a persona asks `would I care?` rather
   than `is it well-built?`.
@@ -34,10 +34,12 @@ author one persona; this guide covers building a roster of them and deploying th
 review: when to spawn them, what they may see, how to keep them honest, and what to run them
 on. The method is project-agnostic, and a project puts its own domain's surfaces wherever the
 guide names one. [`implementations.md`](../implementations.md) records that one
-implementation runs three persona reviewers with no write scope on its own documents and gate, with no
-roster guide for a project's own users; nothing there enforces the rules below, so each is a
-promise the synthesizer keeps, as
-[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+implementation runs three persona reviewers on its own documents and gate, with no roster
+guide for a project's own users. Their agent definitions grant no Write or Edit tool,
+which holds in part the rule that a persona writes nothing: the shell tool they keep can
+still write. No other rule below is held by a tool there; unless a project builds a
+mechanism for one, each is a promise, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
 ## The shape of the pattern
 
@@ -176,7 +178,10 @@ outside it, from what real users did report.
 ## A cheap tier, sized to the review
 
 Personas take a mid or economy model tier by default, and the top tiers are kept for the
-synthesis and for the craft reviewers who reason across the whole change. A specific
+synthesis and for the craft reviewers who reason across the whole change. In the one
+implementation the map records, two of the three personas run on the mid tier, and the
+third, which reviews a change to a gate, a guard or a land path as an agent that wants work
+landed without doing it, runs on the costly tier. A specific
 persona's tier is raised only if its output is visibly weak. Each role's tier is set as
 [multi-agent coordination](../practice/multi-agent-coordination.md) describes.
 
@@ -219,10 +224,11 @@ exactly the gap the persona exists to catch.
    backstory, concrete quit triggers.
 4. Decide between one pass and two (does this archetype meet the artifact at more than one
    moment of its journey?).
-5. Set the model tier (mid or economy by default) and read-only tooling, as the harness
-   allows.
-6. Validate by re-deriving a persona already trusted (see the template's appendix): if the
-   template fails to reproduce it, a placeholder is missing.
+5. Set the model tier (mid or economy by default) and read-only tooling, in whatever form
+   the harness takes them.
+6. Validate by re-deriving a persona already trusted, as the template's step 4 describes:
+   if the template fails to reproduce it, a placeholder is missing. The template's appendix
+   is a worked example, not this check.
 7. Calibrate against a surface with known real-user feedback before granting it a standing
    review seat.
 
@@ -231,5 +237,5 @@ exactly the gap the persona exists to catch.
 - [Persona template](stakeholder-persona-template.md): the form each persona fills.
 - [Size the ceremony to the change](../principles/size-the-ceremony.md): how large the review
   is that the persona seats join.
-- [Review stances](../practice/review-stances.md): the craft and adversarial stances beside
-  the personas.
+- [Review stances](../practice/review-stances.md): the coverage stance and the disprove stance
+  of the reviewers beside the personas.

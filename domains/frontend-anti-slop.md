@@ -38,10 +38,10 @@ The method is project-agnostic, drawn from a working implementation. A project s
 own values, such as its palette direction, its font names and the viewports it captures;
 [What a project supplies](#what-a-project-supplies) collects them near the end, and
 [What to strip](#what-to-strip) lists what to leave behind from any source project, so that
-its look is not inherited by accident. No tool in [`implementations.md`](../implementations.md)
-implements this chapter, so each rule here is a promise the author of a change and its
-reviewer keep, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
-grades it.
+its look is not inherited by accident. Nothing in [`implementations.md`](../implementations.md)
+implements this chapter, so no tool there holds its rules; unless a project builds a
+mechanism for one, each is a promise, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
 It is the user-facing companion to the
 [engineering-discipline chapter](../practice/engineering-discipline.md), which turns
@@ -60,8 +60,8 @@ Four observations drive the ideas below.
    older model forbids that model's tells, such as a named sans-serif or a particular
    gradient. The model in use now has a different default, and a checklist of yesterday's
    tells gives no protection against it. The current default also tends to look deliberate,
-   so it passes a casual review. Anti-slop has to be relative to the model, and the levers
-   that work are concrete, not prohibitive.
+   so it passes a casual review. Anti-slop has to be relative to the model, and the only
+   reliable levers are concrete, not prohibitive.
 2. **The merge gate is blind to appearance.** Lint, types and tests check behavior and
    structure. None of them can tell that a layout got denser, a hierarchy inverted, or a
    high-impact moment was flattened. The instrument for visual regression is a person or an
@@ -96,7 +96,7 @@ concrete terms.
 
 - **Specify the values.** Background and accent as literal color tokens, display and body
   faces by name, spacing and density targets in real units. A capable model follows a
-  concrete spec closely, and every degree of freedom left to judgement is one the default
+  concrete spec precisely, and every degree of freedom left to judgement is one the default
   reclaims.
 - **Propose, then pick.** For a new surface with no settled direction, the agent proposes
   three or four distinct directions, each a one-line rationale with its concrete tokens
@@ -104,15 +104,15 @@ concrete terms.
   Generating candidates that really differ breaks the pull toward one default, and the
   human's pick supplies the taste the model lacks.
 - **Specify a direction that resembles the default.** When a project's own direction happens
-  to resemble the model's default, it is specified, never implied. A direction left to
+  to resemble the model's default, it must be specified, never implied. A direction left to
   judgement is rebuilt as the generic default and read as deliberate. The live token source
   is cited as ground truth, so the model does not re-derive the look from an adjective.
-- **Carry a short, model-current anti-slop block.** It bans the current model's actual tells,
-  asks for a committed palette of one dominant color and an accent over a timid, evenly
-  spread one, keeps motion for a few high-impact moments, and builds atmosphere rather than
-  defaulting to flat fills. Carried in any UI-producing agent's brief, it sets a floor. The
-  warning about the house default is the higher-signal half: when the block and the warning
-  compete for space, the warning stays.
+- **Carry a short, verbatim, model-current anti-slop block.** It bans the current model's
+  actual tells, asks for a committed palette of one dominant color and an accent over a timid,
+  evenly spread one, keeps motion for a few high-impact moments, and builds atmosphere rather
+  than defaulting to flat fills. Carried in any UI-producing agent's brief, it sets a floor.
+  The warning about the house default is the higher-signal half: when the block and the
+  warning compete for space, the warning stays.
 
 ### Why it holds
 

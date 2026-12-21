@@ -35,9 +35,9 @@ and its most recognizable tell is the clause that sounds profound and says nothi
 The merge gate cannot catch this. Lint, types and tests check behavior, and none of them can
 tell that a sentence performs insight without carrying any. Prose quality has no green
 check; it has a disciplined reading loop instead, the way visual quality has a looking loop.
-No tool in [`implementations.md`](../implementations.md) implements this chapter, so each
-rule here is a promise the author of a change and its reviewer keep, as
-[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+Nothing in [`implementations.md`](../implementations.md) implements this chapter, so no
+tool there holds its rules; unless a project builds a mechanism for one, each is a promise, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
 A project supplies its own values, such as its voice names and its banned words;
 [What a project supplies](#what-a-project-supplies) collects them, and
@@ -74,7 +74,7 @@ The set that has proven durable:
 
 - **Empty aphorism, or false profundity.** A clause that performs insight with no concrete
   referent, and the signature tell. Lever: swap the abstraction for the event, and if the
-  referent has no name, cut the clause. The test is `what does that even mean?`; if the
+  referent cannot be named, cut the clause. The test is `what does that even mean?`; if the
   writer has no concrete answer, neither does the reader.
 - **Strained impact diction.** Reaching verbs (`surfaces`, `settles`, `curates`, `weaves`)
   where a plain one (`appears`, `lands`, `picks`, `lists`) is honest. Lever: a verb that
@@ -151,8 +151,8 @@ uniformly breaks the surfaces that were already right.
 
 ## A reader and a critic for a substantive batch
 
-Review weight scales with stakes. A trivial single-line tweak leans on the rubric the
-authoring agent already carries. A substantive batch, such as a new pool of prose, a template
+Review weight scales with stakes. A trivial single-line tweak leans on the auto-loaded
+rubric alone. A substantive batch, such as a new pool of prose, a template
 addition or a corpus page, earns a dedicated review pass with two distinct stances: a reader
 (did it land, does the voice hold) and a critic (find the empty clauses, against the rubric).
 

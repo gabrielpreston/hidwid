@@ -34,9 +34,9 @@ dispatches the personas and reconciles what they report.
 
 This page is a form. Its head says what the template is for and why it works; the rest is
 the form itself, whose fill-in prompts keep their
-structure and speak to the persona in the second person, as a brief does. No tool in
-[`implementations.md`](../implementations.md) implements the template, so its rules are
-promises the author of each brief keeps.
+structure and speak to the persona in the second person, as a brief does. Nothing in
+[`implementations.md`](../implementations.md) implements the template, so no tool there holds
+its rules; unless a project builds a mechanism for one, each is a promise.
 
 ## What the template is for
 
@@ -84,9 +84,9 @@ the three is skipped:
 3. Keep the lift-verbatim sections, marked ▸, close to as written. They are the parts that
    are not project-specific and that enforce the discipline. Their wording may be adapted to
    the domain, as long as their function is kept.
-4. Validate the result by re-deriving a persona already trusted from the filled template (see
-   the worked re-derivation at the end of this file). If the template does not reproduce a
-   brief already believed in, it is missing a placeholder.
+4. Validate the result by re-deriving a persona already trusted from the filled template. If
+   the template does not reproduce a brief already believed in, it is missing a placeholder.
+   The worked example at the end of this file shows a filled brief; it is not this check.
 
 ### Placeholder legend
 
@@ -280,13 +280,14 @@ the line between them sharp is what makes the template reusable.
 | The three defences against drift (specific axiology, vivid backstory, the ban) | The concrete values, the concrete backstory |
 | Dispatch beside the craft reviewers (see the guide) | Which surfaces this persona is the right lens for |
 
-An urge to fill in something in the left column is a sign the discipline that makes the
-output signal rather than noise is about to be weakened. Something in the right column left
-generic ships a persona that drifts.
+When the urge comes to fill in something in the left column, stop: doing so probably
+weakens the discipline that makes the output signal rather than noise. When something in the
+right column is about to be left generic, stop: that persona would drift.
 
-## Appendix: a worked re-derivation
+## Appendix: a worked example
 
-A template is proven when it can regenerate a brief already trusted. Below is a
+A template is proven only if it can regenerate a brief already trusted, which step 4 above
+checks. The example below is not that check. It is a
 first-encounter impatient-newcomer persona, a generic instantiation of this template with no
 project-specific nouns, filled from the placeholders alone. It is held in a fence because it
 is a brief, written to the persona.
@@ -346,11 +347,11 @@ Read scope (▸). The surface under review; any rendered screen provided;
 one design-context doc once. Not the source code. Not other specs.
 ```
 
-The re-derivation fills the skeleton's ten content sections, from the role to the read scope;
+The example fills the skeleton's ten content sections, from the role to the read scope;
 the two procedural sections, `Don't write` and `Starting point each session`, are the same
 boilerplate in every brief and are left out here. It keeps the three defences against drift
-and the two-pass structure, and holds no noun from any one project. The check is re-run
-whenever a new persona does not fill the placeholders cleanly.
+and the two-pass structure, and holds no noun from any one project. The check in step 4
+is re-run whenever a new persona does not fill the placeholders cleanly.
 
 ## Related
 
