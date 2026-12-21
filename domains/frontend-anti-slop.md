@@ -40,7 +40,7 @@ own values, such as its palette direction, its font names and the viewports it c
 [What to strip](#what-to-strip) lists what to leave behind from any source project, so that
 its look is not inherited by accident. Nothing in [`implementations.md`](../implementations.md)
 implements this chapter, so no tool there holds its rules; unless a project builds a
-mechanism for one, each is a promise, as
+mechanism or a tripwire for one, each is a promise, as
 [promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
 It is the user-facing companion to the

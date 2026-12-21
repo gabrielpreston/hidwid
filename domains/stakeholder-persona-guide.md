@@ -38,7 +38,7 @@ implementation runs three persona reviewers on its own documents and gate, with 
 guide for a project's own users. Their agent definitions grant no Write or Edit tool,
 which holds in part the rule that a persona writes nothing: the shell tool they keep can
 still write. No other rule below is held by a tool there; unless a project builds a
-mechanism for one, each is a promise, as
+mechanism or a tripwire for one, each is a promise, as
 [promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
 ## The shape of the pattern
@@ -186,8 +186,8 @@ persona's tier is raised only if its output is visibly weak. Each role's tier is
 [multi-agent coordination](../practice/multi-agent-coordination.md) describes.
 
 A persona has no write scope, so it produces findings, not edits, and running several at once
-carries no shared-state hazard. Cost, not a shared-state cap like the one on agents that
-write, bounds the number of personas, and the number follows the review: one or two persona
+carries no shared-state hazard. Cost, not the size cap on agents that write, bounds the
+number of personas, and the number follows the review: one or two persona
 seats beside the review the change already earns, more where the artifact's risk calls for
 them.
 

@@ -36,7 +36,7 @@ This page is a form. Its head says what the template is for and why it works; th
 the form itself, whose fill-in prompts keep their
 structure and speak to the persona in the second person, as a brief does. Nothing in
 [`implementations.md`](../implementations.md) implements the template, so no tool there holds
-its rules; unless a project builds a mechanism for one, each is a promise.
+its rules; unless a project builds a mechanism or a tripwire for one, each is a promise.
 
 ## What the template is for
 

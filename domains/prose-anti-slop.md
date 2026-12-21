@@ -36,8 +36,9 @@ The merge gate cannot catch this. Lint, types and tests check behavior, and none
 tell that a sentence performs insight without carrying any. Prose quality has no green
 check; it has a disciplined reading loop instead, the way visual quality has a looking loop.
 Nothing in [`implementations.md`](../implementations.md) implements this chapter, so no
-tool there holds its rules; unless a project builds a mechanism for one, each is a promise, as
-[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
+tool there holds its rules; unless a project builds a mechanism or a tripwire for one, each
+is a promise, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+defines it.
 
 A project supplies its own values, such as its voice names and its banned words;
 [What a project supplies](#what-a-project-supplies) collects them, and
@@ -163,7 +164,7 @@ exactly what the critic must suspend.
 
 ### When it does not apply
 
-The trivial tweak above gets no dedicated pass; the rubric alone covers it.
+The trivial tweak above gets no dedicated pass; it leans on the rubric alone.
 
 ## What a project supplies
 
