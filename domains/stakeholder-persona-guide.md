@@ -181,9 +181,10 @@ persona's tier is raised only if its output is visibly weak. Each role's tier is
 [multi-agent coordination](../practice/multi-agent-coordination.md) describes.
 
 A persona has no write scope, so it produces findings, not edits, and running several at once
-carries no shared-state hazard. Cost is then the only limit, and the number of personas
-follows the review: one or two persona seats beside the review the change already earns, more
-where the artifact's risk calls for them.
+carries no shared-state hazard. Cost, not a shared-state cap like the one on agents that
+write, bounds the number of personas, and the number follows the review: one or two persona
+seats beside the review the change already earns, more where the artifact's risk calls for
+them.
 
 ### Why it holds
 

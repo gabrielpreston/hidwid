@@ -197,16 +197,6 @@ This chapter is the method. The source project's expression does not carry over:
 - **A rule against borrowed names.** A project that has one keeps its own reserved-name
   table. The concrete-over-abstract lever points at that table and does not contain it.
 
-## Where to start
-
-A project that adopts one idea first takes the structural rubric, the moment a model writes
-any user-facing prose for it: it is the cheapest defence, and the one most likely to be
-skipped, because the default reads fine. The lexical appendix comes beside it and never
-instead of it. The read-aloud pass follows as soon as prose ships to readers who would notice
-it feeling generated, which for a text-forward product is nearly always. The per-voice
-calibration and the reader and critic come in when prose is authored in more than one
-register, or in batches large enough that a silent regression would matter.
-
 ## Related
 
 - [Frontend anti-slop](frontend-anti-slop.md): the same defence for agent-produced UI.

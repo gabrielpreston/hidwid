@@ -192,7 +192,7 @@ reported done rather than after.
 A change is not user-facing when its rendered output is pixel-identical (a pure refactor, a
 file move, a type-only edit), when it touches only tests or fixtures, or when it is data that
 flows through an existing, unchanged render path. When it is unclear whether a refactor is
-pixel-identical, the capture settles it.
+pixel-identical, a capture before the change and one after it, diffed, settles it.
 
 ## Iterate in a bounded loop
 
@@ -265,7 +265,7 @@ its model produces unprompted; an agent can read the first straight from the pro
 | What a project supplies | What it is, and how to choose it |
 |---|---|
 | The anti-slop block | A short, model-current instruction banning today's actual tells, re-audited each time the model tier changes. |
-| The house default | Whatever the current model converges on unprompted: discovered, then warned against by name. One model tier's, undated here, was a warm cream background, a serif display face and a terracotta accent; like the anti-slop block, it is re-audited whenever the model tier changes. |
+| The house default | Whatever the current model converges on unprompted: discovered, then warned against by name. One model tier's, undated here, was a warm cream background, a serif display face and a terracotta accent. |
 | The token source | The authoritative, concrete source of palette and type tokens, such as a live CSS variable ramp, which the model cites rather than reconstructs. |
 | The display font and body font chain | The two-surface type policy: a distinctive display face, and a reading-optimized fallback chain for body and data. |
 | The user-facing threshold | The project's own test for what counts as a user-visible change (this chapter's default: someone returning to the product would notice within about 30 seconds). |
@@ -301,15 +301,6 @@ chapter asks for one.
 - **Concrete tooling nouns**, such as port scripts, particular screenshot tools or exact
   temporary paths. These are how the app is run, the screenshot tool and the scratch path,
   each filled with the project's own equivalent.
-
-## Where to start
-
-A project that adopts one idea first takes the first: naming the house default is the
-cheapest defence, and the one most likely to be skipped because the default looks fine.
-Looking before a change follows as soon as a silent visual regression would matter, which for
-a product with users is nearly always. The bounded loop comes in when polish is delegated to
-an agent that has to converge, and the verdict subagent the first time a session's cost is
-dominated by reading images to answer questions a string could answer.
 
 ## Related
 

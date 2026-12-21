@@ -9,7 +9,7 @@
 **TL;DR**
 - Copy the brief skeleton, fill every `<placeholder>`, and keep the ▸ lift-verbatim sections
   close to as written.
-- Three defences against drift carry the template: a specific, falsifiable axiology, a vivid
+- Three defences against drift are never skipped: a specific, falsifiable axiology, a vivid
   backstory, and the ban on craft critique.
 - A small fixed frame carries a large swappable payload: the voice, the output structure and
   the bans are fixed; the archetype, its values and its backstory are filled.
@@ -64,8 +64,8 @@ flawless and still fail the person who never reaches the part where the craft li
 
 The failure the whole template is built to prevent is drift toward generic feedback. A
 persona that says `the hierarchy is unclear` or `I value good UX` has collapsed back into a
-craft reviewer and is now noise. Three structural defences hold against drift, and the
-template keeps all three:
+craft reviewer and is now noise. Three structural defences hold against drift, and none of
+the three is skipped:
 
 1. **Specific axiology.** A concrete, falsifiable value, such as
    `I value seeing the number that decides success before I commit`, in place of
