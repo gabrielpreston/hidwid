@@ -103,7 +103,7 @@ it, and sorts the results rather than reporting "N markers, M stale":
 | **disclosed-stale** | Pinned behind, but explicitly marked not-re-run | No: already honest |
 | **fresh** | Measured at the current version | No |
 | **historical record** | Dated findings from a past round; history, not a standing claim | No |
-| **exempt** | Genuinely not version-perishable | No |
+| **exempt** | Not version-perishable | No |
 | **unparseable** | Malformed marker | Report only, as below |
 
 ### Why it holds
@@ -172,13 +172,9 @@ Both discharges leave the marker true. Re-measuring makes the date true again; d
 the marker say what is known. Re-dating without probing is the one edit that makes a marker
 false while making it look more trustworthy.
 
-### When it does not apply
-
-A claim the scan classes as a record, or as exempt, owes neither discharge.
-
 ## Report, don't gate
 
-The scan belongs at session start, as a report. It does not block a commit.
+The scan belongs at session start, as a report. It should not block a commit.
 
 The reasoning is narrow. If a malformed marker failed the gate, comment prose would become a
 dependency that blocks commits for work that has nothing to do with it: someone fixing an
@@ -193,9 +189,9 @@ the method's general preference for mechanical enforcement is correctly overridd
 
 ### Why it holds
 
-A gate is worth its cost where the thing it refuses is a real defect in the change. A stale or
-malformed marker is a defect in documentation the change may not have touched, so refusing the
-change punishes the wrong work.
+A malformed marker is a defect in comment prose. Failing the gate on it would stop work that
+has nothing to do with it, and that trade teaches people to route around the gate, which costs
+more than the malformed marker ever would.
 
 ### What it gives up
 

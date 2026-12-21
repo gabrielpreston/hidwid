@@ -80,7 +80,8 @@ to be true.
 
 ## The trigger is the category of the claim
 
-Before any of these is asserted, the lookup is mandatory, however certain the claim feels.
+Before any of these is asserted, reaching for the tool is mandatory, however certain the claim
+feels.
 
 1. **A system-modifying command against a system the project does not control or cannot
    cheaply reverse.** Package installs, service configuration, network daemons, cloud CLI
@@ -128,8 +129,8 @@ working directory, the sibling tool.
 ### Why it holds
 
 A trigger keyed on how a claim feels fires least where it is needed most, because fluency and
-error come from the same process. A trigger keyed on the claim's category can be checked by
-anyone, including the agent about to make the claim.
+error come from the same process. A trigger keyed on the claim's category is observable from
+outside, so it can be inspected.
 
 ### When it does not apply
 
@@ -182,8 +183,6 @@ For any instrument whose output is a rate:
 - **Assert on the payload, not the flag.** A test asserting `found == true` cannot catch
   this; one asserting `parsedEvents > 0` can. Revert the fix to verify: a new test that still
   passes is testing the wrong thing.
-- **A rate that moves sharply is a claim about the reader first**, before it is a claim about
-  the world. Suspect the instrument.
 
 ### Why it holds
 
@@ -262,6 +261,11 @@ both stopped at the listing.
 
 The tell is a rate whose denominator is a directory listing. Join it to the consumer before
 quoting it.
+
+### A rate that moves sharply
+
+For every trap in this half of the chapter, a rate that moves sharply is a claim about the
+reader first, before it is a claim about the world. Suspect the instrument.
 
 ### Why it holds
 

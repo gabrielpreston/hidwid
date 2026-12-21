@@ -241,7 +241,8 @@ the coverage ratchet below.
    grow back.
 
 A genuine false positive found after a flip is disabled inline at that one site, with a
-stated reason. Relaxing the rule back to `warn` everywhere would reopen the ratchet.
+stated reason. The rule is never relaxed back to `warn` across the codebase, which would
+reopen the ratchet.
 
 A cached linter run right after a change to the rule configuration can report a near-empty
 result instead of the true count, because the stale cache cuts the run short. When measuring
@@ -251,7 +252,8 @@ uncached; a cached number under-reports the debt and mis-sizes the sweep.
 ### Two layers, and the one a bypass does not reach
 
 The gate works as two layers, so that neither a forgetful contributor nor a misconfigured
-local hook can land unchecked code.
+local hook can land unchecked code through the land path. A session that pushes the trunk
+directly goes around the land, the gap the second layer's entry below states.
 
 - **A local pre-commit or pre-push hook** gives fast feedback and blocks the obvious case.
   Hooks are fragile: an editor can unset one, it can lose its exec bit, or it can be bypassed
@@ -427,9 +429,10 @@ parameter-combination explosions and state-transition matrices where bugs hide.
 
 ### Why it holds
 
-A floor turns "keep the tests up" from a norm into a check. Setting it below current is what
-lets it stay on: a floor that fails on noise gets gamed or switched off, and a ratchet that
-moves one way records each gain.
+A floor turns "keep the tests up" from a norm into a check. Setting it below current lets it
+absorb measurement noise and still catch a real regression, where a floor at the current
+number turns noise into a red build and trains people to game it. A ratchet that moves one
+way records each gain.
 
 ### When it does not apply
 
@@ -544,20 +547,20 @@ The measured count drives the decision:
 |---|---|
 | Small (a few errors, a handful of files) | Fix the call sites inline during the session |
 | Medium (tens of errors, tens of files) | Fan out to an agent team, one agent per affected area |
-| Large (hundreds of errors, many files) | **Decompose**: introduce a narrowing accessor first, migrate consumers through it with no type change, then widen; by then the call sites that can genuinely hold a null are the ones left to handle |
+| Large (hundreds of errors, many files) | **Decompose**: introduce a narrowing accessor first, migrate consumers through it with no type change, then widen; by then the call sites where a null can occur are the only ones left to handle |
 
 On a large blast radius the wrong move is to widen the type first and fix the call sites one
 by one. The right move introduces a require-accessor helper (such as `requireX(state): X`,
 which asserts non-null and throws at the one legitimate null site), migrates every consumer to
 it with no type change, so the build stays green, and widens the type last. The blast radius
-is then the handful of call sites that genuinely cannot hold the accessor.
+is then the handful of call sites that cannot hold the accessor.
 
 No shared type is widened to be safe, or in case the width is needed later. Every
 make-nullable or make-optional change to the shared type module is a blast-radius event. A
-type is widened when a concrete requirement in hand forces it, and after the speculative pass
-has measured the cost. "This might be needed later" is not a concrete requirement; it is the
-preamble to an undocumented, unmeasured type change the next session inherits as background
-red.
+type is widened only when a concrete requirement in hand forces it, and only after the
+speculative pass has measured the cost. "This might be needed later" is not a concrete
+requirement; it is the preamble to an undocumented, unmeasured type change the next session
+inherits as background red.
 
 A prep session that introduces the narrowing accessor does not by itself make the downstream
 widening cheap. The speculative pass runs again on the downstream branch before its first
@@ -570,8 +573,8 @@ is a plan assumption, not a measurement.
 Estimating a type-widening blast radius by hand under-counts it systematically. The missed
 sites sit in the indirect layer: test fixtures that spread the narrowed shape, service methods
 that accept a derived sub-shape and see the narrowing collapse through the call graph, and
-pure helpers that read several fields off the type. A grep on the field name sees none of
-them; the type checker sees all of them.
+pure helpers that read several fields off the type. A grep on the field name alone sees none
+of them.
 
 ## What a project supplies
 

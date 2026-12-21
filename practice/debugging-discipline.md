@@ -146,8 +146,9 @@ to settle by attempting a fourth fix. It is the same escalation as a failing tes
 explain, the engineering chapter's surface-it response: stop, state what the three attempts
 were and what each one broke, and let the operator decide whether to keep patching or rethink
 the structure. Review has a stop of the same shape, the second-callback stop in
-[size the ceremony to the change](../principles/size-the-ceremony.md), where repeated rounds on
-one premise are taken to the operator as a design decision.
+[size the ceremony to the change](../principles/size-the-ceremony.md): when one work item comes
+back from review a second time, or sibling items draw the same class of finding, the shared
+premise and the cheapest design that removes it go to the operator as a design decision.
 
 ### Why it holds
 
