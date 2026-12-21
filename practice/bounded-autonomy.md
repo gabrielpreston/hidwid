@@ -76,16 +76,9 @@ lane overwrites another's work in progress. The land, one at a time, is where ev
 through the land path reaches the trunk, so the gate and the review see each such change before
 the trunk does, and half-finished work stays on its branch.
 
-#### What it gives up
-
-The lead is one point that all the work passes through: lanes wait for it to land them, and a
-lead that stops leaves finished branches unlanded. Each land costs a review run, a small change
-included.
-
 #### When it does not apply
 
-A single piece of work that one session can build and land itself needs no lanes. A lead with a
-few helpers in one session is the lighter case
+A lead with a few helpers in one session is the lighter case
 [multi-agent coordination](multi-agent-coordination.md) covers. And a project where a human
 reads and merges every change has a different land, with that human as the last reader.
 
@@ -115,11 +108,6 @@ Stopping each lane at its branch puts the one step that has to be reviewed in on
 Finished work waits for the lead. The retired orchestrator measured the size of that wait:
 almost all of its completed sessions paused at the merge.
 
-#### When it does not apply
-
-Where a human merges every change by hand, that merge is the line, and a lane's branch ends at
-a request to that human instead of a hand-back to a lead.
-
 ### Liveness is progress, not presence
 
 A session that hangs, on a prompt no one will answer or on a hook that never returns, keeps its
@@ -147,17 +135,6 @@ hook that blocks on an otherwise allowed tool, which no permission setting sees.
 The failure is silent. A hung session and a busy one look the same to a presence check, and the
 hung one holds its work item for as long as the check believes it.
 
-#### What it gives up
-
-Each look costs a read per session, and a threshold set too short calls a session in a long,
-quiet step stalled. The retired supervisor used two thresholds for that reason, a shorter stall
-threshold and a longer reap threshold.
-
-#### When it does not apply
-
-A step that runs outside any agent session, such as a script under a timeout, has no transcript
-to read; its exit and its timeout say how it went.
-
 ### Interrupt on a signal, not on a timer
 
 A lead that looks at its sessions on a fixed cadence learns of a change up to one interval
@@ -177,16 +154,6 @@ than on its next scheduled poll.
 
 A signal only ever shortens the wait: when it fires, the reader learns at once, and when it
 does not, the timer still covers the gap.
-
-#### What it gives up
-
-A signal is one more thing to build and keep working, and one that silently stops firing reads
-as a quiet fleet until the backstop catches it.
-
-#### When it does not apply
-
-With one or two lanes, each hand-back is already the signal, and a wake mechanism adds nothing
-to it.
 
 ---
 
@@ -370,11 +337,6 @@ its reach is known by probing it, not by reading it.
 Each harness upgrade can change the composition rule, so a measurement dates, and the probe is
 repeated after each upgrade that matters.
 
-#### When it does not apply
-
-A session given no configuration of its own, running on the operator's settings as they stand,
-has nothing to compose; its reach is those settings.
-
 ### Authorize on the in-process argument, never on an ambient channel
 
 When one component authorizes another, such as one step telling a land step that a session is
@@ -408,11 +370,6 @@ re-measured for today's sessions.
 
 An ambient channel is writable by whoever shares the environment, so an authorization carried
 on one is as strong as the current harness's walls, and those walls move.
-
-#### What it gives up
-
-An argument ties the authorizer and the authorized step into one process or one call, which a
-design split across processes has to arrange; a file or a variable is easier to wire.
 
 #### When it does not apply
 
@@ -457,13 +414,15 @@ ambient merge measured above widened it, and its strength was the deny, not the 
 
 The supervisor is retired with the orchestrator. It polled cheap liveness signals on a slow
 cadence, sorted each session into a fixed set of states, handled the routine outcomes itself,
-and escalated the exceptions to the human. The operator looked at the fleet when it asked, not
-on a timer. Two refinements came out of confusion. A session paused for a decision was kept
-apart from one that had finished and was waiting for a human to merge, which was a success
-staged for review; folding the two together made the morning report misstate how the night
-went. And a session whose claim was gone with no merge and no handoff was escalated and not
-scored as a success, because treating that case as probably fine was how a silent failure got
-filed as a win.
+and escalated the exceptions to the human. It used two thresholds for a quiet session: a
+shorter stall threshold, past which it held the slot in case the session recovered, and a
+longer reap threshold, past which it recovered the session. The operator looked at the fleet
+when it asked, not on a timer. Two refinements came out of confusion. A session paused for a
+decision was kept apart from one that had finished and was waiting for a human to merge, which
+was a success staged for review; folding the two together made the morning report misstate how
+the night went. And a session whose claim was gone with no merge and no handoff was escalated
+and not scored as a success, because treating that case as probably fine was how a silent
+failure got filed as a win.
 
 A stuck session was recovered by reap-and-resume, not by taking it over in place. The
 supervisor held no claim of its own, which kept the owner of each item unambiguous, so it
@@ -507,12 +466,6 @@ That was the default to stop at a safe line: a session committed, wrote a handof
 rather than reaching the trunk, and only an explicit, separately proven authorization let it
 merge unattended. A merge to everyone's branch was the action whose reach was too large to take
 unwatched, so it was the one held back for a human.
-
-#### What it gives up
-
-This part is mostly a record of a retired system. A reader wanting a recipe for supervising
-sessions with no one watching gets the lessons and an account of the machinery, not a design
-tested beyond single digits.
 
 #### When it does not apply
 
