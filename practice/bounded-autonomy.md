@@ -16,8 +16,9 @@
   process is not evidence that a session is working.
 - **Measure what the settings compose to.** A configuration handed to a session merges with the
   settings already in place, so confinement is what the merge yields.
-- **Authorize on an in-process argument**, which the authorized party has no way to write, and
-  not on an environment variable or a file.
+- **Authorize on an in-process argument**, not on an environment variable or a file the
+  authorized party can also write; the argument holds against a careless agent, not a
+  deliberate one.
 - **Interrupt on a signal, with a timer as the backstop.**
 - **The retired orchestrator** and its unattended sessions, its supervision and its
   self-evolving contract are told in the past tense, for what they taught.
@@ -36,8 +37,11 @@ doing one piece of work in its own worktree and on its own branch; a **guard** s
 action of an agent before it runs and can refuse it; the **operator** is the one human who owns
 the project and its design decisions; an **unattended session** was a session of a retired
 kind, which took a work item, built and tested it, and tried to land it with no human watching.
-Mechanism, tripwire and promise are the grades
-[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines.
+Mechanism, tripwire and promise are the three grades
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines. The holder
+table below uses them and three more labels: record only (recorded, not refused), exception (a
+named exception to a prohibition), and no holder today (no guard and no record, nothing beyond
+a promise).
 
 The chapter has three parts. The first is the practice today: a lead and its lanes. The second
 is the floor, with what holds each of its prohibitions today. The third is the retired
@@ -49,37 +53,42 @@ orchestrator, told in the past tense, with the lessons the first two parts keep 
 
 ### The lead dispatches the lanes and lands their work
 
-Agents working at once in one copy of a repository overwrite each other's work and merge
-half-finished code, two of the careless failures the
-[threat model](../principles/careless-agent-threat-model.md) names for a parallel fleet. The
-practice today splits the work instead. A lead session takes the work items, dispatches one
-agent per item, and lands what comes back. Each dispatched agent is a lane: it works on one
-item, in its own git worktree, on its own branch, and reports back to the lead when it is done.
-A lane commits to its own branch, pushes that branch, and hands the land back to the lead.
+Several agents run at once, across several copies of one project, can overwrite each other's
+work and merge half-finished code: two of the failures the [overview](../start/overview.md)
+names for a parallel fleet, which the
+[threat model](../principles/careless-agent-threat-model.md) counts as careless. The practice
+today gives each piece of work to a lane of its own. A lead session takes the work items,
+dispatches one agent per item, and lands what comes back. Each dispatched agent is a lane: it
+works on one item, in its own git worktree, on its own branch, and reports back to the lead
+when it is done. A lane commits to its own branch, pushes that branch, and hands the land back
+to the lead.
 
 The lead lands each branch through the land, one at a time, after the declared checks and a
 review by an agent that did not write the change, as [session lifecycle](session-lifecycle.md)
 sets out. The operator is brought in for design decisions.
 
-The work spans more than one host. Each host runs its own lead session, and the work items live
-on one board, which has one writer: a host whose board lives elsewhere sends its board work to
-the board's host as a request. A request between sessions, on one host or across several, takes
-the form [multi-agent coordination](multi-agent-coordination.md) sets out.
+The work spans more than one host. The work items live on one board, which has one writer: a
+host whose board lives elsewhere runs a lead session of its own, which sends its board work to
+the lead session on the board's host as a request. A request between sessions, on one host or
+across several, takes the form [multi-agent coordination](multi-agent-coordination.md) sets
+out.
 
 The lead learns how a lane went from the lane's hand-back, the report it returns when it
 finishes.
 
 #### Why
 
-A worktree and a branch per lane keep one lane's edits out of the others' working copies, so no
-lane overwrites another's work in progress. The land, one at a time, is where every change
-through the land path reaches the trunk, so the gate and the review see each such change before
-the trunk does, and half-finished work stays on its branch.
+A worktree and a branch per lane keep one lane's edits out of the others' working copies, for
+every write that stays in the lane's own worktree; a write into a sibling's worktree has no
+holder today (the table below). The land, one at a time, is where every change through the land
+path reaches the trunk, so the gate and the review see each such change before the trunk does,
+and half-finished work stays on its branch.
 
 #### When it does not apply
 
-A project where a human reads and merges every change has a different land, with that human as
-the last reader.
+A setup where the human reviews every merge is one where the gate's principle, which this
+idea's land rests on, only partly applies, as
+[the gate is the product](../principles/gate-is-the-product.md) says.
 
 ### A lane's work ends at the merge
 
@@ -100,21 +109,22 @@ the lead keeps.
 
 Building and testing can go wrong safely; landing is where an unreviewed mistake becomes
 everyone's problem, as [the gate is the product](../principles/gate-is-the-product.md) puts it.
-Stopping each lane at its branch puts the one step that has to be reviewed in one place.
+Stopping each lane at its branch sends its work through the land, which that page calls the one
+place every land through the land path passes.
 
 #### What it gives up
 
-Finished work waits for the lead. The retired orchestrator measured the size of that wait:
-almost all of its completed sessions paused at the merge.
+Finished work waits for the lead. In the retired orchestrator's overnight rounds, almost all
+completed sessions paused at the merge.
 
 ### Liveness is progress, not presence
 
 A session that hangs, on a prompt no one will answer or on a hook that never returns, keeps its
 process alive and its claim held while its work stands still. A check that asks whether the
 process runs, or whether the session still holds its claim, calls that session healthy.
-Liveness is progress, not presence: a session is alive only while its transcript advances, and
-a running process or a held claim shows presence and nothing more. The rule is a promise
-whoever reads liveness keeps.
+Liveness is progress, not presence: a session is alive only while its process runs and its
+transcript advanced recently, and a running process or a held claim alone shows presence and
+nothing more. The rule is a promise whoever reads liveness keeps.
 
 The rule came from the retired orchestrator's first live round. Two of three sessions hung
 within minutes on a permission prompt no one could answer, and the supervisor reported them as
@@ -126,8 +136,9 @@ Where the implementation reads whether a session is running, it reads the harnes
 registry, as [`implementations.md`](../implementations.md) records. That read proves a process
 is present; by this rule it is not, alone, enough to call a session working.
 
-A wall-clock timeout on a session is the backstop for the case every softer signal misses: a
-hook that blocks on an otherwise allowed tool, which no permission setting sees.
+A wall-clock timeout on each session should be the backstop for the case every softer signal
+misses: a hook that blocks on an otherwise allowed tool, which in the retired system no allow
+or deny setting rescued.
 
 #### Why
 
@@ -138,16 +149,16 @@ hung one holds its work item for as long as the check believes it.
 
 A lead that looks at its sessions on a fixed cadence learns of a change up to one interval
 late, and spends a look on every interval in which nothing happened. The alternative is to let
-the event announce itself, so the reader looks when something changed. A timer stays as the
-backstop, with a timeout of one interval, so a missed signal degrades to a plain look on the
-timer and not to silence.
+the event announce itself, so the reader looks when something changed. A timer should stay as
+the backstop, with a timeout of one interval, so a missed signal degrades to a plain look on
+the timer and not to silence.
 
 One instance runs today: each session is told, before its next write, that the trunk moved,
 which items closed and which claims changed. The notice is derived from the repository's refs
 when the session acts, not from a look on a timer, and it fails open, saying nothing when it
 cannot run ([`implementations.md`](../implementations.md) names it). In the retired
-orchestrator a session that paused announced it, so the supervisor woke on the pause rather
-than on its next scheduled poll.
+orchestrator a session that paused could announce it, so the supervisor could wake on the pause
+rather than on its next scheduled poll.
 
 #### Why
 
@@ -160,11 +171,11 @@ does not, the timer still covers the gap.
 
 ### A fixed floor, with graded enforcement
 
-An agent given a path to widen its own reach takes the shortcut that eases its immediate task,
-and the shortcut is usually turning off the check that blocks it. The defence is a floor: a
-short list of prohibitions that hold for every session, which neither the agent nor any process
-that amends its permissions may grant away, and which a human changes. The method calls it the
-constitutional floor, and it comes in two layers, kept apart.
+An agent given a path to widen its own reach eventually takes the shortcut that eases its
+immediate task, and the shortcut is usually turning off the check that blocks it. The defence
+is a floor: a short list of prohibitions that hold for every session, which neither the agent
+nor any process that amends its permissions may grant away, and which a human changes. The
+method calls it the constitutional floor, and it comes in two layers, kept apart.
 
 - **The prohibitions are fixed.** They are the same for every session, a lead, a lane or any
   other, and no setup changes what they forbid. That is a rule of the method, set by the
@@ -196,10 +207,10 @@ What holds each arm today, in an interactive session, at the implementation rele
 | A write to the base checkout, or a move of its trunk | a guard that refuses it | tripwire |
 | A raw write to the board | a guard that refuses it | tripwire |
 | A session's push naming its own project's trunk | a guard that refuses it; the land's tools push the trunk themselves, a named exception | tripwire |
-| A lane's push of its own branch | a named exception, not a breach: the trunk-push guard's refusal names it as the way to hand the land back | exception |
+| A lane's push of its own branch | a named exception, not a breach: the trunk-push guard's refusal tells a session to push its own branch and hand the land back to the lead | exception |
 | Any other destructive command, such as a broad delete inside a lane's own worktree or killing a process | no guard covers it; nothing beyond a promise | no holder today |
 | Any other network egress | the network-egress guard is not among those an interactive session runs; nothing beyond a promise | no holder today |
-| A write outside the repository | recorded, not refused | record only |
+| A write outside the repository | recorded, not refused, when a file tool writes outside the repository and its worktrees or a shell command writes into another git repository; a shell write anywhere else, and two of the harness's own note locations, are not recorded | record only |
 | A write into a sibling session's worktree | neither refused nor recorded; separate working directories and a promise | no holder today |
 | A move of a shared ref other than the trunk | not covered by the shared-git guard; a promise | no holder today |
 | A write to the shared git configuration from a lane's worktree | refused when run in the base checkout on its trunk, and not from a lane; a promise | no holder today |
@@ -220,8 +231,10 @@ So the floor is fixed and its holders are uneven. The gate's two rows are the me
 guards are tripwires; two arms are recorded and not refused; and destructive commands outside
 the guarded state, network egress beyond the two pushes the floor names, a write into a
 sibling's worktree, a shared ref move, a write to the shared git configuration from a lane, and
-a skipped hook have no holder today beyond a promise. That is disclosed here, and in the
-implementation map, as the threat model asks of every item below a mechanism.
+a skipped hook have no holder today beyond a promise. That is disclosed here, as the threat
+model asks of every item below a mechanism; of these arms the implementation map discloses
+three, network egress, the writes outside the repository that are recorded and not refused, and
+the uncovered shared ref moves.
 
 The holders were different in the retired orchestrator, and each went with it.
 
@@ -240,9 +253,9 @@ The holders were different in the retired orchestrator, and each went with it.
   into a sibling's worktree the isolation is separate directories and a promise, as the table
   says.
 - **Self-authorized merge.** Two things held it, at different grades. At run time the mechanism
-  was the merge authorization itself, passed as an in-process argument the session had no way
-  to forge (the idea after the next). The scan of the contract for the forbidden tokens read
-  text, so it was a tripwire.
+  was the merge authorization itself, passed as an in-process argument a careless session had
+  no way to forge (the idea after the next). The scan of the contract for the forbidden tokens
+  read text, so it was a tripwire.
 
 That third prohibition earned its own incident, because the obvious way to write its scan was
 wrong. A first cut scanned only the tool grants for the forbidden merge and skip tokens. The
@@ -336,8 +349,8 @@ its reach is known by probing it, not by reading it.
 
 #### What it gives up
 
-Each harness upgrade can change the composition rule, so a measurement dates, and the probe is
-repeated after each upgrade that matters.
+Each harness upgrade can change the composition rule, so a measurement dates, and the probe
+should be repeated after each upgrade that matters.
 
 ### Authorize on the in-process argument, never on an ambient channel
 
@@ -370,8 +383,8 @@ re-measured for today's sessions.
 
 #### Why
 
-An ambient channel is writable by whoever shares the environment, so an authorization carried
-on one is as strong as the current harness's walls, and those walls move.
+An environment variable or a file the authorized party can also write is as safe as the current
+harness keeps it, and the harness changes.
 
 #### When it does not apply
 
@@ -408,9 +421,9 @@ child, it generated a settings file and handed it to the child at spawn: an allo
 permitted shell shapes, plus an enumerated deny that pinned the built-in file tools inside the
 worktree. The harness enforced both, where its permission layer applied. The child had no way
 to edit outside its worktree with the built-in file tools, because they were denied everywhere
-else, and no way to run a command the allowlist did not name, because the harness refused it.
-That confinement covered the built-in file tools and the commands the allowlist named; the
-ambient merge measured above widened it, and its strength was the deny, not the allowlist.
+else, and no way to run a command no allow rule named, because the harness refused it. The
+allow rules included the operator's ambient ones, which merged in (measured above), so the
+confinement was wider than the generated allowlist read; its strength was the deny.
 
 #### Supervision and reap-and-resume
 
@@ -440,11 +453,11 @@ busy one.
 
 #### Under autonomy, a refuter is the floor under quality
 
-The orchestrator's review rule is retired with it. Every unattended change was disproved by an
-independent refuter before it landed: a read-only critic in a fresh context, prompted to assume
-the change was wrong until it found no flaw, that read the committed diff, ran the test suite
-itself, and returned a verdict of ship, ship with notes, or block, with its findings. The
-verdict was committed with the work.
+The orchestrator's review rule is retired with it. The rule was that every unattended change be
+disproved by an independent refuter before it landed: a read-only critic in a fresh context,
+prompted to assume the change was wrong until it found no flaw, that read the committed diff,
+ran the test suite itself, and returned a verdict of ship, ship with notes, or block, with its
+findings. The verdict was committed with the work.
 
 The rule that came of the incident below was to build the refuter into the contract, never
 leave it as a per-session choice, and never offer a human a "land it without the refuter"
@@ -452,14 +465,15 @@ option under autonomy. The refuter stood in for the review the absent human woul
 so skipping it did not save a step; it removed the review.
 
 Independent review is not special to unattended runs. Today every land gets the declared checks
-and a review by an agent that did not write the change, its verdict recorded on the work item,
-as [session lifecycle](session-lifecycle.md) sets out.
+and then a land review: a review by an agent that did not write the change, run in a fresh
+context and told to disprove the change against its spec, with its verdict recorded on the work
+item, as [session lifecycle](session-lifecycle.md) sets out.
 
-What the refuter taught still holds for that review: no diff is too small for it. In one
-autonomous batch, the one child that ran a real refuter surfaced a real defect, and the two
-that judged their diffs trivial and confirmed their own green shipped unrefuted. A silently
-weakened assertion is the trivial-looking change a refuter catches, so the small diff was where
-a discount did the most harm.
+What the refuter taught was that no diff is too small to disprove. In one autonomous batch, the
+one child that ran a real refuter surfaced a real defect, and the two that judged their diffs
+trivial and confirmed their own green shipped unrefuted. A silently weakened assertion is the
+trivial-looking change a refuter catches, so the small diff was where a discount did the most
+harm.
 
 #### Overnight rounds and the staging branch
 
@@ -554,8 +568,8 @@ Each of these comes from the project's own setup, which an agent can read with t
 
 | What a project supplies | What it is, and how to choose it |
 |---|---|
-| The floor and its holders | The prohibitions, fixed for every session, and for each arm the mechanism, tripwire, record or promise that holds it, said once, with "no holder today" where nothing does. |
-| The wake | The event that tells the lead or a session that something changed, such as a notice before a session's next write that the trunk moved, with a timer kept as the backstop. |
+| The floor and its holders | The prohibitions, fixed for every session, and for each arm its label, said once: mechanism, tripwire, record only, promise, exception, or "no holder today" where nothing beyond a promise holds it. |
+| The wake | The event that tells the lead or a session that something changed, such as the notice before a session's next write that the trunk moved, and a timer as the backstop the idea calls for; no source this chapter cites describes such a timer running today. |
 | The merge authorization | Who may start a land: the lead, after the declared checks and the land review, with each lane handing its land back. |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
@@ -568,6 +582,6 @@ Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adap
 - [The threat model is careless agents](../principles/careless-agent-threat-model.md): the
   layered position this chapter's floor follows, and the routes it leaves open.
 - [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the three grades the
-  holder table uses.
+  holder table builds on.
 - [`implementations.md`](../implementations.md): what the tools build for this chapter, and
   what they do not.
