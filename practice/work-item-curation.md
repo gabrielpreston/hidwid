@@ -137,8 +137,8 @@ abstain on an uncertain scope.
 Abstaining routes the item back to a person. It produces no spec, closes nothing, and from
 outside looks exactly like not having done the work. It is still the correct output whenever
 the alternative is to manufacture a design, and treating it as a failure is how the procedure
-loses its value. An agent given a task always produces something, so the exit has to be named,
-legitimate and plainly free of penalty, or it is never taken.
+loses its value. An agent given a task with no named exit always produces something, so the
+exit has to be named, legitimate and plainly free of penalty, or it is never taken.
 
 ### Why it holds
 
@@ -245,8 +245,7 @@ In a project that keeps one, the floor is among the conditions for ready below.
 
 A test that still passes with its fix reverted was not testing the fix, as
 [measurement discipline](measurement-discipline.md) puts it. Reverting the fix and watching the
-test fail is the cheap proof that the test reaches the property, and writing the rows during
-refinement names the properties before the build can choose which ones it tests.
+test fail is the cheap proof that the test reaches the property.
 
 ### What it gives up
 
@@ -265,7 +264,8 @@ An item is ready only when every condition holds on the item as committed: an in
 within the spec's size limit, or a split into children; a review verdict recorded on the spec;
 the coverage pass run, or declined where the item's class allows; a declared write scope and
 goal kind; no open question reserved for the human; and, in a project that keeps one, a
-failure-case floor naming a test for each property that must refuse. The mark-ready step
+failure-case floor listing each property that must refuse, with its tests named by the time
+the item closes. The mark-ready step
 re-derives every condition and either moves the item to ready or refuses, naming what is
 missing, and its refusal is the answer, never a cue to force the step. A claim refuses any item
 that is not at ready, so no build starts on an unrefined item; both refusals are mechanisms.
