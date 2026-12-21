@@ -6,7 +6,7 @@
 
 **TL;DR**
 - **One file per item.** Its stage lives in the file's frontmatter, moves one way through a short ladder, and never moves the file between folders.
-- **The board first.** Items live best on a shared board with one writer; a project tree can hold them instead, at the cost of a stage that can differ between branches.
+- **The board first.** In practice items live on a shared board with one writer; a project tree can hold them instead, where a stage can differ between branches.
 - **A claim is an exclusive-create git ref**, so of two sessions racing for one item, exactly one wins, and a liveness probe tells a dead claimant from a live one.
 - **One relation orders work.** Only the hard dependency orders items; the soft link carries no direction, as a count of real links showed.
 - **Decomposition before ready.** A spec too large for one session is split into children before it can be marked ready, and that check is one condition among several.
@@ -36,8 +36,8 @@ sibling worktree reading its own checkout, which hands the same item out again. 
 below are the smallest set that answers all three while the backlog stays plain files a
 person can read, edit and diff.
 
-hidwid-tools is one implementation of this method, as one command-line tool. What it does
-for this chapter is mapped in [`implementations.md`](../implementations.md).
+hidwid-tools is one implementation of this method. What it does for this chapter is mapped in
+[`implementations.md`](../implementations.md).
 
 ## The item and its state
 
@@ -62,9 +62,9 @@ folders. The file moves once, at its close, into a terminal archive, and the arc
 deleted: it is the project's durable record of what was delivered and why. A stage moves
 through the tool, which runs the check for the current stage first, and the step to ready is
 the mark-ready step of [work-item refinement](work-item-curation.md), which re-derives every
-readiness condition. A stage edited by hand skips those checks, so no one edits a stage by
-hand. That rule is a promise; a guard that refuses raw writes to the items can back it as a
-tripwire against a careless edit.
+readiness condition and refuses on any failure. A stage edited by hand skips those checks, so
+no one edits a stage by hand. That rule is a promise; a guard that refuses raw writes to the
+items can back it as a tripwire against a careless edit.
 
 The ladder was reshaped more than once as real collisions surfaced, and it is what converged,
 not a design fixed up front. The frontmatter's schema changes too, so old files are read
@@ -79,22 +79,21 @@ around it. The spec section stays under every kind of close, so the archive stil
 was specified.
 
 Reviving a closed item is a real and recurring step, and it has a verb of its own. Anything
-kept on a closed item comes back when the item is revived. In the system this chapter draws
-on, the close keeps the record that the item's review ran and any override of the
-decomposition check it was granted, so a revived item would arrive looking reviewed and
-excused when it was neither. Reviving therefore clears those marks on both channels they live
-on: the frontmatter fields, and the committed review stanzas in the body, which the mark-ready
-step reads for presence and which the close was never designed to drop. A revived item lands
-at the first stage with no priority, since a deferred item carries a "not yet" verdict that a
-straight return to a claimable stage would ignore. The validator warns on a live item that
-still carries a terminal field, which catches a revival done by hand.
+kept on a closed item comes back when the item is revived. In the system this chapter draws on,
+as of 2026-12-20, the close keeps the record that the item's review ran and any override of the
+decomposition check it was granted, so a revived item would arrive looking reviewed and excused
+when it was neither. Reviving therefore clears those marks on both channels they live on: the
+frontmatter fields, and the committed review stanzas in the body, which the mark-ready step
+reads for presence and which the close was never designed to drop. A revived item lands at the
+first stage with no priority, since a deferred item carries a "not yet" verdict that a straight
+return to a claimable stage would ignore. The validator warns on a live item that still carries
+a terminal field, which catches a revival done by hand.
 
 ### Why it holds
 
-Two sessions creating two items touch two different files, so nothing conflicts. A stage kept
-in the file and changed in place leaves one place to read it and one diff to review. A short
-ladder with one claimable stage means an item that is not yet specified cannot be handed out
-as work.
+Two sessions creating two items touch two different files, so nothing conflicts. Every stage
+before ready is invisible to the picker, so an under-specified item cannot be handed out as
+work.
 
 ### When it does not apply
 
@@ -104,12 +103,11 @@ A solo, single-stream backlog gains little from the file-per-item shape over a f
 
 Items live in one of two homes.
 
-- **A shared board.** A separate repository on the host holds the items of every project
-  there, so no project tree carries them. An item's stage is one shared fact, the same from
-  every branch, and a newly filed item is visible to every session the moment it is filed. A
-  board has one writer: a host whose board lives on another host sends its board work there
-  as a request between sessions, the form [multi-agent coordination](multi-agent-coordination.md)
-  describes.
+- **A shared board.** A separate repository on the host holds the items of every project there,
+  so no project tree carries them. An item's stage is one shared fact, the same from every
+  branch, and a newly filed item reaches shared state the moment it is filed. A board has one
+  writer: a host whose board lives on another host sends its board work there as a request
+  between sessions, the form [multi-agent coordination](multi-agent-coordination.md) describes.
 - **The project tree.** The item files travel with the project's repository, in a backlog
   directory and a shipped directory. This home is simpler to start, and it brings two
   problems of its own, each answered below: a stage can differ between branches, and an item
@@ -121,9 +119,9 @@ In the project tree, a session that files a new item while working on something 
 not wait for its own branch to land. A newly filed item reaches the trunk on its own commit,
 under the merge-lock: it is committed alone, with no code beside it. The item stays on the
 session's branch as well, and when that branch lands git sees the same content and adds
-nothing twice. The route is for new work that is independent of the branch's code, and only
-when the merge-lock can be had within the session; otherwise the item rides the branch to its
-land.
+nothing twice. The route is for new work found during the session, not a refile of an
+existing item, that is independent of the branch's code, and only when the merge-lock can be
+had within the session; otherwise the item rides the branch to its land.
 
 In the project tree, too, the trunk is the one branch where an in-progress stage is always
 wrong: that stage belongs on a working branch, so on the trunk a merge carried it there by
@@ -132,10 +130,10 @@ validator flags it for cleanup.
 
 ### Why it holds
 
-A shared board removes the cross-branch problems instead of working around them: there is one
-stage to read, and a new item is not lost with an abandoned branch. Taking the merge-lock
-even for a one-file commit keeps the discipline the same for every trunk write, so no write
-skips the lock on the grounds that it was too small to need it.
+On a shared board the cross-branch problems do not arise: the stage is one shared fact, and a
+new item reaches shared state the moment it is filed. Taking the merge-lock even for a
+one-file commit keeps the discipline uniform, and is meant to avoid the race where a write
+skips the lock because it seemed too small to need it.
 
 ### What it gives up
 
@@ -164,29 +162,31 @@ filesystem.
 
 - **The session's id**, stamped into the claim's reflog when the claim is made, from a value
   the harness sets for each session. A claim made without one carries no stamp.
-- **A per-session heartbeat.** This signal belongs to the harness: the last write to the
+- **A per-session record the harness keeps.** One kind is a heartbeat: the last write to the
   harness's per-session transcript, which the harness rewrites on every message and tool
-  result, or the harness's own session registry. A project on another harness supplies
-  whatever per-session record it keeps, or falls back to claim absence alone and a manual
-  clear.
+  result. Another is the harness's own session registry, whose entry counts as live only
+  while the process it names still runs and was started when the entry says. A project on
+  another harness supplies whatever per-session record it keeps, or falls back to claim
+  absence alone and a manual clear.
 
 From those, the verdict is one of three:
 
 - **unknown**: the claim has no session stamp, and a person resolves it.
-- **dead**: the stamp is present and the heartbeat is gone, or older than a generous
-  threshold. 90 minutes is a sound default, long enough for a wait on human input or a
-  dispatch of several agents.
-- **live**: the stamp is present and the heartbeat is within the threshold.
+- **dead**: the stamp is present and the record shows the session gone: a heartbeat that is
+  missing or older than a generous threshold, or a registry entry whose process no longer
+  runs. For a heartbeat, 90 minutes is a sound default, long enough for a wait on human input
+  or a dispatch of several agents.
+- **live**: the stamp is present and the record shows the session running.
 
 Claim absence, not process liveness, is the main signal that work was abandoned. The probe is
 the recovery path for a claim that was never released because its session died first.
 
 ### Why it holds
 
-Git's create-only update is a compare-and-swap the object store already provides, so the
-exclusivity needs no new machinery. Keeping the owner out of the item file means two sessions
-never race on one file to say who owns it. And a heartbeat read from a record the harness
-already keeps is one no session has to remember to write.
+Git's create-only ref update is a compare-and-swap git already provides, so the exclusivity
+needs no lockfile and no daemon. Keeping the owner out of the item file removes the race in
+which two sessions both write "claimed" into it. And a record the harness already keeps, such
+as a transcript it rewrites on every message, is a heartbeat no session has to write.
 
 ### What it gives up
 
@@ -215,7 +215,8 @@ soft links in one mature backlog, 17 ran from parent to child, 21 from child to 
 (82%) neither way, with 12 pairs pointing at each other. A sweep that assumed a direction found
 21 "inversions" to fix, and every one was false. So when a child is split off an epic, two
 edges carry two facts: the child names its epic, and any order between items that have to
-land in sequence goes in a requires edge. The link never stands in for the order.
+land in sequence goes in a requires edge. The link never stands in for the order, a promise
+whoever writes the edges keeps.
 
 The validator keeps the graph whole. It refuses a required id that exists nowhere, a cycle
 among requires edges (a depth-first walk finds one), and a duplicate id, two files claiming
@@ -252,10 +253,10 @@ be checks instead of conventions someone forgets.
 
 ### Why it holds
 
-Naming one relation as the only ordering channel stops a reader from inferring an order from
-a link that was never meant to carry one. One eligibility function means the picker and the
-listing cannot disagree about what is workable. And a typed parent kind lets the one consumer
-that must never be surprised, the picker, refuse a parent by rule.
+Naming one relation as the only ordering channel is meant to stop a reader from inferring an
+order from a link that was never meant to carry one. One eligibility function means the picker
+and the listing cannot disagree about what is workable. And a typed parent kind lets the one
+consumer that must never be surprised, the picker, refuse a parent by rule.
 
 ### What it gives up
 
@@ -313,10 +314,10 @@ is handed out.
 
 ### Why it holds
 
-An item too large for one session, with nothing to check it, is found at the worst moment:
-after a branch exists. The check is mechanical, so it holds without anyone remembering it, and
-its refusal points at the one fix, a split. Enumerating a coverage-add item turns a surprise
-during the session into a budgeted list.
+An item that was really two, with nothing to check it, is found mid-session, after a branch
+exists, as [work-item refinement](work-item-curation.md) describes. When the check refuses,
+the fix is a split. Enumerating a coverage-add item turns a surprise during the session into a
+budgeted list.
 
 ## Release on pause and adopt
 
@@ -345,9 +346,8 @@ item paused rather than abandoned.
 
 ### Why it holds
 
-Everything a fresh session needs is in durable, shared places: the branch, the item and its
-handoff block. Nothing depends on the old worktree surviving, so a closed window or a crashed
-session costs nothing the commits did not already hold.
+The branch, the item and its handoff block are durable and shared, so a fresh session can
+resume from committed state without returning to the old worktree.
 
 ## Reading state, and the invariant suite
 
@@ -382,8 +382,7 @@ the whole state.
 ### Why it holds
 
 A parser that skips non-items does not mistake an example for a live item, and a read from
-every branch sees work this checkout has not merged. A suite that reports everything at
-once turns a repair into one pass, not one run per error.
+every local branch sees committed work this checkout has never seen.
 
 ## Ids are provenance, not identifiers
 
@@ -403,7 +402,7 @@ work was.
 
 The tracker churns: ids are superseded, renamed and merged, so a codebase that embedded them
 makes a reader look each one up before a name means anything. Names that describe intent read
-on their own, and the ids that explain why stay one search away.
+on their own, and an id in a comment or a commit stays a searchable link to the reason.
 
 ## What a project supplies
 
@@ -421,13 +420,13 @@ for that.
 | The resume section | The heading of the handoff block. The validator notes its absence on an in-progress item; the pause refuses an item that lacks it. |
 | The priority buckets | The few ordered values a priority may take, lowest first, and the one an item with no priority ranks at. |
 | The session id source | The value the harness sets for each session, which the claim's reflog stamp and the liveness probe read. |
-| The heartbeat source | The per-session record whose last write shows that a claim is live. It is tied to the harness, not a value to swap. |
+| The session record source | The per-session record that shows a claim is live, such as a transcript's last write or a session registry. It is tied to the harness, not a value to swap. |
 
 The claim namespace, `refs/claims/<id>`, needs no change. Whether the rest live as constants
 in the source or in one configuration object is an implementation choice, and one object pays
-only when the values vary between deployments. The heartbeat source is the one value that is
-not a simple swap: a project on a different harness supplies its own record, or falls back to
-claim absence alone.
+only when the values vary between deployments. The session record source is the one value
+that is not a simple swap: a project on a different harness supplies its own record, or falls
+back to claim absence alone.
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 

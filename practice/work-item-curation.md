@@ -12,7 +12,7 @@
 - **Reviews in order.** A hazard-class item gets a coverage pass first, then a disprove pass that sees how each coverage finding was settled; a light item gets the disprove pass alone.
 - **Attack four claim types by name**: set membership, capability, baseline and relational.
 - **Run the census before writing the mechanism**, since the census can refute the mechanism, not merely resize the work.
-- **A failure-case floor, where a project keeps one**, names a test for each property that has to refuse, and proves each test by reverting the fix.
+- **A failure-case floor, where a project keeps one**, lists each property that has to refuse, names its tests by the time the item closes, and proves each test by reverting the fix.
 
 **Read this when** a backlog holds a one-line idea, and the question is whether it is ready to
 be worked, by whom and at what size.
@@ -68,8 +68,8 @@ The steps:
    refiner works it at the same time. Is there a decision here, or a wish? Screen for
    duplicates, knowing what the screen matches: a search on title similarity has near-zero
    recall on duplicates that share a meaning but not the words, so a clean result is weak
-   evidence, not a clearance. Exit: abstain if the intent is thin or its question is
-   undecided.
+   evidence, not a clearance. Exit, and not optional: abstain if the intent is thin or its
+   question is undecided.
 2. **Research, scaled to the stakes.** The output is context for the spec, not a document.
 3. **Draft the spec within the decomposition check's limit.** Name the smallest design that
    meets the ask beside its strongest alternative, as
@@ -87,21 +87,23 @@ The steps:
    rather than guess.
 6. **Set the priority bucket.** A wrong bucket is cheap and gets re-ranked. An absent one is
    cheap too, since the item ranks at the default bucket. Choosing still beats defaulting, but
-   no readiness check rests on the field being present: a check that refuses an unchosen item
-   invites a value picked just to clear it.
+   a readiness check should not rest on the field being present: a check that refuses an
+   unchosen item invites a value picked just to clear it.
 7. **Write the failure-case floor**, in a project that keeps one (below).
-8. **Review, by class.** A hazard-class item, one whose change touches a gate, a guard, a
-   land path, a refusal, or anything that destroys data, gets a coverage pass first. Each of
-   its findings is settled before the disprove pass runs, so the disprove pass sees how each
-   one was settled; the two never run at the same time. A light item gets the disprove pass
-   alone. The disprove pass runs in a fresh context, told to disprove the spec, and it also
-   traces that the declared scope can deliver the spec: both halves of a split can read as
-   buildable while the consumer still cannot reach the producer. Each finding gets one
-   disposition on the item, as [review stances](review-stances.md) sets out. The closing
-   verdict is appended to the last review stanza; the opening verdict is never edited in
-   place, which would destroy the record. After a second review callback on the item, stop
-   and take the question to the operator, as
-   [size the ceremony to the change](../principles/size-the-ceremony.md) sets out.
+8. **Review, by class.** A hazard-class item gets a coverage pass first: one whose change
+   touches a gate, a guard, a grader, a land path or a refusal, writes or deletes outside the
+   repository, destroys data, or changes a refusal or other output a consumer's tool prints, or
+   whatever a project's own review rule names instead. Each of its findings is settled before
+   the disprove pass runs, so the disprove pass sees how each one was settled; the two never
+   run at the same time. A light item gets the disprove pass alone. The disprove pass runs in a
+   fresh context, told to disprove the spec, and it also traces that the declared scope can
+   deliver the spec: both halves of a split can read as buildable while the consumer still
+   cannot reach the producer. Each finding gets one disposition on the item, as
+   [review stances](review-stances.md) sets out. The closing verdict is appended to the last
+   review stanza; the opening verdict is never edited in place, which would destroy the
+   record. After a second review callback on the item, stop and take the question to the
+   operator, as [size the ceremony to the change](../principles/size-the-ceremony.md) sets
+   out.
 9. **Mark it ready, then release the hold.** Run the mark-ready step. If it refuses, that is
    the answer: fix what it names, or abstain, rather than force it.
 
@@ -109,8 +111,7 @@ The steps:
 
 Ending on a mechanical step means the procedure's last word is a check, not a claim. Storing
 nothing new leaves no state that can disagree with the board. Running the two reviews in order
-lets the disprove pass judge the spec as the coverage findings left it, not a version the
-first pass has since changed.
+lets the disprove pass see how each coverage finding was settled.
 
 ### What it gives up
 
@@ -151,18 +152,11 @@ critical.
 | **Baseline** | "this costs N now", "this covers M%" | Was N measured, or inherited? A number with no command behind it is a tell. |
 | **Relational** | "A depends on B", "A supersedes B" | Run the dependency reader. Edge meanings are routinely asserted in the direction that feels right and recorded in the opposite one. |
 
-### Why it holds
-
-A general instruction to be critical leaves the reviewer to find the shape of the error as well
-as the error. Each of the four types has a check that can be run, so naming the type turns a
-judgement into a step.
-
 ### What it gives up
 
-One honest caveat, measured: a directed fresh
-look found set-membership errors in every cell it probed without being handed this list. So the
-table is a cross-reference that makes an attack cheaper to start, not a guarantee that working
-it is enough.
+One honest caveat, measured: a directed fresh look found set-membership errors in every cell it
+probed without being handed this list. So the table is a cross-reference that makes an attack
+cheaper to start, not a guarantee that working it is enough.
 
 ## Run the census before writing the mechanism
 
@@ -191,9 +185,8 @@ newly broken".
 
 ### Why it holds
 
-Review grades a mechanism against itself, and the census grades it against the cases it is
-for. Run first, the census costs one command and can save the build; run last, it finds the
-mismatch after the work is done.
+The passes in the case above graded the mechanism's internal rigor, and no amount of internal
+rigor measures it against the population it exists to serve; the census does.
 
 ## The failure-case floor, for projects that keep one
 
@@ -223,21 +216,19 @@ An item is ready only when every condition holds on the item as committed: an in
 within the spec's size limit, or a split into children; a review verdict recorded on the spec;
 the coverage pass run, or declined where the item's class allows; a declared write scope and
 goal kind; no open question reserved for the human; and, in a project that keeps one, a
-failure-case floor listing each property that must refuse, with its tests named by the time
-the item closes. The mark-ready step
-re-derives every condition and either moves the item to ready or refuses, naming what is
-missing, and its refusal is the answer, never a cue to force the step. A claim refuses any item
-that is not at ready, so no build starts on an unrefined item; both refusals are mechanisms.
-Neither reads whether the verdict refuted the spec or how the item reached ready, so stopping
-on a refuting verdict, and reaching ready through the mark-ready step and no other way, are
-promises the refiner keeps.
+failure-case floor listing each property that must refuse, with its tests named by the time the
+item closes. The mark-ready step re-derives every condition and either moves the item to ready
+or refuses, naming what is missing, and its refusal is the answer, never a cue to force the
+step. A claim refuses any item that is not at ready, so no build starts on an unrefined item;
+both refusals are mechanisms. Neither reads whether the verdict refuted the spec or how the
+item reached ready, so stopping on a refuting verdict, and reaching ready through the
+mark-ready step and no other way, are promises the refiner keeps.
 
 ### Why it holds
 
-Each condition guards a failure this procedure exists to stop: an item too large for one
-session, a spec no one tried to disprove, a scope no one declared, a question for the operator
-still open. Checked by a machine on the committed item, they hold however tired the
-refiner is.
+The mark-ready step reads each condition from the item's committed record and refuses when
+one is missing, so neither a refiner nor a tired person at the end of a long session can talk
+past it.
 
 ### What it gives up
 
