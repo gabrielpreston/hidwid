@@ -446,10 +446,10 @@ the change was wrong until it found no flaw, that read the committed diff, ran t
 itself, and returned a verdict of ship, ship with notes, or block, with its findings. The
 verdict was committed with the work.
 
-The refuter was built into the contract, never left as a per-session choice, and a human was
-never offered a "land it without the refuter" option under autonomy. The refuter stood in for
-the review the absent human would have given, so skipping it did not save a step; it removed
-the review.
+The rule that came of the incident below was to build the refuter into the contract, never
+leave it as a per-session choice, and never offer a human a "land it without the refuter"
+option under autonomy. The refuter stood in for the review the absent human would have given,
+so skipping it did not save a step; it removed the review.
 
 Independent review is not special to unattended runs. Today every land gets the declared checks
 and a review by an agent that did not write the change, its verdict recorded on the work item,
@@ -470,7 +470,7 @@ grant itself. Documentation-only changes flowed to a staging branch on their own
 that touched real code or content completed to green and was staged as a branch for the human
 to merge.
 
-The operator made one choice at that line. Either every completed session was parked on the
+The operator had one choice at that line. Either every completed session was parked on the
 staging branch and the human reviewed the assembled batch before promoting it, or each session
 was promoted as it went green, which ran the full merge gate once per session and gave up the
 review of the assembled batch. Either way the supervisor, gated by the human, did the
@@ -508,9 +508,9 @@ least one refuter adjudicated each. The engine enforced an asymmetry.
 - **The floor was checked before the panel voted.** A floor-touching amendment was rejected
   before the vote, failing closed. That check read the amendment's text, so it was a tripwire:
   it caught the literal floor-touching amendment. The quorum evolved the contract within the
-  floor. The quorum could not rewrite the floor, which had no programmatic writer. An amendment
-  that granted what the floor forbade met this check first, and past it the loosening path
-  these bullets describe: the unanimous panel, the refuter's veto, staging until proven in
+  floor. The quorum could not rewrite the floor itself, which had no programmatic writer. An
+  amendment that granted what the floor forbade met this check first, and past it the loosening
+  path these bullets describe: the unanimous panel, the refuter's veto, staging until proven in
   anger, and the human's veto afterwards.
 - **Every amendment was recorded with its provenance**, and any of them could be vetoed or
   rolled back in one step. The human was told of a staged loosening, with the diff and the
