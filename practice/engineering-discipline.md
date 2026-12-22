@@ -11,14 +11,18 @@
 - One gate, a fixed and ordered set of checks every change passes before it lands through the
   land path, run when
   a session opens and before it closes. A rule that goes inert reports nothing, which reads
-  like a rule finding nothing.
+  like a rule finding nothing. A gate's false-block and bypass rates are measured before it
+  changes.
 - A local hook gives fast feedback; the layer a local bypass does not reach is a server-side
   run or the land step itself.
 - A project on more than one platform tests the parts a change touches on the second
   platform before each land.
 - Layered import boundaries held by a lint error, not by convention.
+- Every dependency beyond the standard library is an admission: one reviewed change that moves
+  the manifest, the lockfile, the vendored copy and an allowlist together.
 - Coverage floors, where a project keeps them, set just below current as a floor against
   regression.
+- A time-threshold test gets a margin or an injected clock.
 - Old stored records migrate forward and are never wiped; a census proves each step runs.
 - No single-tenant assumption in the data model (the swap contract).
 - The blast radius of widening a shared type is measured before the work is planned, and no
@@ -42,9 +46,10 @@ editing it turn over. Each discipline it covers ("write tests", "don't couple th
 "own the failures", "don't break old data") is a cultural habit until something enforces it.
 A discipline that survives as good intention alone is skipped sooner or later: under
 pressure, by a newcomer, or by an agent that never absorbed the culture, and the skip is
-silent until it costs something. The move is applied eight ways below. Seven encode the
+silent until it costs something. The move is applied ten ways below. Eight encode the
 discipline as a gate, a floor, a boundary or a census, so that violating it is a visible
-failure; one, the second-platform test, is a promise the lead keeps beside the gate.
+failure; two are promises kept beside the gate: the second-platform test, which the lead
+keeps, and the margin on a time-threshold test.
 
 A project supplies its own values, such as its layer set, its lint rules and its coverage
 tool; [What a project supplies](#what-a-project-supplies) near the end collects them. What
@@ -306,6 +311,13 @@ added beside the dev flag, not in place of it. And a local dev-server run cannot
 class of failure: the production-bundle path is the one that exercises it, so it runs before
 a change to a test-reachable affordance merges.
 
+### Measure the gate before changing it
+
+A gate's false-block and bypass rates are measured before the gate is changed. In the system
+this chapter draws on, a run of six gate fixes once shipped with neither rate measured. The
+measurement is a promise the author of the change keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+
 ### Why it holds
 
 The gate is the one place every land through the land path passes, so an invariant enforced
@@ -386,6 +398,16 @@ An upward or sideways import creates coupling that compounds. Once one exists th
 easier to justify, until the layers are a ball of mud. A lint error stops the first one, where
 a review convention relies on someone noticing it.
 
+## Every other dependency is an admission
+
+The standard library is the default, and every other dependency is an admission: one reviewed
+change that moves the manifest, the lockfile, the vendored copy and an allowlist together. In
+the implementation this chapter draws on, as of December 2026, a check step every land runs
+checks that the four move together, a mechanism as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it; the review of
+an admission is a promise the land review keeps. How the vendored code itself is treated is in
+[the threat model](../principles/careless-agent-threat-model.md).
+
 ## Coverage floors as regression floors
 
 Coverage floors are a choice a project makes where its stack has a coverage tool; what one
@@ -439,6 +461,13 @@ way records each gain.
 
 A presentation area better served by end-to-end or integration tests may be left out of the
 unit rollup, as above.
+
+## A time-threshold test gets a margin or an injected clock
+
+A test that compares a wall-clock time with a threshold gets a margin, or an injected clock it
+controls. When such a test is flaky and passes when run alone, the clock is suspected before
+the load. Both are promises the test's author keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
 
 ## Forward-migrate, never wipe
 
