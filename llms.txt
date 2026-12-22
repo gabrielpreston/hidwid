@@ -9,7 +9,7 @@ The files below are Markdown in this repository; links are relative to the repos
 - [README](README.md): what this is, who it is for, and a table of every chapter with when to read it.
 - [Overview](start/overview.md): the pitch, the nine big ideas, and the map of which chapter realizes which idea.
 - [A day in the life](start/day-in-the-life.md): one work item from filing to merge, told at three depths.
-- [When this fits](start/fit.md): the setup the method assumes, and where each assumption breaks.
+- [When this fits](start/fit.md): the setup the method assumes, where each assumption breaks, and where to begin.
 - [Glossary](start/glossary.md): the terms the chapters use.
 
 ## Principles
@@ -21,21 +21,21 @@ The files below are Markdown in this repository; links are relative to the repos
 
 ## Practice: one chapter per mechanism
 
-- [Session lifecycle](practice/session-lifecycle.md): one front door in, one gate out, pause and resume.
-- [Backlog system](practice/backlog-system.md): one file per work item, claims as git refs, the stage machine.
-- [Work-item refinement](practice/work-item-curation.md): the procedure that makes an item ready to be worked.
+- [Session lifecycle](practice/session-lifecycle.md): one front door in, one gate out, pause and resume, and the close order.
+- [Backlog system](practice/backlog-system.md): one file per work item, the board first, claims as git refs, the stage machine.
+- [Refining a work item](practice/work-item-curation.md): the procedure behind the mark-ready step, and why abstaining is a success.
 - [Worktree and git workflow](practice/worktree-git-workflow.md): parallel worktrees on one repository without collision.
-- [Multi-agent coordination](practice/multi-agent-coordination.md): when and how to spawn a team, and integrate its work.
-- [Bounded autonomy](practice/bounded-autonomy.md): running agents unattended behind a floor, and supervising a fleet.
-- [Directing craft](practice/directing-craft.md): the human craft of directing the fleet.
+- [Coordinating the agents a lead dispatches](practice/multi-agent-coordination.md): how a lead hands work to lanes and takes it back.
+- [Bounded autonomy](practice/bounded-autonomy.md): a lead, its lanes and a fixed floor, and what the retired unattended orchestrator taught.
+- [Directing craft](practice/directing-craft.md): the human craft of directing the agents.
 - [Engineering discipline](practice/engineering-discipline.md): the invariants the codebase enforces mechanically.
 - [Debugging discipline](practice/debugging-discipline.md): find the cause before changing anything.
-- [Measurement discipline](practice/measurement-discipline.md): verify before asserting, and distrust your own instrument.
+- [Measurement discipline](practice/measurement-discipline.md): verify before asserting, and distrust the project's own instrument.
 - [Review stances](practice/review-stances.md): name the stance before a review; concurrence is not refutation.
 - [Rule authoring](practice/rule-authoring.md): write rules that change behaviour.
-- [Perishable claims](practice/perishable-claims.md): date what you measured; re-dating is not re-verifying.
-- [Cost hygiene](practice/cost-hygiene.md): measure and attribute spend.
-- [Claude Code harness](practice/claude-code-harness.md): make a permission-aware harness pull its weight.
+- [Perishable claims](practice/perishable-claims.md): date what was measured; re-dating is not re-verifying.
+- [Cost hygiene](practice/cost-hygiene.md): measure and attribute spend, and budget the standing context.
+- [Working with the harness](practice/claude-code-harness.md): actions the matcher can read, refusals that stop, hooks that heal.
 
 ## Domains: applied to one kind of output
 
