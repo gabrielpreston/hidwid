@@ -45,9 +45,10 @@
 # HTML anchors are not anchors here; a heading's non-ASCII letters are dropped from its id (GitHub
 # keeps them; the method has none); a %-encoded link target is compared as written. The DASH arm
 # reads an indented (four-space) code block as prose; a fence whose closing line is indented
-# four spaces or more never closes, so the rest of its page is exempt; a lone or escaped
-# backtick hides a dash up to the next backtick; and an HTML entity for the dash, named or
-# numeric, renders as one and is not caught. En dashes and double hyphens are not read.
+# four spaces or more does not close there, so the page is exempt up to the next fence line;
+# an escaped or stray backtick pairs with the next backtick on its line, hiding a dash between
+# them; and an HTML entity for the dash, named or numeric, renders as one and is not caught. En
+# dashes and double hyphens are not read.
 #
 # The arms themselves are scripts/check.awk. No network. Tools: bash, find, sort and a POSIX awk
 # (mawk and gawk both run it; set AWK to choose one), plus mktemp, cp, mkdir and rm for
