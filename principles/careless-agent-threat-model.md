@@ -48,7 +48,7 @@ boundary the agent cannot reach as the same user, and these guards do not supply
 
 ## How it relates to the constitutional floor
 
-[Running a fleet of agents unattended](../practice/bounded-autonomy.md) sets a
+[Bounded autonomy: a lead, its lanes and a fixed floor](../practice/bounded-autonomy.md) sets a
 **constitutional floor**: prohibitions an unattended agent, and any process that amends its
 permissions, can never grant away. Read side by side, the two can look as if they conflict:
 that chapter's floor is a set of prohibitions nothing the agent can edit grants away, while

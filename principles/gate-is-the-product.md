@@ -75,7 +75,7 @@ check: the review that sits beside it is a promise, not a mechanism, and
 
 - [Mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit):
   the overview's idea of turning a discipline into a structure the build checks.
-- [Running a fleet of agents unattended](../practice/bounded-autonomy.md): its floor forbids
+- [Bounded autonomy: a lead, its lanes and a fixed floor](../practice/bounded-autonomy.md): its floor forbids
   any self-authorized path past the merge gate.
 - [Engineering discipline](../practice/engineering-discipline.md): what the gate
   usually runs, and in what order.
