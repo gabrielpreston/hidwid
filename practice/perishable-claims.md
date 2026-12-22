@@ -16,6 +16,7 @@
   visible.
 - Dated records are tagged as records when they are written: history is not an obligation,
   but it looks like one once it ages.
+- An agent's own notes carry claims too: what a note names is checked before anyone acts on it.
 - Unparseable markers should be reported and never gated on: a malformed comment must not
   block unrelated work.
 
@@ -130,6 +131,14 @@ moment it is committed, but it looks like a standing claim once it is a few vers
 the classification is applied at authoring time, by the person who knows which it is, and not
 inferred later by someone reading it cold.
 
+The notes an agent keeps between sessions carry claims too. A note that names a file, a
+function, a flag, a command or a verb is checked against the thing it names before anyone acts
+on it, and a note that claims the state of a work item or a commit counts as well. If the thing
+moved, the note is corrected in the same turn; if it is gone, the note is removed, or cut down
+to the lesson that survives without it. A note cites what it relies on, so the next reader can
+check it. All of this is a promise the agent keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+
 ### Why it holds
 
 History is not an obligation, but it looks like one once it ages, and the person writing a
@@ -149,6 +158,12 @@ When the scan puts a pinned claim in front of someone, there are two legitimate 
 Disclosure works as an incentive rather than a loophole because it is visible. A
 disclosed-stale marker reads, to the next reader, as an open question with a name on it. A
 silently re-dated one reads as verified.
+
+A re-measure of live harness behaviour runs in a scratch sandbox, so the probe touches no live
+work: a throwaway repository the harness trusts, every server the probe starts wrapped in a
+timeout, a cheap model under a spend cap, test sessions only against a test environment, and
+never a live session's id. This is a promise the agent running the probe keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 
 ### Re-dating is not re-verifying
 
