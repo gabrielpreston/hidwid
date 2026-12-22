@@ -286,6 +286,11 @@ the one place a calm, procedural operator goes terse and hard, and rightly: the 
 at a breach of the system's integrity, never at the agent, and it is followed at once by diagnosis,
 not blame.
 
+### Why it holds
+
+Every other failure has a downstream catch, and this one disables the catches, so it is the one
+failure a proportionate correction does not cover.
+
 ### Routine operations are the lead's; a denial is the director's
 
 Routine operations, such as lands, releases and session housekeeping, are the lead's, and it
@@ -294,11 +299,6 @@ brought in for. A permission denial is the director's, and the lead reports it w
 A block of commands for the director to run at a terminal is a last resort. All three are
 promises the lead keeps, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
 grades them.
-
-### Why it holds
-
-Every other failure has a downstream catch, and this one disables the catches, so it is the one
-failure a proportionate correction does not cover.
 
 ## Corrections stay calm; terseness is for silent, costly failures
 
