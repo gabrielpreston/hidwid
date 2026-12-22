@@ -2,12 +2,12 @@
 
 > **In one line.** The fixture's one chapter, with its first heading renamed.
 
-**TL;DR — the mechanisms**
+**TL;DR**
 - A part, then two parts with the same title.
 
 **Read this when** a control needs a chapter.
 
-**Big ideas:** [the pitch](../start/overview.md#the-pitch--in-short).
+**Big ideas:** [the pitch](../start/overview.md#the-pitch-in-short).
 
 ## The opening part
 
