@@ -139,6 +139,12 @@ declared scope; how many rounds a finding earns is the question
 land with a finding left open, a promise the lead keeps, and the per-finding record is what lets
 findings produced and findings adopted be counted apart.
 
+A fix that adds a capability, such as a field, a command or a status, goes to the operator, the
+human who owns the project's design decisions, with cutting it offered first. Each review
+result reported to the operator says how many findings hit text the lead added and how many
+hit text the brief or the operator decided. Both are promises the lead keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
+
 ### Why it holds
 
 Findings found and findings adopted are different numbers, and their ratio is the honest read on
@@ -174,6 +180,9 @@ Two rules are violated despite being written down:
 
 After a second callback on one work item the rounds stop, and the shared premise goes to the
 operator, as [size the ceremony to the change](../principles/size-the-ceremony.md) sets out.
+A reviewer of a change to the gate or a guard is briefed to read the change's stated promises
+against its list of tests, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+sets out.
 
 ### Why it holds
 

@@ -10,7 +10,7 @@
 - The land grades the exact commit with the checks the trunk declares, then fast-forwards
   the trunk to it or refuses.
 - Reaping removes dead worktrees behind data-loss guards, and the bulk sweep is a dedicated
-  tool's job.
+  tool's job. Destructive cleanup is dispatched first as a read-only inventory.
 - Automated merges skip the local commit hooks; the land's grading is out of their reach.
 
 **Read this when** several worktrees share one `.git` and must not collide.
@@ -293,6 +293,15 @@ A worktree is removed only when all four hold. Reaping checks each before it rem
   commits ahead, before it publishes and releases the lock; without this guard reaping could
   take a worktree mid-close. The lock is the authoritative sign that a land is under way.
 - **Not live, and past the grace window,** by the liveness check above.
+
+### Destructive cleanup starts as an inventory
+
+Cleanup that destroys, such as removing worktrees and deleting branches, is dispatched first
+as a read-only inventory: a lane that returns a verified table of what would go and the exact
+commands that would remove it. The removals run only after the operator has seen that plan,
+and a lane that runs with no one watching is never handed a way past a guard. All three are
+promises the lead keeps, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+grades them.
 
 ### What it gives up
 

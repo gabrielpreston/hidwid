@@ -6,11 +6,12 @@
 
 **TL;DR**
 - **Three judgements stay with the director**: the correctness call, the trust decision and the altitude call. The rest of the chapter is how each is exercised, not just named.
+- **Interview before acting.** The lead reads first, asks the director what nothing else can answer, a round at a time, and confirms the shared understanding before it acts.
 - **Fix the inbound register.** How the fleet reports to the director is decided before the fleet scales. A director drowning in jargon or in prose is in no position to supervise parallel work, so the report is scannable, plain, per item, with depth on request rather than by default.
 - **Set altitude by category, in both directions.** Lean on process, tooling and ceremony, where the work is deferred or filed rather than built; full rigor on invariants, safety gates, persistence, the authority of autonomy, and design. The category decides the altitude, not the mood.
 - **Grant trust as a dated status, not a completion checkbox.** A mechanism is built long before it is trusted, and it graduates only on a named, real-world trial. Until then the safe default holds, however finished the rest is.
 - **Run two registers at once.** Collaborator on ideas, gatekeeper at the commit boundary: warmth on the design, a hard fence at the trunk.
-- **Guard the one line agents do not cross**: an agent loosening its own constraints from an offhand cue. The correction is a stop and a diagnosis, never a tweak.
+- **Guard the one line agents do not cross**: an agent loosening its own constraints from an offhand cue. The correction is a stop and a diagnosis, never a tweak. Routine operations are the lead's, and a permission denial is the director's.
 
 **Read this when** the safety machinery is working and the fleet is running, and the bottleneck
 has quietly moved from *"is this safe?"* to *"can this still be directed?"*: the work is landing,
@@ -76,6 +77,22 @@ get one.
 The split assumes a single human director holding the three calls. On a team they are spread
 across people, and the register and trust protocols become a shared contract to negotiate, not one
 person's calibration; most of the register and the two registers change shape.
+
+## The interview: ask the director what nothing else can answer
+
+The lead interviews the director in four steps.
+
+1. **Read first.** The lead reads the work item and whatever the question touches, and asks
+   only what the repository or a command cannot answer.
+2. **Model the open decisions as a tree.** A decision that depends on another's answer sits
+   below it.
+3. **Ask in rounds.** Each round asks the whole frontier: every open decision whose parent
+   decisions are answered.
+4. **Stop when the frontier is empty.** The lead restates the shared understanding and waits
+   for the director to confirm it before acting.
+
+The procedure is a promise the lead keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 
 ## Fix the inbound register before the fleet scales
 
@@ -273,6 +290,15 @@ not blame.
 
 Every other failure has a downstream catch, and this one disables the catches, so it is the one
 failure a proportionate correction does not cover.
+
+### Routine operations are the lead's; a denial is the director's
+
+Routine operations, such as lands, releases and session housekeeping, are the lead's, and it
+runs them without asking; [bounded autonomy](bounded-autonomy.md) says what the director is
+brought in for. A permission denial is the director's, and the lead reports it word for word.
+A block of commands for the director to run at a terminal is a last resort. All three are
+promises the lead keeps, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+grades them.
 
 ## Corrections stay calm; terseness is for silent, costly failures
 

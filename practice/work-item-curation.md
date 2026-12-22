@@ -11,7 +11,8 @@
 - **Abstain toward the human.** Every judgement step has an exit, and on doubt the exit is the default.
 - **Reviews in order.** A hazard-class item gets a coverage pass first, then a disprove pass that sees how each coverage finding was settled; a light item gets the disprove pass alone.
 - **Attack four claim types by name**: set membership, capability, baseline and relational.
-- **Run the census before writing the mechanism**, since the census can refute the mechanism, not merely resize the work.
+- **Re-read the premises when the trunk has moved** since the item was refined.
+- **Run the census before writing the mechanism**, since the census can refute the mechanism, not merely resize the work. A feature request's first dispatch is a read-only measurement too.
 - **A failure-case floor, where a project keeps one**, lists each property that has to refuse, names its tests by the time the item closes, and proves each test by reverting the fix.
 
 **Read this when** a backlog holds a one-line idea, and the question is whether it is ready to
@@ -158,6 +159,14 @@ One honest caveat, measured: a directed fresh look found set-membership errors i
 probed without being handed this list. So the table is a cross-reference that makes an attack
 cheaper to start, not a guarantee that working it is enough.
 
+## Re-read the premises when the trunk has moved
+
+When changes that bear on an item have landed on the trunk since it was refined, a note on the
+item re-reads the premises of its intent against the trunk. In the implementation this chapter
+draws on, a check warns when such changes have landed and the item has no such note, a tripwire
+as [promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it; the re-read
+itself is a promise.
+
 ## Run the census before writing the mechanism
 
 This is the costliest failure the procedure prevents, and the one most likely to slip through
@@ -182,6 +191,14 @@ mechanism relieves none of its own population, the spec is rewritten rather than
 it was marked ready. An acceptance criterion of set containment, the new set of hits a subset
 of the old, beats a count of hits, which cannot tell "five cleared" from "six cleared and one
 newly broken".
+
+A feature request starts the same way. The first dispatch for one is read-only: it measures
+the live data the feature acts on, checks the rulings (the operator's recorded decisions) the
+feature may contradict, and confirms what pain the request is about. A rename or a docs edit
+skips it, and how much review follows the design is the question
+[size the ceremony to the change](../principles/size-the-ceremony.md) answers. The first
+dispatch is a promise the agent that dispatches it keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 
 ### Why it holds
 

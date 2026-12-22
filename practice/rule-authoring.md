@@ -11,6 +11,9 @@
   failure (a positive recipe fits); a prohibition backfires on a shaping failure.
 - Hardening: a correct rule that still gets skipped earns a table of its excuses against reality,
   kept for the rules skipped in fact.
+- Clash: two rules found to clash go to the operator before either is acted on.
+- Retiring: a legacy tool gets a written verdict, and its lesson is written down, before it is
+  deleted.
 - Shape: a rule is written as the rule and why it exists, with its dated incident.
 - The thread: a standing rule costs a re-read every turn, so each step makes that cost buy
   something real.
@@ -60,8 +63,8 @@ each the inverse of a section below.
    inert. The defence is hardening.
 
 The order is a rule's lifecycle: decide whether to write it, choose its form, and harden it only if
-it later proves skippable. The fourth section, the shape a rule is written in, carries the first
-three onto the page.
+it later proves skippable. The last of the four, the shape a rule is written in, carries the
+first three onto the page.
 
 ## Evidence: name the failure, do not assert the rule
 
@@ -192,6 +195,15 @@ prohibition because it was the faster sentence to write.
 A prohibition is enough where the right move is known and the failure is leaving it out; where no
 single right output exists, a description of the right one is what moves the behaviour.
 
+## A clash between two rules is raised at once
+
+When two rules, or two rulings (decisions the operator, the human who owns the project, has
+recorded), are found to clash, the clash is raised the moment it is noticed, before either is
+acted on. The operator overrules one, narrows one to a stated scope, or lets both stand, and
+either text is edited only after that answer. Neither is picked silently. All of this is a
+promise the agent that finds the clash keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+
 ## Hardening: harden the rule the excuse skips
 
 The third failure is the subtlest: a rule that is evidenced and correctly formed and still gets
@@ -235,6 +247,15 @@ and it dilutes the signal: the table is meant to say "this one does get skipped"
 table by the same discipline that earned its existence, evidence, and here the evidence is
 necessarily retrospective: a second real violation, which, unlike the evidence gate's failure,
 cannot be simulated ahead of time.
+
+## Before a legacy tool is deleted, its lesson is written down
+
+Before a legacy tool is deleted, it gets one written verdict: offer it (keep it as it is,
+opt-in), generalise it (strip its project-specific part, then offer it), or lesson (write the
+lesson down, after which the code can go). That nothing live calls a tool does not make it
+deletable; the test is whether it encodes a reusable lesson. This is a promise the agent doing
+the deletion keeps, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+grades it.
 
 ## The shape a rule is written in
 

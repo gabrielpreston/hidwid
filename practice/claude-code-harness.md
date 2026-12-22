@@ -8,13 +8,18 @@
 - One command per permission match: each action is one command, so a pre-approved action runs
   without a prompt.
 - A guard screens one action and can refuse it. A refusal is a stop: the agent follows its
-  remedy or reports it, and does not retry it through a wrapper or another spelling.
+  remedy or reports it, and does not retry it through a wrapper or another spelling. A tool
+  that falls short gets a work item, not a workaround.
 - Match the tool to the job: the structured editor for targeted edits, a batch substitution for
-  unique mechanical sweeps over source files, symbol navigation for "who uses this".
+  unique mechanical sweeps over source files, symbol navigation for "who uses this". No tool is
+  fetched and run on the fly on a build or test path.
+- One managed config pins every tool, and a toolchain pin is a check that refuses a mismatch.
 - Hook installation repairs itself on a single-actor step, and only warns where a repair would
   race.
 - One validator, two callers: the local hook, and the land's run of the checks, which should
   honour no bypass.
+- A signal no one reads gets a caller, and a hook's findings go in the channel the harness
+  delivers.
 - A periodic sweep mines the harness's telemetry for friction, and nominates stale context for a
   human to cut.
 - An external library's worthwhile disciplines are vendored in the project's own form; a frame
@@ -137,6 +142,20 @@ tools themselves, so under a broken release whose guards cannot run, every guard
 session's calls. Apart from that, the tripwire that stops a review loop, a guard against waste,
 lets the call through when it cannot read the board.
 
+### A tool that falls short gets a work item, not a workaround
+
+When a tool does not give enough, or does not cover a flow, the gap is filed as a work item for
+the missing feature and not routed around with a raw command. Each raw route is one more
+spelling a guard must protect. This is a promise the agent keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+
+### The recovery from a broken release sits outside the guards
+
+Since a broken release can block every call, as above, its recovery is written down ahead of
+time as steps run from a plain terminal, where no guard runs, and a session whose calls are all
+blocked gives the human those steps. This is a promise the agent keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
+
 ### Why it holds
 
 A guard that reads command text refuses the literal and accidental case and can be defeated
@@ -179,6 +198,12 @@ The override covers sweeps over source files. Work items stay with the structure
 implementation this chapter draws on, the step that edits a work item names the editor tool and
 bars `sed -i`, a promise that step states.
 
+A tool is never fetched and run on the fly on a build or test path. A tool the project already
+has as a development dependency runs through the project's script or its locally installed
+binary, never through a command that fetches a package of that name, and a tool that has to be
+fetched is pinned to an exact version. Both are promises the agent keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
+
 ### Navigate by the symbol graph before searching text
 
 A bulk rename starts with a navigation question, "who uses `X`?", and a text search is the wrong
@@ -204,6 +229,18 @@ to anchor: import paths, version strings, magic numbers.
 The harness's default is tuned for the targeted edit, and a project rule overrides it for the case
 it was not tuned for. A batch substitution without a uniqueness check is safe only because the gate
 runs after it.
+
+## One managed config pins every tool
+
+Every tool, the agent's own command-line program included, is pinned in one managed config.
+One command bumps a pin and records the change, and a fresh machine comes up from one apply of
+that config. A toolchain pin is a check that refuses a mismatch, because a floor line is
+silently overridden. In the implementation this chapter draws on, as of December 2026, the
+module file's toolchain line is such a floor, which a newer local toolchain silently replaces
+under the automatic toolchain setting, so a build step refuses any toolchain other than the
+pinned one. The refusing check is a
+mechanism and the rest is a promise, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
 
 ## Self-repairing hook installation
 
@@ -294,6 +331,15 @@ passes.
 
 One source for both callers keeps the local check and the land's check from drifting apart, and an
 explicit signal lets automation skip the local hooks without opening a route past the land path.
+
+## A signal no one reads gets a caller
+
+An unread signal is fixed by giving it a caller, not another reader. Over a log that new
+entries are appended to, a report fires on a cursor of state change, never on a threshold,
+which raises the same banner forever. A hook that prints findings on standard output and exits 1 reaches
+nobody, so a hook emits its findings with exit 0, in the channel the harness delivers to the
+agent. Each is a promise the hook's author keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 
 ## The periodic hygiene sweep
 
