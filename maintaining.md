@@ -47,9 +47,7 @@ Run it before a push; it needs no network.
 Every chapter (each page under `practice/` or `domains/`, the persona guide and template
 included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
-(the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest. One
-variation is deliberate: [directing craft](practice/directing-craft.md) heads its
-block "TL;DR — the craft", because it covers human craft rather than mechanisms.
+(the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small
 tree broken in one way, and the exact output the check must print for it. An arm that has
@@ -62,14 +60,16 @@ check on every push to `main`.
 
 ## When a chapter changes
 
-The check reads none of these, so the change's author keeps them. When a chapter's *What you
-supply* section changes, its paragraph in [`adapting.md`](adapting.md) changes with it; the
+The check reads none of these, so the change's author keeps them. When a chapter's "What a
+project supplies" section changes (directing craft's is "What a setup supplies"), its
+paragraph in [`adapting.md`](adapting.md) changes with it; the
 persona template's angle placeholders are prompts for its author, not decisions an adopter
 makes, and are left out of `adapting.md` on purpose. When a file is added, removed or retitled,
 the README's navigation table changes with it. When a chapter's body changes, the layers above
 it are re-read: its TL;DR block, the overview's paragraph for any big idea it touches and the
 overview's map table, and the beat table in [`start/day-in-the-life.md`](start/day-in-the-life.md).
-Ideas 8 and 9 are absent from that beat table on purpose: the day it follows has a human present.
+Ideas 8 and 9 are not beats in that table: the floor holds under every session rather than
+being one step of the day, and the day it follows has no lead dispatching lanes.
 
 ## How the text is written
 
@@ -80,7 +80,8 @@ as they are rewritten.
 
 Every page is impersonal except [the overview's pitch](start/overview.md#the-pitch), which
 is the author speaking. The four pages in `principles/` are the model, and each chapter
-follows their shape: the idea, why it holds, what it gives up, and when it does not apply.
+follows their shape: the idea and why it holds, then what it gives up and when it does not
+apply, each where a source states it, so an idea may carry neither.
 
 - **Person.** No "I" or "we" outside the pitch, and "you" only in the pitch or inside a
   quoted prompt.
