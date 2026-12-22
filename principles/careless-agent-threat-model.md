@@ -58,9 +58,11 @@ them in layers: a fixed floor, with graded enforcement.
 - **The floor is fixed.** What an agent must never do is absolute, on this page as on that
   one, and it holds for every agent session, headless or supervised. The threat model
   changes what each prohibition is enforced by, never what is prohibited.
-- **Enforcement is graded.** Each floor item is held by a mechanism where one is cheap, such
-  as the harness's permission scope or worktree isolation (that chapter's own guarantee
-  behind its matcher), and by a tripwire otherwise. The grades are the ones in
+- **Enforcement is graded.** That chapter says, arm by arm, what holds each floor item today:
+  a mechanism, a tripwire, a record, a named exception, or no holder today beyond a promise.
+  Its first item forbids destruction past the session's own worktree and any network write
+  beyond the two named pushes; network reads are allowed. A network write beyond those two
+  pushes has no holder in an interactive session today. The grades are the ones in
   [promises versus mechanisms](promises-and-mechanisms.md).
 - **Every item below a mechanism is disclosed.** The known-limits list names it, and names
   what compensates for the gap where something does: a disclosed substitute for a missing
