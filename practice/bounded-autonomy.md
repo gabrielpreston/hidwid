@@ -22,7 +22,8 @@
   deliberate one.
 - **Interrupt on a signal, with a timer as the backstop.**
 - **The retired orchestrator** and its unattended sessions, its supervision and its
-  self-evolving contract are told in the past tense, for what they taught.
+  self-evolving contract are told in the past tense, for what they taught. One lesson still
+  holds: a loop that runs unwatched is built only from calls that need no human's answer.
 
 **Read this when** a lead session is about to dispatch agents into lanes, when deciding what
 holds each thing an agent is forbidden to do, or when reading what the retired unattended
@@ -564,6 +565,14 @@ contract, and a staging path on every loosening, and its evidence was one tighte
 #### When it does not apply
 
 With no contract for an agent to amend, as in today's practice, the loop has nothing to tune.
+
+### A lesson that still holds: exercise a loop's calls first
+
+One lesson from this part still holds, for any loop that runs with no human watching. Before
+such a loop runs, every call it makes to another session is exercised while a human is present
+to answer a prompt, and the loop is built only from calls that need no answer. This is a
+promise the lead keeps, as [promises versus mechanisms](../principles/promises-and-mechanisms.md)
+grades it.
 
 ---
 
