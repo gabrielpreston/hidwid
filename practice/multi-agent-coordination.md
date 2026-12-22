@@ -227,13 +227,11 @@ A research or redesign brief states the goal and the invariants that truly hold,
 The current setup goes in as an input to re-check, never as a wall the research works inside,
 and the brief names the parts of it that are candidates for change.
 
-Four habits keep a brief from costing a lane a round. Lanes dispatched from one session can
-share one scratch directory, so each lane is given a subdirectory of its own. The brief names
-the actual lead for the lane to message, so a question sent mid-run reaches it. A choice the
-lead can predict the lane will meet is approved in the brief, so the lane does not stop to ask
-it. And the lane reads
-the whole work item, not a view that leaves parts of it out. These, and the research brief's
-scope, are promises the lead keeps, as
+Four habits go into a brief. Lanes dispatched from one session can share one scratch
+directory, so each lane is given a subdirectory of its own. The brief names the actual lead
+for the lane to message. A choice the lead can predict the lane will meet is approved in the
+brief. And the lane reads the whole work item, not a view that leaves parts of it out. These,
+and the research brief's scope, are promises the lead keeps, as
 [promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
 
 ### Why it holds
