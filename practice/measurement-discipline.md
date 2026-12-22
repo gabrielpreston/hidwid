@@ -1,261 +1,292 @@
-# Measurement discipline: reach for the tool on stakes, and distrust your own instrument
+# Measurement discipline: reach for the tool on stakes, and distrust the instrument
 
-> **In one line.** Two failures wearing one set of clothes — answering from memory
-> when a lookup was available, and believing a number your own instrument produced —
-> and the observable triggers that catch each before it reaches a decision.
+> **In one line.** Two failures with one outcome, answering from memory when a lookup was
+> available and believing a number an instrument of the project's own produced, and the
+> observable triggers that catch each before it reaches a decision.
 
-**TL;DR — the mechanisms**
-- The verification trigger is the **category of the claim**, never how certain you feel — under-reach is the failure, and confidence is not a signal.
-- A number with no command behind it is a tell; so is a claim about a category backed by one example.
-- Running the command is necessary, not sufficient: a coverage statistic that counts **candidates** rather than **successes** reports health while the thing it measures is dead.
-- Every probe carries a **known-positive control**, and the control gets revert-probed too — a control can be vacuous because an earlier stage already excluded its input.
-- A **net** figure hides two opposite moves; split it on the axis the thing actually varies before you claim it.
-- State the claim at the strength the source supports: a tool that ran earns *"the docs show X,"* never *"confirmed."*
+**TL;DR**
+- The trigger for verifying is the category of the claim, not how certain it feels:
+  under-reach is the failure, and confidence is not a signal.
+- A number with no command behind it is a tell; so is a claim about a category backed by one
+  example.
+- Running the command is necessary and not sufficient: a coverage figure that counts
+  candidates rather than successes reports health while the thing it measures is dead.
+- Every probe carries a known-positive control, and the control is revert-probed too, since a
+  control can be vacuous because an earlier stage already excluded its input.
+- A net figure hides two opposite moves; split it on the axis the thing varies on before
+  claiming it.
+- State the claim at the strength the source supports: a tool that ran earns "the docs show
+  X", not "confirmed".
 
-**Read this when** you are about to assert a fact that will steer a decision, or about
-to quote a rate, coverage figure or benchmark your own tooling produced.
+**Read this when** about to assert a fact that will steer a decision, or to quote a rate,
+coverage figure or benchmark the project's own tooling produced.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [mechanical enforcement over habit](../start/overview.md#5-mechanical-enforcement-over-habit)
-**Depends on:** [debugging discipline](debugging-discipline.md) (the same refusal to act before the cause is named) · [engineering discipline](engineering-discipline.md) (silent-pass blind spots — the gate that goes green while measuring nothing)
+**Depends on:** [debugging discipline](debugging-discipline.md) (the same refusal to act before the cause is named) · [engineering discipline](engineering-discipline.md) (silent-pass blind spots, the gate that goes green while measuring nothing)
 
 ---
 
-Two distinct defects converge on the same outcome: a confident, well-formed, wrong
-number reaching a decision that cannot easily be walked back. The first is **under-reach**
-— answering from memory when a lookup was available and would have caught a stale answer.
-The second is **instrument trust** — running the command, getting a number, and never
-asking what the number's denominator was.
+Terms used here: the **gate**, or merge gate, is the set of checks a change has to pass to
+land, declared once and read from the trunk; to **land** a change is to bring it onto the
+shared trunk; the **operator** is the one human who owns the project and its design decisions.
+An instrument, here, is any script, query or check that produces a number a decision rests on.
+
+Two distinct defects converge on one outcome: a confident, well-formed, wrong number reaching a
+decision that cannot easily be walked back. The first is under-reach, answering from memory
+when a lookup was available and would have caught a stale answer. The second is instrument
+trust, running the command, getting a number, and never asking what the number's denominator
+was.
 
 They feel nothing alike from the inside. The first produces no sensation at all: memory
-supplies a fluent answer, so no uncertainty fires, so nothing triggers the lookup. The
-second produces the *opposite* sensation — you ran the command, so the verification step
-feels discharged. Both ship.
+supplies a fluent answer, so no uncertainty fires, so nothing triggers the lookup. The second
+produces the opposite sensation: the command ran, so the verification step feels done. Both
+ship.
 
-This chapter introduces almost no project nouns. It asks you for the gate (your validate
-step) and a doc tool (whatever authoritative lookup your environment provides for
-library and API questions — a documentation MCP server, a vendored doc snapshot, or the
-vendor's own site). Where your project has a domain-specific verification checklist,
-treat this as the general discipline behind it.
-
----
+The chapter asks a project for two values: the gate, and a doc tool, whatever authoritative
+lookup the environment provides for library and API questions (a documentation server, a
+vendored snapshot of the docs, or the vendor's own site). Where a project has a verification
+checklist for its own domain, this chapter is the general discipline behind it.
 
 ## Why this shape
 
-A capable model is a fluency engine. Asked a version-specific question it has seen a
-thousand near-variants of, it produces an answer with exactly the cadence of a correct
-one — and the cadence is what you are unconsciously grading. That is the whole problem
-in one sentence: **the signal you would naturally use to decide whether to check is
-generated by the same process that produces the error.**
+A capable model is a fluency engine. Asked a version-specific question it has seen a thousand
+near-variants of, it produces an answer with the cadence of a correct one, and the cadence is
+what a reader grades without noticing. That is the whole problem in one sentence: the signal a
+reader would use to decide whether to check is generated by the same process that produces the
+error.
 
-So a rule shaped as *"verify when you are unsure"* cannot work. It routes the decision
-through a feeling that is systematically absent in precisely the cases that matter. On
-well-trodden setup tasks you will never feel unsure; that is exactly when this bites.
+So a rule shaped as "verify when unsure" does not work. It routes the decision through a
+feeling that is systematically absent in the cases that matter, and on well-trodden setup
+tasks the feeling of being unsure never comes.
 
-The repair is to key the trigger on something **observable from outside**: what *kind of
-claim* is about to leave your mouth. You can inspect that. You cannot inspect your own
-calibration.
+The repair is to key the trigger on something observable from outside: what kind of claim is
+about to be made. That can be inspected. A model's own calibration cannot.
 
-The second half of the chapter exists because the first half, applied alone, produces a
-new failure: the person who dutifully runs a command and then treats its output as
-settled. An instrument is a piece of software with its own bugs, and the specific bug it
-is most prone to — reporting coverage over the set it *attempted* rather than the set it
-*completed* — is invisible by construction, because a number comes out either way.
+The second half of the chapter exists because the first half, applied alone, produces a new
+failure: dutifully running a command and then treating its output as settled. An instrument is
+software with its own bugs, and the bug it is most prone to, reporting coverage over the set it
+attempted rather than the set it completed, is invisible by construction, because a number
+comes out either way.
 
----
+The evidence for keying on the category came from roughly 800 recorded sessions. Every genuine
+correction about tool use reduced to one shape: the operator redirected the agent toward tools
+it already had, after it answered from memory. The agent knew the right rule and stated it
+perfectly after the correction ("for an outward, system-modifying action, verify against
+current docs, not memory"), but applied it after the error rather than before. The judgement
+was present; it arrived downstream of the error. The instrument half has a crueller form of
+the same asymmetry: nobody corrects anyone, because the instrument keeps printing numbers and
+the gate keeps passing. So the denominator question, what is in the bottom of the fraction and
+whether it completed, has to be asked when the number is authored, by the person who wants it
+to be true.
 
-## Part 1 — The verification trigger
+## The trigger is the category of the claim
 
-### The categories that mandate a lookup
+Before any of these is asserted, reaching for the tool is mandatory, however certain the claim
+feels.
 
-Before you emit any of these, the tool reach is mandatory, felt-certainty
-notwithstanding:
-
-1. **A system-modifying command against a system you don't control or can't cheaply
-   reverse.** Package installs, service configuration, network daemons, cloud CLI
-   mutations — anything outward-facing.
-2. **A version-, syntax-, or flag-specific external command**, where the API drifts
-   across releases. CLI flags, URLs tied to a distribution or release, config keys.
-3. **A library, framework or API claim** — names, signatures, configuration, migration
-   steps. Use the doc tool *even when you think you know*.
-4. **A freshness-sensitive fact** — pricing, limits, "the current default," "the latest
-   version," anything dated.
-5. **A cost or performance number you are about to design a gate around.** "This takes
+1. **A system-modifying command against a system the project does not control or cannot
+   cheaply reverse.** Package installs, service configuration, network daemons, cloud CLI
+   mutations: anything outward-facing.
+2. **A version-, syntax- or flag-specific external command**, where the interface drifts
+   across releases. CLI flags, URLs tied to a distribution or release, configuration keys.
+3. **A library, framework or API claim**: names, signatures, configuration, migration steps.
+   The doc tool is used even when the answer seems known.
+4. **A freshness-sensitive fact**: pricing, limits, "the current default", "the latest
+   version", anything dated.
+5. **A cost or performance number a gate is about to be designed around.** "This takes
    minutes." "That's too slow for a hook." "The cache is what makes it affordable."
-6. **Someone else's measurement, when you are about to build on it.**
+6. **Someone else's measurement, when the work is about to build on it.**
 
-When in doubt about whether a claim is in-category, it is. The lookup is cheap; the
+When in doubt about whether a claim is in a category, it is. The lookup is cheap; the
 correction loop is not.
 
 ### Category 5: the tell is a number with no command behind it
 
-The authority for a claim about your own system is **your own system**. Run the thing
-and time it.
+The authority for a claim about the project's own system is that system: run the thing and
+time it.
 
-Inheritance from a sibling document is not measurement — and *corroboration across
-several documents is not either*, because they may all be quoting one unmeasured
-original. Observed: three child tickets of one epic each asserted that a particular scan cost
-*minutes*; none had run it. Measured, it was **1.5 seconds**. A refusal branch built on
-that number would have permanently disabled the instrument it was meant to protect, on
-any machine lacking a particular cache — and it would have shipped green, with the gate
-fully passing. It was killed by a reviewer who ran the command.
+Inheritance from a sibling document is not measurement, and neither is corroboration across
+several documents, because they may all be quoting one unmeasured original. Three child work
+items of one epic each asserted that a particular scan cost minutes; none had run it. Measured,
+it took 1.5 seconds. A refusal branch built on that number would have disabled for good the
+instrument it was meant to protect, on any machine lacking a particular cache, and it would
+have shipped green with the gate passing. A reviewer who ran the command stopped it.
 
 ### Category 6: the tell is a claim about a category backed by one example
 
-This is the harder one, because it has a command behind it. A measurement fixes **one
-point** in the input space; the write-up then quantifies over the **whole space**, and
-the gap is invisible because "I ran it" reads as the end of the verification chain.
+This one is harder, because it has a command behind it. A measurement fixes one point in the
+input space; the write-up then quantifies over the whole space, and the gap is invisible
+because "it ran" reads as the end of the verification chain.
 
-Observed: a reviewer opened with *"fed synthetic payloads to all four guards and
-confirmed every predicted exit code."* Two of its claims were false, and one had already
-been promoted into the work item's acceptance criterion. It had probed a code-execution
-path using a *literal* absolute path — which the guard logs — and generalized to that
-path in general; the identical write via a *relative* path was completely silent.
+A reviewer opened with "fed synthetic payloads to all four guards and confirmed every
+predicted exit code". Two of its claims were false, and one had already been promoted into the
+work item's acceptance criterion. It had probed a code-execution path with a literal absolute
+path, which the guard logs, and generalised to that path in general; the identical write
+through a relative path was completely silent.
 
-Re-run with the **adversarial variant**, not the cited one: the other spelling, the other
+The re-run uses the adversarial variant, not the cited one: the other spelling, the other
 working directory, the sibling tool.
 
-### State the claim at the strength the source supports
+### Why it holds
 
-A tool that ran earns *"the docs show X."* It does not earn *"confirmed,"* *"official,"*
-or *"verified"* — those require the result to match the **exact** thing claimed: right
-release, right version, right platform. A near-match is *"suggests."*
+A trigger keyed on how a claim feels fires least where it is needed most, because fluency and
+error come from the same process. A trigger keyed on the claim's category is observable from
+outside, so it can be inspected.
 
-The secondary failure mode is real and worth naming, because it appears immediately
-after someone is told to verify: over-claiming an adjacent result. Citing a document for
-one release as confirmation of a different release is not verification with a small
-error in it. It is the original defect with a citation attached, which is worse, because
-the citation suppresses the next person's instinct to check.
+### When it does not apply
 
----
+A gate that fires on everything is a gate nobody reads, so three kinds of claim are exempt.
 
-## Part 2 — When the command ran and the metric lied
+- **Genre-common knowledge and pure reasoning**: language syntax, algorithm design,
+  mathematics, refactoring logic. No external authority adds anything.
+- **The project's own code, types and content.** The repository is ground truth: read it, and
+  do not verify it against the web.
+- **Throwaway, fully reversible local actions**, where being wrong costs one retry.
 
-A coverage or denominator statistic that counts **candidates** rather than **successes**
-reports health while the thing it measures is completely broken. And because a number
-*was* printed, the Part 1 gate reads as satisfied.
+## State the claim at the strength the source supports
 
-The canonical incident: a reader was taught to index 772 archived data piles. **Every
-extraction failed** — the member paths began with a dash and the archive tool parsed
-them as options — yet the run reported *"637 piles with content,"* because coverage was
-computed from sources *indexed* rather than sources *read*. Lint, typecheck, the unit
-suite and the tool's own six-assertion regression test were all green. The only symptom
-was a downstream rate moving the wrong way: a quality metric fell from 100% to 12%, which
-read as *the project had stopped running its own procedures* when in fact the reader was
-dead. An audit built on that number would have shipped the exact opposite of the truth,
-fully gated.
+A tool that ran earns "the docs show X". It does not earn "confirmed", "official" or
+"verified": those require the result to match the exact thing claimed, the right release, the
+right version, the right platform. A near-match is "suggests".
+
+The secondary failure appears straight after someone is told to verify: over-claiming an
+adjacent result. Citing a document for one release as confirmation of a different release is
+not verification with a small error in it. It is the original defect with a citation attached,
+which is worse, because the citation suppresses the next reader's instinct to check.
+
+### Why it holds
+
+The words a claim is stated in tell the next reader how much checking is left. "Suggests"
+invites a check; "confirmed" closes the question, so it has to be earned by an exact match.
+
+## Count what completed, not what was attempted
+
+A coverage or denominator figure that counts candidates rather than successes reports health
+while the thing it measures is completely broken. And because a number was printed, the
+verification trigger reads as satisfied.
+
+The canonical incident: a reader was taught to index 772 archived data piles. Every
+extraction failed (the member paths began with a dash, and the archive tool parsed them as
+options), yet the run reported "637 piles with content", because coverage was computed from
+sources indexed rather than sources read. Lint, typecheck, the unit suite and the tool's own
+six-assertion regression test were all green. The one symptom was a downstream rate moving the
+wrong way: a quality figure fell from 100% to 12%, which read as the project having stopped
+running its own procedures, when in fact the reader was dead. An audit built on that number
+would have shipped the opposite of the truth, fully gated.
 
 For any instrument whose output is a rate:
 
-### Make coverage downstream of work completed
+- **Make coverage downstream of work completed**: bytes parsed, rows returned, files opened
+  successfully, never the candidate set. When those two figures can disagree, they will, and
+  the failure is silent by construction.
+- **Count and report what was skipped.** A pile that could not be opened is not a pile with
+  nothing in it. When the skip count is not zero, the number is reported as a floor.
+- **Assert on the payload, not the flag.** A test asserting `found == true` cannot catch
+  this; one asserting `parsedEvents > 0` can. Revert the fix to verify: a new test that still
+  passes is testing the wrong thing.
 
-Bytes parsed, rows returned, files successfully opened — never the candidate set. If
-those two figures can disagree, they will, and the failure is silent by construction.
+### Why it holds
 
-### Count and report what you skipped
+A figure computed over the candidate set comes out the same whether the work succeeded or not,
+so it carries no information about success. A figure downstream of completed work moves when
+the work fails, which is the one property a health figure needs.
 
-A pile you could not open is not a pile with nothing in it. When the skip count is
-non-zero, say the number is a **floor**.
+## Revert-probe the control, not just the fix
 
-### Assert on the payload, not the flag
+A control can be vacuous because an earlier stage of the same pipeline already excludes its
+input. It then passes whether or not the thing it names works, and reverting the fix never
+reveals that, because the control was never the assertion catching the fix.
 
-A test asserting `found == true` cannot catch this. One asserting `parsedEvents > 0` can.
-Verify by reverting the fix: if the new test still passes, it is testing the wrong thing.
+It was seen twice in one session. A control asserting that a commented-out mention was not
+extracted passed with the comment-stripper reduced to the identity function, because an
+upstream filter had already dropped those lines. In the same helper, an escape check that no
+assertion reached was not merely untested but wrong: it made the stripper produce the exact
+defect the arm existed to catch. The pass that wrote the fix wrote both, and both read as
+thorough.
 
-### Revert-probe the control, not just the fix
+Each control is revert-probed against the specific mechanism it claims to test.
 
-A control can be vacuous because an *earlier stage of the same pipeline* already excludes
-its input — so it passes whether or not the thing it names works, and reverting the *fix*
-will never reveal that, because the control was never the assertion catching the fix.
+### Why it holds
 
-Observed twice in one session: a control asserting that a commented-out mention was not
-extracted passed with the comment-stripper neutered to the identity function, because an
-upstream filter had already dropped those lines. In the same helper, an escape check that
-no assertion reached was not merely untested but **wrong** — it made the stripper produce
-the exact defect the arm existed to catch. Both were written by the pass that wrote the
-fix, and both read as thorough.
+A known-positive control shows that the pipeline as a whole can flag its input. It does not
+show which stage did the flagging. Reverting the one mechanism and watching the control fail is
+what ties the control to that mechanism.
 
-Revert the specific mechanism each control claims to test.
+## Check what the number is over
+
+Three traps produce a number that is arithmetically correct and still answers the wrong
+question, because of the population it is computed over.
 
 ### A net figure hides two opposite moves
 
-This one needs no wrong reader at all. The number is arithmetically correct and still
-conceals the regression, because a sum over **signed** moves reports the total, not the
-composition.
+This one needs no wrong reader at all. A sum over signed moves reports the total, not the
+composition, so it conceals the regression.
 
-Observed: an annotation converted an error into a more-serious class. The corpus total,
-the per-file total, *and* the enforcing gate all read clean — that file's count went
-221→220 while its serious count went 6→7 (net zero), and the enforcing arm passed only by
-netting against an unrelated improvement in a *different* file. Three surfaces, one blind
-spot.
+An annotation converted an error into a more serious class. The total across all files, the
+total for the file, and the enforcing gate all read clean: that file's count went 221→220
+while its serious count went 6→7 (net zero), and the enforcing arm passed by netting against an
+unrelated improvement in a different file. Three surfaces, one blind spot.
 
-**The tell is an acceptance criterion phrased as a total or a delta** — "strictly lower,"
-"held flat." Split it on whatever axis the thing actually varies (here: file × class) and
-claim *"nothing rose in any cell,"* never *"the total went down."* Prefer **set
-containment** — the new hit set is a subset of the old — over a hit *count*, which cannot
-distinguish "five cleared" from "six cleared plus one newly broken."
+The tell is an acceptance criterion phrased as a total or a delta ("strictly lower", "held
+flat"). Split it on the axis the thing varies on (here, file × class) and claim "nothing rose
+in any cell", never "the total went down". Prefer set containment, the new set of hits being a
+subset of the old, over a count of hits, which cannot tell "five cleared" from "six cleared
+plus one newly broken".
 
-### Never score a policing instrument against the thing it polices
+### A policing instrument scored against the thing it polices
 
-The traps above are about the wrong *population*. This one is about a **circular** one,
-and it reads as rigour because a real number comes out.
+This trap is about a circular population, and it reads as rigour because a real number comes
+out.
 
-Observed: a walk built to catch entries missing from a hand-maintained roster was
-validated by checking that it recovered **46 of 46 of that roster** — so four kinds of
-indirection were dropped as "buying zero recall." Re-measured against the *executed*
-population, one level of aliasing found an entry the non-bypassable merge gate depends
-on, absent from the roster. The instrument agreed with the artifact it was auditing
-because it was scored against it.
+A walk built to catch entries missing from a hand-maintained roster was validated by checking
+that it recovered 46 of 46 entries of that roster, so four kinds of indirection were dropped as
+"buying zero recall". Re-measured against the population that actually ran, one level of
+aliasing found an entry the merge gate depends on, absent from the roster. The instrument
+agreed with the artefact it was auditing because it was scored against it.
 
-**The tell is a recall figure whose denominator is the artifact under audit** — a roster,
-an allowlist, a registry. Score against the population the instrument must *discover*,
-which is by construction not the one you already have.
+The tell is a recall figure whose denominator is the artefact under audit: a roster, an
+allowlist, a registry. Score against the population the instrument has to discover, which is
+by construction not the one already in hand.
 
-### Count the population your consumer sees
+### The population the consumer sees
 
 A base rate can be arithmetically correct and answer the wrong question, because the
-denominator was whatever a directory listing returned rather than whatever reaches the
-code you are about to write. The census is not wrong; it is **unjoined**.
+denominator was whatever a directory listing returned rather than whatever reaches the code
+about to be written. The census is not wrong; it is unjoined.
 
-Observed: a census of 265 logs found one fatal failure, which sized a handler at 1-in-265.
-Joining those logs to the archive of runs — the thing the handler would actually execute
-inside — showed only **three runs ever reached that code path, none of them fatal**. The
-handler's guard had never been reachable. A second pass measured the same corpus the same
-way and reproduced the same overstatement, because both stopped at the corpus.
+A census of 265 logs found one fatal failure, which sized a handler at 1 in 265. Joining those
+logs to the archive of runs, the thing the handler would execute inside, showed that three runs
+ever reached that code path, none of them fatal. The handler's guard had never been reachable.
+A second pass measured the same logs the same way and reproduced the overstatement, because
+both stopped at the listing.
 
-**The tell is a rate whose denominator is a directory listing.** Join to the consumer
-before you quote it.
+The tell is a rate whose denominator is a directory listing. Join it to the consumer before
+quoting it.
 
-### A rate that moves sharply is a claim about your reader first
+### A rate that moves sharply
 
-Before it is a claim about the world. Suspect the instrument.
+For any instrument whose output is a rate, a rate that moves sharply is a claim about the
+reader first, before it is a claim about the world. Suspect the instrument.
 
----
+### Why it holds
 
-## Part 3 — When not to reach (so this stays signal, not ceremony)
+A number is a claim about a population, and each of these traps swaps the population: the
+composition for the total, the artefact for what it should catch, the listing for what the
+consumer sees. Naming the population before quoting the number is what exposes the swap.
 
-A gate that fires on everything is a gate nobody reads. Three exemptions:
+## What a project supplies
 
-- **Genre-common knowledge and pure reasoning** — language syntax, algorithm design,
-  mathematics, refactoring logic. No external authority adds anything.
-- **Your own code, types and content.** The repository is ground truth. Read it; do not
-  web-verify it.
-- **Throwaway, fully reversible local actions** where being wrong costs one retry.
+| What a project supplies | What it is, and how to choose it |
+|---|---|
+| The gate | The checks a change has to pass to land, run before a claim of done. |
+| The doc tool | The authoritative lookup for library and API questions: a documentation server, a vendored snapshot of the docs, or the vendor's site. |
 
----
+Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
-## Why this is a rule and not a good intention
+## Related
 
-Mined across roughly 800 recorded sessions, every genuine tool-correction reduced to one
-shape: the operator redirecting the agent *toward* the tools it already had, after it
-answered from memory. The agent already knows the right gate — it articulates it
-perfectly *after* correction (*"for an outward, system-modifying action, verify against
-current docs, not memory"*) — but applies it reactively.
-
-That is the entire justification for keying the trigger on the observable category rather
-than on judgement. The judgement is present. It is just downstream of the error.
-
-The same asymmetry holds for Part 2, in a crueller form: nobody ever corrects you, because
-the instrument keeps printing numbers and the gate keeps passing. The only symptom is
-a rate moving the wrong way, and by the time you notice, the decisions built on it have
-shipped. Which is why the denominator question — *what exactly is in the bottom of this
-fraction, and did it complete?* — has to be asked at authoring time, by the person who
-wants the number to be true.
+- [Perishable claims](perishable-claims.md): a measurement about a tool or a model carries the
+  version and date it was taken at.
+- [Engineering discipline](engineering-discipline.md): the known-positive probe beside a lint
+  rule, and the gate that passes while measuring nothing.
+- [Debugging discipline](debugging-discipline.md): the same refusal to act before the cause is
+  named.
