@@ -1,122 +1,95 @@
 # Parallel-worktree git workflow
 
-> **In one line.** Let many worktrees on one repo sync from and merge back to a shared
-> branch without corrupting each other — using only git, a few scripts, and one lock file.
+> **In one line.** Let many worktrees on one repository sync from a shared trunk and land
+> back on it without corrupting each other, using git, four operations and one lock.
 
-**TL;DR — the mechanisms**
-- Each session gets its own worktree; sync from trunk always lands as a merge commit.
-- One merge-lock serializes the close window so two merges never interleave.
-- Sync **in** with `--no-ff`, land **out** with `--ff-only` — the base takes the exact tree the merge gate graded, or the merge is refused.
-- A liveness probe distinguishes a dead session's claim from a live one's.
-- A reaper reclaims dead worktrees without losing their committed work.
-- An auditable bypass seam lets automated merges skip the per-commit gate.
+**TL;DR**
+- Each session works in its own worktree, on a branch named from its work item's id.
+- Sync takes the trunk in as a merge commit, so every integration can be pointed at.
+- One merge-lock lets one land run at a time; sync and the pre-check run before it.
+- The land grades the exact commit with the checks the trunk declares, then fast-forwards
+  the trunk to it or refuses.
+- Reaping removes dead worktrees behind data-loss guards, and the bulk sweep is a dedicated
+  tool's job.
+- Automated merges skip the local commit hooks; the land's grading is out of their reach.
 
-**Read this when** multiple worktrees share one `.git` and must not collide.
+**Read this when** several worktrees share one `.git` and must not collide.
 **Big ideas:** [concurrency without collision](../start/overview.md#2-concurrency-without-collision)
 **Depends on:** [backlog system](backlog-system.md) (claims it keeps live)
 
 ---
 
-How to let **many concurrent worktrees on one repo** sync from a shared base branch
-and merge back into it without corrupting each other — using nothing but git, a few
-small shell scripts, and one lock file. No server, no CI gate, no merge queue.
+Terms used here: the **trunk** is the shared branch sessions sync from and land back on; a
+**worktree** is a working copy of the repository that shares its one git database; the
+**gate** is the set of checks a change must pass to land, declared once and read from the
+trunk; to **land** a change is to bring it onto the trunk under the merge-lock; the
+**merge-lock** is the single-holder lock that lets one land run at a time; a **pre-check** is
+a session's own early run of the gate before it lands, which can pass while the land fails and
+does not replace the land; **reaping** is reclaiming what dead or finished sessions left behind;
+the **operator** is the one human who owns the project.
 
-This is project-agnostic method drawn from a working implementation. It names the
-things a project must supply for itself, such as its base branch, its worktree
-directory and the name of its bypass env var, and leaves each value to you. The *What
-you supply* section near the end collects them in one place.
+This chapter covers how the branches of many concurrent sessions converge: the sync, the
+lock and the land, and the reaping that cleans up after them. It is project-agnostic method
+drawn from a working implementation. A project supplies its own values, such as its trunk,
+its worktree directory and its bypass signal; the section *What a project supplies* near the
+end collects them. What hidwid-tools, one implementation of this method, does for this chapter
+is mapped in [`implementations.md`](../implementations.md).
 
-What hidwid-tools, one implementation of this method, does for this chapter is mapped in
-[`implementations.md`](../implementations.md).
-
-It is the operational companion to [a file-per-work-item backlog
-system](./backlog-system.md). That chapter owns **who is working on what**
-(the git-ref *claim model*, the cross-branch *index*, the eligibility *picker*). This
-chapter owns **how their branches converge**: the merge ceremony, the serialization
-lock, and the reaper that cleans up after them. Where this doc needs the claim model
-— and it does, in two places — it **points at** the claim-model section of that
-companion rather than re-deriving it.
-
----
+The [backlog system](backlog-system.md) is the companion that owns who is working on what: the
+claim, an exclusive-create git ref that a second session fails to create, the index across branches
+and the picker. Where this chapter needs the claim, it points there.
 
 ## Why this shape
 
-The setup is *N* worktrees checked out from one repo, each on its own branch, each a
-separate session (a person, or an agent) doing independent work. They share one git
-object store and one filesystem. They periodically pull the base branch in to stay
-current, and eventually each merges its branch back. Three things go wrong when more
-than one of them is active at once:
+The setup is many worktrees checked out from one repository, each on its own branch, each a
+separate session (a person or an agent) doing independent work. They share one git database
+and one file system. Each pulls the trunk in from time to time, and each eventually lands its
+branch. Three things go wrong once more than one is active.
 
-1. **Divergence compounds silently.** A branch that never pulls the base branch drifts
-   until its eventual merge-back is a conflict minefield. *Fix: a one-command sync
-   that any session runs on cadence*, cheap enough that "sync first" is the reflex —
-   so divergence stays bounded and conflicts surface early, a few files at a time.
+1. **Divergence compounds.** A branch that never takes the trunk in drifts until its land is a
+   field of conflicts. Sync, cheap enough to run at every boundary, keeps the drift small.
+2. **Two sessions land at the same moment.** Each was green on its own branch. Together they
+   collide on a shared append-only structure, such as a migration index, a changelog or a
+   counter, that had no conflict until both landed. The merge-lock lets one land run at a time.
+3. **Crashed sessions leave litter.** A dead session's worktree holds a branch, a lock and
+   perhaps a running server, and nothing reclaims them. The next session trips over a stale
+   lock or is handed work the dead one was holding. Reaping tells a live session from a dead
+   one, cleans the dead and spares the live, without discarding unmerged work.
 
-2. **Two sessions merge into the base at the same instant.** Both ran their tests
-   green on their own branch; both fast-forward-resolve the base into themselves;
-   both push. The second push either rejects (and the session re-races) or, worse,
-   they collide on a shared append-only structure — a migration index, a changelog,
-   a counter — that was non-conflicting until both landed. *Fix: serialize the
-   merge-back window* so only one session is inside it at a time.
+Four operations solve the three: sync, finalize, the merge-lock and reaping. Each is a plain
+step a person can run and read by hand. There is no server, no separate CI run and no merge
+queue: the land does the grading.
 
-3. **Crashed sessions leave litter.** A worktree whose session died holds a branch, a
-   lock, maybe a running dev server. Nothing reclaims it. The next session trips over
-   a stale lock or hands out work the dead session was holding. *Fix: a reaper that
-   distinguishes a live session from a dead one* and cleans only the dead — without
-   ever discarding unmerged work.
+## A branch named from the item's id
 
-The four scripts below are the smallest set that solves all three while keeping every
-operation a plain, inspectable shell command a human can run by hand.
+A session's branch takes its identity from the work item's id, which never changes, and not
+from its title, which can. The title may ride along for readability, but the id is the part
+every tool keys on, so a re-titled item still resolves to one branch.
 
-> **A prerequisite the scripts assume: branch identity is keyed on the immutable item
-> id, not on anything that can change.** If a session derives its branch name from a
-> work item's *title* (a readable slug), a mid-flight re-title forks branch identity:
-> the same item now has two differently-named branches, and no tool sees them as "the
-> same item's branch." With two sessions on one item that compounds into duplicated
-> effort, a claim stolen out from under the first session, and a merge that clobbers
-> its work. Anchor the branch name on the **id** (stable for the item's whole life) —
-> the title can ride along for readability (`{prefix}-{id}-{title-slug}`), but the id
-> is the part tools key on, so a re-title still resolves to the same item. And have any
-> branch-rename step **refuse** when a differently-slugged branch already carries the
-> same id, directing the operator to the adopt verb to land on that existing branch
-> rather than minting a second one — you cannot `git branch -m` onto a ref that may be
-> checked out in another worktree, so reuse is a deliberate adopt, not an automatic
-> rename. The convergence machinery below is correct only if each item maps to exactly
-> one branch.
+### Why it holds
 
----
+A branch named from a title forks when the item is re-titled mid-flight: the same item now
+has two branches, and no tool sees them as one. With two sessions on the item, that compounds
+into duplicated work, a claim taken from under the first session, and a merge that overwrites
+its work. So a rename step that would mint a second branch for an id that already has one
+refuses, and points at adopting the existing branch instead; a branch checked out in another
+worktree cannot be renamed onto in any case. The rest of this chapter is correct only if each
+item maps to exactly one branch.
 
-## The four moving parts
+## Sync: take the trunk in as a merge commit
 
-| Script | Verb | What it answers |
-|---|---|---|
-| **sync** | merge the base branch *in* | "Am I current with the base branch?" |
-| **finalize** | finish an in-progress merge | "Conflicts resolved — commit the merge." |
-| **merge-lock** | serialize the merge-back window | "Is anyone else merging into the base right now?" |
-| **reaper** | clean dead worktrees / locks / branches | "What can be safely reclaimed?" |
+Sync merges the trunk into the session's branch, and always makes a merge commit, even when
+git could fast-forward (`--no-ff`).
 
-`sync` and `finalize` are a pair: one starts a merge, the other resumes it after
-manual conflict resolution. `merge-lock` wraps the close window so two sessions never
-merge back at once. `reaper` runs occasionally (or on session start) to garbage-collect
-what crashed sessions left behind.
+### Why it holds
 
----
+Each sync is then a discrete commit that can be pointed at or reverted, never a fast-forward
+folded silently into history. Serializing lands relies on that: every integration of the trunk
+is a node of its own.
 
-## Sync: merge the base branch in, always with a merge commit
-
-The sync script merges the **base branch** (e.g. `main`) into the current branch.
-Two properties are load-bearing:
-
-**Always `--no-ff`.** Even when a fast-forward is possible, force a real merge commit.
-Each sync then becomes a **discrete, addressable commit** — which is what makes the
-merge-back serialization model work: every base-branch integration is a node you can
-point at or revert, never an invisible fast-forward folded into history. A project that
-doesn't serialize merges can drop this; a project that does cannot.
-
-**Two-phase, so conflicts have a clean resume point.** The merge runs
-`--no-commit --no-ff`. If git resolves everything automatically, the script calls
-`finalize` itself and exits. If conflicts arise, it stops *inside* the merge and prints
-the three-step recovery:
+Sync runs in two phases, so a conflict has a clean resume point. The merge stops before it
+commits. When git resolves everything, sync commits through finalize itself. When a conflict
+remains, sync stops inside the merge and names three steps:
 
 ```
 1. Fix the conflicts in the listed files.
@@ -124,356 +97,315 @@ the three-step recovery:
 3. run finalize
 ```
 
-The script refuses to start if a merge is already in progress (a stray `MERGE_HEAD`),
-and exits 0 with "already up to date" when there is nothing to merge. Both are guards
-against compounding a half-finished state.
+Sync refuses to start while a merge is already in progress, and reports that nothing needs
+merging when the branch is current, so a half-finished state is not compounded. Because it is
+one cheap step, a long-lived branch runs it at every natural boundary: before reading shared
+state, and again before landing. Conflicts then surface a few files at a time.
 
-> **The reflex this enables:** "sync before you read state, and sync again before you
-> merge back." Because the command is one line and bounded-cost, a long-lived branch
-> runs it at every natural boundary. Divergence never accumulates to the point where
-> the merge-back surfaces dozens of conflicts at once.
+### Sync re-asserts branch-local state a merge can overwrite
 
-### Sync must re-assert branch-local state the merge can clobber
+This applies only where work items live in the project tree. On a shared board an item's stage
+is one shared fact that no merge carries, so there is nothing to re-assert.
 
-This hazard belongs to the companion backlog's in-tree home. On a shared board an item's
-stage is one shared fact, not a field a merge can carry, so there is nothing to re-assert.
+With items in the tree, an item's in-progress stage lives only on its branch; the trunk
+deliberately does not carry it (the backlog chapter's trunk-leak caveat). If the item was
+edited on the trunk while the session worked, or a sibling's land carried a stale copy there,
+then merging the trunk in can overwrite the branch's in-progress stage with the trunk's copy.
+The session's active item then reads as none, though its claim is still live, and the stage has
+to be restored by hand before the item can close. So sync re-asserts the stage once the merge
+commit lands: for any item with a live claim on the branch, it sets the stage back to
+in-progress if the merge knocked it off. A trunk-side step that pushes the other way, reverting
+a leaked in-progress stage on the trunk to ready, works on the same field in the opposite
+direction, and the two stay separate steps.
 
-A subtle interaction with the companion backlog system: the item's flip to
-**in-progress lives only on the feature branch** (the trunk deliberately never
-carries it — see that chapter's *trunk-leak caveat*). So if the item was re-groomed
-on the trunk while you worked — its stage edited back, or any sibling's merge carried
-a stale copy onto the trunk — then **merging the trunk *in* can overwrite your
-branch-local in-progress flip with the trunk's copy.** The symptom is nasty:
-"what's my active item?" now reports *nothing*, even though your claim ref is still
-live, and a manual stage restore is needed before you can close the item.
+### When it does not apply
 
-The fix is to make `sync` **idempotently re-assert branch-local state after the
-merge**: once the merge commit lands, for any item with a live claim on this branch,
-re-write its stage to in-progress if the merge knocked it off. This is a distinct,
-*work-branch* direction — not to be confused with a trunk-only normalizer that pushes
-the opposite way (reverting a leaked in-progress on the trunk back to ready). Same
-field, opposite directions, different code paths; don't try to reuse one for the
-other.
+A project that does not serialize its lands can drop the merge commit and rebase or
+fast-forward instead.
 
-## Finalize: the resume point after conflict resolution
+## Finalize: the resume point after a conflict
 
-`finalize` exists so the conflict path and the clean path end the same way. It is the
-second half of `sync`, callable on its own after a human resolves conflicts. It:
+Finalize is the second half of sync, callable on its own once a conflict is resolved by hand.
 
-- **Refuses if you are not in a merge** (no `MERGE_HEAD`) — you cannot "finalize"
-  nothing, and the error points back at `sync`.
-- **Refuses if unresolved conflicts remain** — staged-but-conflicted entries (`git
-  ls-files -u`) block the commit, so a half-resolved tree cannot be committed by
-  accident.
-- **Commits with `--no-edit`** and the hook-bypass sentinel set (see *The bypass
-  seam* below).
+### Why it holds
 
-Splitting finalize out of sync is what lets the automatic and manual paths share one
-commit step — the clean merge and the hand-resolved merge produce identical commits.
+It refuses when no merge is in progress, pointing back at sync, and refuses while any
+conflicted entry remains, so a half-resolved tree is not committed by accident. It commits the
+merge with git's default message and with the bypass signal set (see the last idea below).
+Splitting it out of sync lets the clean path and the hand-resolved path end in one commit step,
+so the two produce the same kind of commit.
 
----
+## The merge-lock: one land at a time
 
-## The merge lock: serialize the close window
+A land has a window, in which the branch is graded and the trunk moves. The merge-lock lets one
+session into that window at a time, across every worktree of the repository.
 
-When a session is ready to merge back, it enters a critical window: *sync the base in
-→ run the validation gate → merge the branch into the base → push*. If two sessions
-are in that window simultaneously, they race. The merge lock makes the window
-single-occupant across every worktree on the machine. This is a **single-machine,
-single-filesystem** guarantee: the lock is a shared file plus an OS `flock`, neither of
-which is reliable across NFS or separate hosts. Worktrees spread across machines need a
-different primitive (a real lock service); this chapter assumes the common case of many
-worktrees on one disk.
+### Why it holds
 
-### The outbound merge is `--ff-only` — and the reason is the gate
+Two sessions in the window at once race: the second either fails and retries, or the two
+collide on a shared structure, as above.
 
-Note the direction asymmetry, because it looks like a contradiction and is not. Merging the
-base **into** your branch is always `--no-ff` (above) — you want a real merge commit to
-point at. Merging your branch **into** the base is the opposite: **`--ff-only`.**
+The window is split in two. Before taking the lock, the session syncs the trunk in and runs the
+gate as a pre-check, and, in a project that runs on more than one platform, the tests of the
+parts a change touches run on the second platform before each land.
+Under the lock, the land grades the exact commit, fast-forwards the trunk or refuses, and
+publishes the trunk to the shared remote. Then the session releases the lock, after a refusal
+too. If the trunk moved, the session releases the lock, syncs again and lands again.
 
-The reason is that *"gated before the merge"* needs one more property to mean anything. A
-gate verdict describes **the tree it ran against**. If the base moved while the gate was
-running — a parallel session landed — then an ordinary merge creates a *merge commit*, and
-the base now holds a combination **no gate ever graded**. Both parents were green
-independently; their combination was never tested. Measured on one project: **5 of 522
-landings** were in exactly this state.
+The lock's reach is one repository's worktrees on one machine. Several hosts each hold their
+own lock, and meet at the shared remote: the push of the trunk is fast-forward only, so a remote
+another host moved refuses it. The trunk has then landed locally and is not yet published; the
+branch merges the remote's trunk in and lands again, and that push fast-forwards.
 
-Under `--ff-only` the base either fast-forwards to the exact tree the gate graded, or the
-merge is **refused with the base ref byte-identical**. A stale base costs you a failed
-land, never an ungated one. Recovery is mechanical: release the lock, sync the base in,
-re-acquire, re-run. A stronger land also moves the grading off the session: a trusted
-runner builds its own checkout of the exact commit and runs the checks the base declares,
-with the tools release the base pins, so the verdict never comes from the session's
-checkout or from a check list it chose. The branch's own check code still runs, so a
-reviewer reads edits to it.
+Three ideas hold the lock together.
 
-**Give it no bypass token.** The instinct to add one is wrong here for a pleasing reason:
-the states a bypass would unlock — an `-s ours` reconcile, a hand-resolved out-of-band
-merge — already make the base an *ancestor* of the branch, so they **already fast-forward
-and already pass**. The only state a bypass token unlocks is the defect itself.
-
-**And scope the claim honestly.** `--ff-only` guarantees the merge either fast-forwards or
-does not happen. It does **not** guarantee your base was fresh when the gate *started*, and
-holding the merge lock does **not** freeze the base — a lock that is steal-eligible on a
-timeout, plus any writer that bypasses the script, are both still live. A cheap ancestry
-check before the gate is **economy** (it saves you a multi-minute gate run on a base you
-already know is stale), not enforcement. Do not let it be described as the latter.
-
-### Keyed on the worktree, not the branch — and why
-
-The lock file (`.merge-lock` in the lock directory, a small JSON blob `{branch,
-worktree, acquired_at}`) lives at the **base repo root** — the one filesystem location
-every worktree shares, resolved by anchoring `git rev-parse --git-common-dir` at the
-*script's own* directory (not the caller's `cwd`) and taking its parent, so the script
-finds the right base repo no matter where it's invoked from. The lock directory is that
-shared root, not a dedicated directory; both `.merge-lock` and an `flock` sentinel
-(below) sit in it. The identity that matters is **the worktree path (`pwd`), not the
-branch.** The branch in the lock is a human-readable label only.
-
-> **Dependency:** the lock scripts need a JSON reader to read and write the blob. If a
-> failed read is swallowed as an empty value, a machine *without* that reader degrades
-> the lock silently (every field reads empty), not loudly. Treat the reader as a hard
-> dependency of this layer, not an optional nicety.
-
-This matters because the obvious liveness token — *"is the holder's claim ref still
-pointing at HEAD?"* — is **wrong**, and was a real bug. In the companion backlog
-system, a claim ref points at the *pre-claim* commit (never HEAD once the session has
-committed), and the ship step *deletes* the claim mid-merge. A lock keyed on
-"claim ref points at HEAD" therefore deems every holder stale for its entire session,
-making the lock decorative exactly when it is needed. The fix is to key liveness on a
-**wall-clock staleness timeout** instead.
-
-### Staleness by timeout, failing closed
-
-A lock is stealable only if its holding worktree directory has **vanished**, or its
-`acquired_at` is older than the **stale timeout** (default 60 min — sized generously over
-the realistic worst-case merge-back window; the long pole is conflict resolution while
-syncing the base in during a close). The timeout is the auto-recovery path for a
-genuinely crashed holder.
-
-Two safety properties guard against stealing a *live* lock:
-
-- **Parse failures fail closed.** A missing or unparseable `acquired_at` is treated as
-  *live*, never stale. Stealing on a parse error would reintroduce the race the lock
+- **Keyed on the worktree.** The holder is the worktree that took the lock, and the branch in
+  its record is a label for people. Release refuses a lock another worktree holds, so a command
+  run from the wrong checkout does not unlock another session's land. Reading and writing the
+  lock's record is itself atomic, so of two sessions taking the lock at the same moment, one
+  wins.
+- **Stale by a timeout, a dead holder or a vanished worktree.** A lock may be taken over only
+  when its holder's worktree has vanished, when the liveness check calls its holder dead, or when
+  it is older than the stale timeout (60 minutes by default), sized generously over the longest
+  land. The timeout is the recovery from a crashed holder the liveness check cannot see. Taking
+  over on the timeout prints a warning naming the holder and its age, because if that session is
+  still landing, the takeover is a bug and has to be seen. A dead holder gets a plain notice, and
+  the case of a vanished worktree is silent.
+- **An unreadable time does not age a lock.** A missing or unparseable time on the lock never
+  makes a lock stale by age. Taking over on a parse error would bring back the race the lock
   exists to prevent.
-- **Stealing a still-present holder is loud.** If a lock times out but its worktree
-  still exists (a *timeout* steal, not a vanished-worktree steal), the steal prints a
-  warning naming the holder and its age — because if that session is still merging,
-  the steal is a bug, and it must be visible. The clean case (worktree gone) is silent.
 
-### The rest of the surface
+The obvious liveness test for a holder, whether its claim ref still points at its branch's
+head, was wrong, and was a real bug. In the companion backlog a claim ref points at the commit
+before the claim, which stops being the head once the session commits, and the close then deleted
+the claim during the land. A lock that judged its holder by that test judged every holder stale
+for its whole session, which made the lock decorative exactly when it was needed. Keying on the
+worktree with a wall-clock timeout replaced it. The claim and the lock stay separate: the claim
+says who owns an item across its whole life, and the lock says who is inside the land window
+now.
 
-- **`acquire [branch]`** retries a few times, briefly, before giving up, and reports the
-  current holder on failure ("another session is merging — retry when done").
-- **`release`** is idempotent and **refuses to release a lock owned by a different
-  worktree** — so a script run from the wrong checkout can't unlock someone else's
-  merge.
-- **`status`** prints the holder; **`prune-stale`** drops a lock that meets the
-  staleness test without acquiring.
-- A second, OS-level `flock` (on its own `.merge-lock-flock` sentinel beside the lock
-  file) wraps the read-modify-write of `.merge-lock` itself, so the check-then-write is
-  atomic even under simultaneous `acquire` calls — bounded-retry, not a blocking wait
-  (a few tries, then exit). The merge-lock (backlog state's sibling) and this flock
-  (file-write atomicity) are **two different locks at two different layers** — don't
-  collapse them.
+### What it gives up
 
-> **Claim ref vs. merge lock — keep them separate.** The claim ref (companion chapter)
-> is *acquire-time backlog state*: who owns this item across its whole life. The merge
-> lock is *close-time operational state*: who is inside the merge window right now.
-> Same machine, different lifetimes, different keys. Conflating them is what produced
-> the decorative-lock bug above.
+A takeover on a timeout can let a second holder in while a slow first one still runs, which is
+why that takeover is loud.
 
----
+### When it does not apply
 
-## The reaper: reclaim dead worktrees without losing work
+The lock does not reach across machines or a network file system, so hosts that share a trunk
+meet at the remote's fast-forward push, as above.
 
-Crashed and finished sessions leave worktrees, locks, and branches behind. The reaper
-sweeps them. It defaults to **dry-run** (print what it *would* do); `--execute` applies.
-It never touches the current worktree or the base checkout. Its passes, grouped here by
-purpose (the source numbers them 1, 2, 3, 3.5, 3.7, 4, 5 — the half-steps were inserted
-later, so don't expect a 1:1 mapping):
+## The land: fast-forward only, graded from the trunk
 
-1. **Prune stale git worktree refs** (`git worktree prune`).
-2. **Remove orphan directories** — dirs under the worktree directory (e.g.
-   `.claude/worktrees/`) that git no longer tracks.
-3. **Unlock dead-PID locks** — *if* your worktree locks carry a real, mortal PID (see
-   the caveat below).
-4. **Kill stale dev-server processes** — an **injected process-kill hook**, not core
-   logic. Omit it if your sessions don't spawn servers.
-5. **Flag stranded worktrees** — unmerged work with no live owner. **Advisory only,
-   never auto-removed**: unmerged commits need human intent to discard. *Detection is
-   project-injected* — the source delegates to its backlog tool's `check` verb (which
-   reads claim refs); a generic reaper supplies its own stranded-detection or omits the
-   pass. Like the process-kill hook, this is a hook, not built-in logic.
-6. **Remove stale-merged worktrees** — the main event, gated by the guards below.
-7. **Delete merged branches** — branches already contained in the base branch, skipping
-   the current branch and any branch an active worktree holds.
+Sync takes the trunk in with a merge commit; the land goes the other way, fast-forward only
+(`--ff-only`), and the land grades from the trunk, not from the session.
 
-### The liveness signal is injectable
+### Why it holds
 
-Whether a worktree is *alive* is the crux of pass 6, and it is the one piece that is
-**not** generic — it is an **injected liveness callback**. A worktree is kept iff:
+The asymmetry has one reason, the gate. A gate's verdict describes the tree it ran against. If
+the trunk moved while the gate ran, because a parallel session landed, an ordinary merge makes a
+merge commit, and the trunk then holds a combination no gate graded: both parents were green,
+and their combination was never tested. Measured on one project, 5 of 522 lands were in exactly
+that state. Under a fast-forward-only land the trunk either moves to the exact commit the gate
+graded, or the land is refused with the trunk unchanged. That is a mechanism: git refuses a
+merge that is not a fast-forward. A stale trunk costs a refused land, not an ungated one, and
+the recovery is mechanical: release the lock, sync, take the lock again, land again.
 
-- the liveness probe reports a **live owner** on its branch, **or**
-- the worktree was created within a **grace window** (default 15 min, measured off the
-  worktree's `.git` mtime) — covering a nascent session that hasn't acquired its claim
-  yet.
+The land does not trust the session's run. It checks out the exact commit in a checkout of its
+own and runs the checks the trunk declares, at the tools release the trunk pins where it pins
+one, so the verdict comes from neither the session's checkout nor a check list the branch chose;
+this is [the gate is the product](../principles/gate-is-the-product.md)'s "a branch never
+grades itself". The branch's own check code still runs, so a reviewer reads edits to it. The session's
+pre-check is an early run that can pass while the land fails, and it does not replace the land.
 
-In the source implementation the probe maps *branch → in-progress item → claim ref →
-owning session*, then checks that session's heartbeat — in that harness, the mtime of
-the session's transcript file, a harness-specific stand-in for "is this session still
-alive?" Yours will differ; the contract is all that's portable: **`<liveness>(branch) →
-live | dead`**, with a grace window for the not-yet-claimed. A dead owner's stale claim
-is cleared as a side effect of the probe (so it stops blocking re-adoption) — though
-only on `--execute`; dry-run omits the clear — and that clearing never by itself removes
-the worktree, which stays behind the data-loss guards.
+The fast-forward rule takes no bypass. Every legitimate case already fast-forwards: a reconcile
+that keeps one side (`-s ours`), or a merge resolved by hand out of band, already makes the trunk an
+ancestor of the branch. A bypass could admit only the one case the rule exists to refuse.
 
-### The data-loss guards (never bypass these)
+The claim is scoped as it stands. Fast-forward only guarantees that a land either fast-forwards
+or does not happen. It does not guarantee the trunk was fresh when the gate started, and holding
+the lock does not freeze the trunk: a lock taken over on a timeout, and any writer that goes
+around the land, both remain possible. A cheap ancestry check before the gate saves a long gate
+run on a trunk already known to be stale. It saves time and enforces nothing.
 
-A worktree is removed only when **all** hold:
+### What it gives up
 
-- **No commits ahead of the base branch** (`git rev-list <base-branch>..branch` is
-  empty) — never discard unmerged work.
-- **Clean tree** (`git status --porcelain` empty) — never discard uncommitted work.
-- **Does not hold the merge lock** — a long close-session lands its merge into the base
-  (emptying `rev-list`) *before* it pushes and releases the lock; without this guard
-  the reaper could reap a worktree mid-close. The merge lock is the authoritative
-  "I am mid-merge" signal, so honor it directly.
-- **Not live and past grace**, per the liveness signal above.
+A stale trunk costs a refused land, then a sync and a second land.
 
-### The stash stack is shared — never pop what you did not push
+### When it does not apply
 
-The guards above protect a worktree's **commits** and its **tree**. There is a third place
-work hides that they do not reach, and it is the one that bit us: `refs/stash` lives in the
-**common** repository database, so every worktree on one `.git` pushes onto and pops off the
-*same* stack. A session that parks recovery work with `git stash` in worktree A is parking it
-where an agent or a script in worktree B will find it at `stash@{0}`.
+Where pull requests are required (enforced branch protection, required reviewers), the merge
+mechanics do not apply as written; [the fit page](../start/fit.md) calls that a structural
+mismatch, not a tuning knob.
 
-Now combine that with git's own asymmetry: **`git stash` on a clean tree saves nothing and
-exits zero**, while `git stash pop` is unconditional. So the ubiquitous idiom
+## Reaping: reclaim dead worktrees without losing work
+
+Crashed and finished sessions leave worktrees, locks and branches behind. Reaping removes them,
+behind data-loss guards, and the bulk sweep is a dedicated tool's job.
+
+### Why it holds
+
+By default reaping prints what it would do, and it leaves the current worktree and the main
+checkout alone. Its passes, by purpose:
+
+- **Drop registry entries** for worktrees that no longer exist.
+- **Remove orphan directories** under the worktree directory that git no longer tracks.
+- **Unlock locks whose process is dead**, where locks carry each session's own process id (see
+  the caveat below).
+- **Stop stray processes** a session started, such as a dev server, through a hook a project
+  supplies or omits.
+- **Flag stranded worktrees**, unmerged work with no live owner. They are flagged and not
+  removed: discarding unmerged commits needs a human's intent.
+- **Remove finished worktrees**, behind the guards below.
+- **Delete merged branches**, those the trunk already contains, skipping the current branch and
+  any branch a live worktree holds.
+
+From an agent session, a guard that reads the command's text refuses the bulk sweep: pruning the
+worktree registry, a forced removal and an unlock. That guard is a tripwire, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it, and catches
+the literal and accidental case. A plain removal of a clean, unlocked, finished worktree stays
+open to a session, because git applies its own two brakes: it refuses to remove a dirty worktree
+or a locked one. It still deletes the worktree's ignored files.
+
+### Liveness is supplied by the project
+
+Whether a worktree is alive is the one part of reaping that is not generic. A project supplies a
+liveness check that answers live or dead for a branch's owner. A worktree is kept when its owner
+is live, or when it was created within a grace window (15 minutes by default) that covers a new
+session that has not claimed yet. One implementation maps a branch to its item, the item's claim
+to the owning session, and the session to whether its transcript is still being written; another
+harness needs its own signal. The check clears a dead owner's stale claim as a side effect,
+when reaping is applied and not on a dry run, and clearing the claim does not by itself remove
+the worktree, which stays behind the guards.
+
+Some harnesses lock every worktree to one long-lived supervisor process instead of to each
+session's own. There a process test cannot tell a dead session from a live one, because the
+process is always alive, so the unlock pass is decorative and the liveness check reads a signal
+outside the lock: a claim, a session registry or a heartbeat file. Where locks carry each
+session's own process id, a process check is enough.
+
+### The data-loss guards
+
+A worktree is removed only when all four hold. Reaping checks each before it removes anything.
+
+- **No commits ahead of the trunk.** Unmerged work is not discarded.
+- **A clean tree.** Uncommitted work is not discarded.
+- **It does not hold the merge-lock.** A long close lands on the trunk, which empties its
+  commits ahead, before it publishes and releases the lock; without this guard reaping could
+  take a worktree mid-close. The lock is the authoritative sign that a land is under way.
+- **Not live, and past the grace window,** by the liveness check above.
+
+### What it gives up
+
+Stranded worktrees are flagged and stay until a human decides to discard their unmerged
+commits.
+
+### When it does not apply
+
+For a single linear worktree reaping is more machinery than needed.
+
+## The stash stack is shared
+
+The data-loss guards protect a worktree's commits and its tree. A third place work hides is out
+of their reach: `refs/stash` lives in the repository's common database, so every worktree on
+one `.git` pushes onto and pops off the same stack. So in a shared `.git`, a session pops,
+applies or drops a stash entry by naming it.
+
+### Why it holds
+
+Work parked with a stash in one worktree is parked where an agent in another finds it at
+`stash@{0}`. git adds an asymmetry: a stash on a clean tree saves nothing and exits zero, while
+`git stash pop` is unconditional. So the common idiom
 
 ```sh
 git stash && <do work> ; git stash pop
 ```
 
-reaches for a stranger's entry *exactly* in the case its author assumed there was nothing to
-restore. RED, observed in anger: an agent ran this in a worktree with a clean tree and popped
-another ticket's parked recovery work. Twelve conflicted files — and the conflict is the only
-reason the entry survived, because a **clean** apply exits 0, prints `Dropped
-refs/stash@{0}`, and the work is gone with no commit and no branch reflog to recover it from.
+reaches for a stranger's entry exactly when its author assumed there was nothing to restore.
+This happened: an agent ran it in a worktree with a clean tree and popped another work item's
+parked recovery work, twelve conflicted files. The conflict is the only reason the entry
+survived. A clean apply exits zero, prints `Dropped refs/stash@{0}`, and the work is gone, with
+no commit and no branch reflog to recover it from.
 
-**The rule.** In a shared-`.git` setup, never run an unconditional `git stash pop`/`apply`/
-`drop`. In descending order of preference:
+In order of preference:
 
-1. **Commit to your own branch.** A branch ref is yours; the stash stack is everyone's.
-2. **Per-file diffs**, or a branchless `git commit-tree` capture against a temp index — you
-   get a real object you hold the hash of, and you touch no shared ref.
-3. If `git stash` is genuinely unavoidable: gate the `push` on a **non-empty** `git status
-   --porcelain`, and pop or apply by an **explicitly captured ref**, never bare `stash@{0}`.
+1. **Commit to the session's own branch.** A branch ref belongs to one session; the stash stack
+   belongs to all of them.
+2. **Per-file diffs**, or a capture with git's low-level commit command against a temporary
+   index: a real object whose hash the session holds, touching no shared ref.
+3. **A stash, if one is unavoidable,** pushed when the status is not empty, and popped or applied
+   by an explicitly captured entry, not the bare top of the stack.
 
-Note that no `git stash` variant is a safe substitute: `git stash create` silently drops
-untracked files, and `push`/`store` write the shared ref and race every sibling.
+No stash variant is a safe substitute: creating a stash without storing it drops untracked
+files, and storing one writes the shared ref and races every sibling.
 
-**Prefer a mechanical deny.** We shipped this lesson as prose first; the incident above is
-its *recurrence*. If your harness can intercept tool calls, deny the bare form at that
-boundary — the exit being to name the entry, which forces the caller to look at `git stash
-list`. Prose asks people to remember; the deny does not.
+The lesson was first written as prose, and the incident above was its recurrence. A mechanical deny
+is preferred: where a harness can intercept tool calls, the bare form is denied at that boundary,
+with naming the entry as the way out, which makes the caller read the stash list.
 
-### The daemon-PID caveat (why pass 3 may not work for you)
+### What it gives up
 
-Pass 3 assumes lock files name a **mortal** PID you can `kill -0` to test liveness.
-Some harnesses lock every worktree to a single **immortal supervisor/daemon PID** — in
-that environment a PID liveness test cannot distinguish a dead session from a live one,
-because the PID is always alive. That is the entire reason pass 6 keys on the injected
-liveness callback instead of the lock. **Know which world you are in:** if your locks
-carry per-session mortal PIDs, pass 3 is enough and the callback can be a thin PID
-check; if they carry an immortal daemon PID, the callback must consult an out-of-band
-heartbeat (a claim ref, a session registry, a heartbeat file) and pass 3 is decorative.
+A deny on the bare form reads the command's text alone, so it is a tripwire, and the rule stays
+a promise each session keeps beyond it.
 
----
+## The bypass for automated merges
 
-## The bypass seam: automated merges skip the commit gate
+Automated merge commits skip the local commit hooks, through a bypass signal that the automated
+git steps set and a person's commits do not. The land's own grading is out of the signal's reach.
 
-A repo with a local pre-commit / commit-msg gate (lint, typecheck, message-format
-checks) faces a conflict: the **merge commits** produced by `finalize` and the
-automated close-session flow should *not* re-run that gate. The merged content was
-already validated on the branches being merged; re-validating the merge commit is
-redundant, and these flows predate (or run beneath) the interactive gate.
+### Why it holds
 
-The seam is a single env sentinel, the **bypass variable** (e.g. `BL_HOOK_BYPASS=1`): the
-gate hooks early-exit when it is set, and only the automated git invocations set it
-(`finalize`'s commit, the `bl` lifecycle commits, the close-session merge-and-push). A
-**human's own `git commit` / `git push` never sets it**, so manual work always runs the
-full gate. One deliberate carve-out is worth stating: the **push to the production /
-release branch never sets it** — that is exactly the gate you want enforced. An env
-sentinel is used over TTY detection because tooling commits are also non-interactive;
-TTY-detection would wrongly bypass them too.
+A repository with local commit hooks (lint, typecheck, message format) meets a conflict: the
+merge commits that finalize and the automated close make should not re-run those hooks. The
+merged content was checked on the branches being merged, and those flows run beneath the
+interactive hooks. So the hooks exit early when the bypass signal is set, and only the automated
+steps set it: finalize's commit, the backlog's own lifecycle commits and the close's land. A
+person's own commit or push does not set it, so manual work runs the full hooks. The signal is an
+environment variable rather than a test for an interactive terminal, because tooling commits are
+non-interactive too, and a terminal test would skip their hooks as well.
 
-> The backstop is the land's own grading: it runs the checks the trunk declares on the
-> exact commit being landed, and the sentinel does not reach it. That holds against a
-> careless agent. A session's credential can still push the trunk directly, past the land,
-> a gap [promises versus mechanisms](../principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
-> states openly. The sentinel relaxes only the *local* pre-commit hooks, for merges that
-> were already validated.
+The land's own grading is the backstop: it runs the checks the trunk declares on the exact commit
+being landed, and the signal does not reach it. That holds against a careless agent. A session's
+credential can still push the trunk directly, past the land, a gap
+[promises versus mechanisms](../principles/promises-and-mechanisms.md#the-worked-example-the-land-review)
+states openly. The signal relaxes only the local commit hooks, for merges already checked.
 
----
+### What it gives up
 
-## What you supply
+A merge commit made by the automated steps is not re-checked by the local hooks; the land's
+grading is the backstop.
 
-Every project-specific noun in this chapter, in one place. Most are single constants
-at a script top; two are injected callbacks. [`start/overview.md`](../start/overview.md)'s worked
-example already supplies a base branch (`main`); hand the rest, such as the lock
-directory and the liveness callback, to the same agent pass its prompt describes.
+## What a project supplies
 
-| What you supply | What it is, and how to choose it |
+Every project-specific value in this chapter, in one place. Most are single constants; one is a
+check the project supplies and one an optional hook.
+[`start/overview.md`](../start/overview.md)'s worked example already supplies a trunk (`main`);
+the rest, such as where the lock lives and the liveness check, go to the same agent pass its
+prompt describes.
+
+| What a project supplies | What it is, and how to choose it |
 |---|---|
-| The **base branch** | The integration branch sessions sync from and merge back to (e.g. `main`). |
-| The four script names | What you call **sync**, **finalize**, **merge-lock** and **reaper**. |
-| The lock directory | A shared path every worktree sees; it holds both `.merge-lock` and the `.merge-lock-flock` sentinel. The base repo root serves: the parent of `--git-common-dir`, anchored at the script's own directory. |
-| The worktree directory | The directory the worktrees live under (e.g. `.claude/worktrees/`), which reaper passes 2 and 6 read. |
-| The **bypass variable** | The env-var name the commit gate honors as "skip me" (e.g. `BL_HOOK_BYPASS`). |
-| The **stale timeout** | The merge-lock auto-steal age (default 60 min); size it over your worst-case merge-back window. |
-| The liveness timeout | *Separate* from the stale timeout: how stale a session heartbeat may be before the liveness callback calls it dead (e.g. 90 min, the backlog chapter's default). |
-| The **grace window** | Reaper grace for a nascent worktree that has not claimed yet (default 15 min, measured off the worktree's `.git` mtime). |
-| The **liveness** callback | An injected callback, `<liveness>(branch)`: is this branch's owner live? It answers live or dead. |
-| The process-kill hook | Optional. An injected hook that kills a session's stray subprocesses, such as a dev server; supply your server's killer, or omit it. |
+| The trunk | The integration branch sessions sync from and land on (e.g. `main`). |
+| The four operations | Its names for sync, finalize, the merge-lock and reaping. |
+| Where the lock lives | A place every worktree of the repository sees, such as a directory inside the shared git database. |
+| The worktree directory | The directory the worktrees live under, which reaping reads. |
+| The bypass signal | The environment variable that tells the commit hooks to skip themselves. |
+| The stale timeout | The age at which a held merge-lock may be taken over (60 minutes by default); size it over the longest land. |
+| The liveness timeout | Separate from the stale timeout: how stale a session's heartbeat may be before the liveness check calls its owner dead. The backlog chapter states its default. |
+| The grace window | How long reaping spares a new worktree that has not claimed yet (15 minutes by default). |
+| The liveness check | Is this branch's owner live? It answers live or dead. |
+| The process-stop hook | Optional: a hook that stops a session's stray processes, such as a dev server. |
 
-The claim namespace, `refs/claims/<id>`, is already generic: the companion backlog
-chapter owns it, and it needs no change.
+The claim model, how a claim is taken as an exclusive-create git ref and how the liveness check
+finds an owner, is the [backlog system](backlog-system.md)'s; this chapter consumes it through
+the liveness check. Every chapter's decisions, gathered in one place, are in
+[`adapting.md`](../adapting.md).
 
-Runtime dependencies of this layer: `bash`, `git`, and a JSON reader for the lock blob.
+## Related
 
-The claim model itself — how the liveness callback finds an owner, how claims are
-acquired with exclusive-create git refs — is **not redefined here.** See *the claim* in
-the [backlog-system chapter](./backlog-system.md); this workflow consumes it
-through the liveness callback and otherwise treats it as a black box.
-
-Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
-
----
-
-## How the pieces test
-
-The two genuinely concurrent mechanisms — the exclusive-create claim and the merge
-lock — are verified with a portable bash technique worth lifting on its own: spin up a
-**throwaway git repo in a temp dir**, put **PATH-stubbed fake CLIs** ahead of the real
-ones to force a specific interleaving (e.g. two `acquire` calls racing), and assert
-exactly one wins. It needs no test framework and runs anywhere `bash`, `git` and the
-JSON reader do. The race conditions these scripts exist to prevent are the ones a unit
-test in a single process cannot reach, so the test harness reproduces the concurrency
-directly.
-
----
-
-## When to adopt this
-
-This workflow pays for itself the moment **two or more sessions work one repo in
-parallel** and merge into a shared branch. For a single linear worktree it is more
-machinery than `git pull --rebase` needs — though `sync`'s always-merge-commit habit
-and the reaper's data-loss guards are worth borrowing even solo.
-
-The core that has repeatedly earned its keep, if you adopt nothing else: **sync with a real merge commit so
-integrations are addressable**, **serialize the merge-back window on a shared lock
-keyed by worktree (not by a claim ref that points at the wrong commit)**, and **gate
-every reap behind unmerged-work / dirty-tree / holds-the-lock guards.** Those three are
-what make N worktrees safe to run at once; the bypass seam and the dev-server hook are
-ergonomics on top.
+- [Backlog system](backlog-system.md): the claim, which this chapter's lock and reaping read.
+- [Session lifecycle](session-lifecycle.md): the same close told as a sequence, from the
+  pre-check to the land.
+- [The gate is the product](../principles/gate-is-the-product.md): why a branch never grades
+  itself.
+- [Promises versus mechanisms](../principles/promises-and-mechanisms.md): the grades this
+  chapter gives its guards.
