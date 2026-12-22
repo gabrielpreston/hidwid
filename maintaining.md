@@ -40,9 +40,14 @@ known, on some forges, to rewrite a file's line endings on the way in.
 
 `scripts/check.sh` is the consistency check. It reads every Markdown page and the root
 `llms.txt`, and refuses a dead relative link or `#anchor`, a backticked page name that names
-no file, a glossary term no line uses, a chapter missing a header element, and a slot marker,
-the double angle quotes of the notation the chapters once used. Its header lists every arm.
-Run it before a push; it needs no network.
+no file, a glossary term no line uses, a chapter missing a header element, an em dash, and a
+slot marker, the double angle quotes of the notation the chapters once used. Its header lists
+every arm. Run it before a push; it needs no network.
+
+The em-dash arm reads every page, with no exempt list, and skips a fenced block and inline
+code, as the link arm does. Its header names its limits: an indented code block is read as
+prose, an HTML entity for the dash is not caught, and en dashes and double hyphens are not
+read.
 
 Every chapter (each page under `practice/` or `domains/`, the persona guide and template
 included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
@@ -74,9 +79,9 @@ being one step of the day, and the day it follows has no lead dispatching lanes.
 ## How the text is written
 
 This section is the voice guide: the rules a page's text follows, as a list a reviewer can
-check a change against. Nothing checks them mechanically; each is a promise the author and
-the reviewer keep. Pages written before the guide break some of them, and are brought to it
-as they are rewritten.
+check a change against. One part of one rule is checked mechanically: the check refuses an em
+dash outside code. Every other rule, the dash's stand-ins included, is a promise the author and
+the reviewer keep.
 
 Every page is impersonal except [the overview's pitch](start/overview.md#the-pitch), which
 is the author speaking. The four pages in `principles/` are the model, and each chapter
