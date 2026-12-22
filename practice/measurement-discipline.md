@@ -179,7 +179,11 @@ For any instrument whose output is a rate:
   successfully, never the candidate set. When those two figures can disagree, they will, and
   the failure is silent by construction.
 - **Count and report what was skipped.** A pile that could not be opened is not a pile with
-  nothing in it. When the skip count is not zero, the number is reported as a floor.
+  nothing in it. When the skip count is not zero, the number is reported as a floor. A
+  refusal is one such skip, and an instrument records each refusal as a row: without the rows,
+  "no eligible work" and "a broken instrument" read the same. Recording them is a promise the
+  instrument's author keeps, as
+  [promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 - **Assert on the payload, not the flag.** A test asserting `found == true` cannot catch
   this; one asserting `parsedEvents > 0` can. Revert the fix to verify: a new test that still
   passes is testing the wrong thing.
