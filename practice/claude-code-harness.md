@@ -334,9 +334,9 @@ explicit signal lets automation skip the local hooks without opening a route pas
 
 ## A signal no one reads gets a caller
 
-An unread signal is fixed by giving it a caller, not another reader. Over a log that is only
-appended to, a report fires on a cursor of state change, never on a threshold, which raises
-the same banner forever. A hook that prints findings on standard output and exits 1 reaches
+An unread signal is fixed by giving it a caller, not another reader. Over a log that new
+entries are appended to, a report fires on a cursor of state change, never on a threshold,
+which raises the same banner forever. A hook that prints findings on standard output and exits 1 reaches
 nobody, so a hook emits its findings with exit 0, in the channel the harness delivers to the
 agent. Each is a promise the hook's author keeps, as
 [promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.

@@ -6,7 +6,7 @@
 
 **TL;DR**
 - **Three judgements stay with the director**: the correctness call, the trust decision and the altitude call. The rest of the chapter is how each is exercised, not just named.
-- **Interview before acting.** The lead reads first, asks the director only what nothing else can answer, a round at a time, and confirms the shared understanding before it acts.
+- **Interview before acting.** The lead reads first, asks the director what nothing else can answer, a round at a time, and confirms the shared understanding before it acts.
 - **Fix the inbound register.** How the fleet reports to the director is decided before the fleet scales. A director drowning in jargon or in prose is in no position to supervise parallel work, so the report is scannable, plain, per item, with depth on request rather than by default.
 - **Set altitude by category, in both directions.** Lean on process, tooling and ceremony, where the work is deferred or filed rather than built; full rigor on invariants, safety gates, persistence, the authority of autonomy, and design. The category decides the altitude, not the mood.
 - **Grant trust as a dated status, not a completion checkbox.** A mechanism is built long before it is trusted, and it graduates only on a named, real-world trial. Until then the safe default holds, however finished the rest is.
@@ -78,7 +78,7 @@ The split assumes a single human director holding the three calls. On a team the
 across people, and the register and trust protocols become a shared contract to negotiate, not one
 person's calibration; most of the register and the two registers change shape.
 
-## The interview: ask the director only what nothing else can answer
+## The interview: ask the director what nothing else can answer
 
 The lead interviews the director in four steps.
 
