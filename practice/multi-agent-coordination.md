@@ -6,7 +6,7 @@
 > into a confident consensus that is wrong.
 
 **TL;DR**
-- **Lanes report to the lead.** Each lane is one agent on one piece of work, in its own worktree and on its own branch, and the lead lands what the lanes return.
+- **Lanes report to the lead.** Each lane is one agent on one piece of work, in its own worktree and on its own branch, and the lead lands what the lanes return. The lead's own work is the briefs, the dispositions, the lands and the report.
 - **One constitution, inherited by every lane.** A role brief stacks on top of it.
 - **Context goes into the prompt, and its delivery is measured.** An obligation is worded against what an agent can do and what reaches it, never against a type name.
 - **A model per role.** Each role's default tier is named in its definition. Reasoning effort is a second lever, and at the bottom of its range an agent declines the task while reporting success.
@@ -66,6 +66,12 @@ The lead dispatches the work and lands it; each lane does one piece and reports 
 independent: each works in its own worktree, on its own branch and inside its own write scope,
 and reports what it has to the lead. The lead is the arbiter, not a
 relay for every exchange.
+
+The lead's own work is narrow: it briefs the lanes, rules on the disposition of each review
+finding, lands the work and reports. It reads only enough to write a correct brief. Refining a
+work item, rewriting a spec, editing the board and any check of more than one or two commands
+go to a lane. This is a promise the lead keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades it.
 
 A bar decides when work is split across several lanes:
 
@@ -216,6 +222,19 @@ Every prompt carries, in order:
 After each lane returns, the lead runs `git status` in the lane's worktree to confirm nothing
 leaked onto the shared branch, the catch for a lane that committed or staged when it should not
 have. This pairs with the constitution's git rule: one forbids the write, the other detects it.
+
+A research or redesign brief states the goal and the invariants that truly hold, and no more.
+The current setup goes in as an input to re-check, never as a wall the research works inside,
+and the brief names the parts of it that are candidates for change.
+
+Four habits keep a brief from costing a lane a round. Lanes dispatched from one session can
+share one scratch directory, so each lane is given a subdirectory of its own. The brief names
+the actual lead for the lane to message, so a question sent mid-run reaches it. A choice the
+lead can predict the lane will meet is approved in the brief, so the lane does not stop to ask
+it. And the lane reads
+the whole work item, not a view that leaves parts of it out. These, and the research brief's
+scope, are promises the lead keeps, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) grades them.
 
 ### Why it holds
 
