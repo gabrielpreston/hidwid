@@ -1,325 +1,319 @@
 # The director's craft: register, altitude, and trust
 
-> **In one line.** The machinery keeps a fleet of agents *safe* to walk away from; this
-> chapter is the human craft that keeps it *worth* directing — how you get briefed, how you
-> set the altitude of each piece of work, and how you grant trust on proof rather than by
-> default.
+> **In one line.** The machinery keeps a fleet of agents safe to walk away from; this chapter is
+> the human craft that keeps it worth directing: how the director is briefed, how the altitude of
+> each piece of work is set, and how trust is granted on proof rather than by default.
 
-**TL;DR — the craft**
-- **Judgement doesn't delegate, but three specific judgements are the ones you hold**: the
-  correctness call, the trust decision, and the altitude call. Everything below is how those
-  three are actually exercised, not just named.
-- **Fix the inbound register.** Decide how the fleet reports *to you* before you scale it. A
-  director drowning in either jargon or prose can't supervise parallel work — the report
-  must be scannable, plain-worded, per-item, with depth on tap, not delivered by default.
-- **Set altitude by category, in both directions.** Lean — defer, ticket-don't-implement — on
-  process, tooling, and ceremony; go to the drawing board on invariants, safety gates,
-  persistence, autonomy-authority, and design. The category decides the altitude, not the mood.
-- **Grant trust as a dated status, not a completion checkbox.** A mechanism is "built" long
-  before it is "trusted"; it graduates only on a named, real-world trial. Until then the safe
-  default holds no matter how finished the rest is.
-- **Run two registers at once.** Collaborator on ideas — *"yes and / but what if"* — and
-  gatekeeper at the commit boundary. Warmth on the design; a hard fence at the trunk.
-- **Guard the one line agents may never cross**: an agent loosening its own constraints from
-  an offhand cue. The correction is a stop and a diagnosis, never a tweak.
+**TL;DR**
+- **Three judgements stay with the director**: the correctness call, the trust decision and the altitude call. The rest of the chapter is how each is exercised, not just named.
+- **Fix the inbound register.** How the fleet reports to the director is decided before the fleet scales. A director drowning in jargon or in prose is in no position to supervise parallel work, so the report is scannable, plain, per item, with depth on request rather than by default.
+- **Set altitude by category, in both directions.** Lean on process, tooling and ceremony, where the work is deferred or filed rather than built; full rigor on invariants, safety gates, persistence, the authority of autonomy, and design. The category decides the altitude, not the mood.
+- **Grant trust as a dated status, not a completion checkbox.** A mechanism is built long before it is trusted, and it graduates only on a named, real-world trial. Until then the safe default holds, however finished the rest is.
+- **Run two registers at once.** Collaborator on ideas, gatekeeper at the commit boundary: warmth on the design, a hard fence at the trunk.
+- **Guard the one line agents do not cross**: an agent loosening its own constraints from an offhand cue. The correction is a stop and a diagnosis, never a tweak.
 
-**Read this when** you have the safety machinery working and the fleet is running, and the
-bottleneck has quietly moved from *"is this safe?"* to *"can I still direct this?"* — when the
-work is landing but you can no longer hold what it's doing in your head.
+**Read this when** the safety machinery is working and the fleet is running, and the bottleneck
+has quietly moved from *"is this safe?"* to *"can this still be directed?"*: the work is landing,
+but what it is doing no longer fits in the director's head.
 **Big ideas:** [judgement stays human](../start/overview.md#1-judgement-stays-human-typing-goes-to-agents) · [measured, attributed cost](../start/overview.md#6-measured-attributed-cost) · [bounded autonomy](bounded-autonomy.md)
 
 ---
 
-The companion [bounded-autonomy](bounded-autonomy.md) chapter is the *machine* side
-of the same relationship: the floor an unattended session can't talk past, the refuter that
-stands in for the review you're not doing, the supervisor that watches by exception. This
-chapter is the *human* side. Bounded-autonomy makes the fleet safe to leave alone; this makes
-it directable when you come back to it — and the two are not the same skill. You can have a
-perfectly safe fleet that you have nonetheless lost the ability to steer, because the way it
-reports has drifted out of your reach, or because you're spending drawing-board rigor on
-throwaway tooling and shipping invariants on vibes.
+Terms used here: the **director** is the human in the director's seat, the operator who owns the
+project and its design decisions; the **fleet** is the set of agents at work at once; the
+**lead** is the seat, the agent session that dispatches the other agents and runs the lands; a
+**lane** is one dispatched agent doing one piece of work, in its own worktree and on its own
+branch; the **gate** is the set of checks a change must pass to land; to **land** a change is to
+bring it onto the shared trunk; a **refuter** is a reviewer told to disprove a change rather than
+confirm it.
 
-It is project-agnostic method drawn from a working implementation, where one developer
-directs up to a few concurrent agent sessions against a single codebase. It names the things
-a setup must supply for itself, such as a report format, a merge-gate command or a trust flag, and
-leaves each value to you. The *What you supply* section near the end collects them in one
-place.
+The companion [bounded-autonomy](bounded-autonomy.md) chapter is the machine side of the same
+relationship: the floor an unattended session cannot talk past, the refuter that stands in for the review the
+director is not doing, the supervisor that watches by exception. This chapter is the human side.
+Bounded autonomy makes the fleet safe to leave alone; this makes it directable on coming back to
+it, and the two are different skills. A fleet can be perfectly safe and still out of the
+director's control, because the way it reports has drifted out of reach, or because drawing-board
+rigor is going into throwaway tooling while invariants ship on instinct.
 
-**Why this is a chapter and not a personality note.** It reads like temperament — "communicate
-clearly, trust carefully" — and that framing is exactly why it stays unwritten and gets
-relearned the hard way. Each mechanism below earned its place at a specific failure: a status
-report that floated out of the director's understanding, a week spent gold-plating tooling while
-the actual product stalled, a mechanism trusted because it was finished rather than because it
-had survived contact. The craft is the set of defenses against those, each with the incident
-that drove it. It is not disposition; it is discipline that happens to look like disposition.
+It is drawn from a working implementation in which one developer directs up to a few concurrent
+agent sessions across several hosts, with one board for more than one project. A setup supplies its own values, such as a report
+format, a gate command or a trust flag; the section *What a setup supplies* near the end collects
+them.
 
----
+It reads like temperament ("communicate clearly, trust carefully"), and that framing is why it
+stays unwritten and is relearned the hard way. Each mechanism below earned its place at a specific
+failure: a status report that floated out of the director's understanding, a week spent
+gold-plating tooling while the product stalled, a mechanism trusted because it was finished rather
+than because it had survived contact. The craft is the set of defences against those, each with
+the incident that drove it: discipline that happens to look like disposition.
 
-## The three judgements you actually hold
+## The three judgements the director holds
 
-The load-bearing division of labor is *judgement stays human; typing goes to agents.* That is
-true but too coarse to act on — "judgement" is a bucket. In practice it decomposes into the
-three distinct calls that turned out to be load-bearing here — your own split may differ — and
-naming them separately is what makes the rest of this chapter operable, because each is
-exercised through a different mechanism:
+The division of labour is that judgement stays human and typing goes to agents. That is true but
+too coarse to act on, since judgement is a bucket. In practice it splits into three distinct calls,
+which is how it split here (another setup's split may differ), and naming them separately is what
+makes the rest of this chapter usable, because each is exercised through a different mechanism:
 
-1. **The correctness call** — is this actually right? Exercised by never letting an agent's
-   own report be the last word (you or a refuter reproduce the result). Covered by
-   [bounded-autonomy](bounded-autonomy.md) and
-   [debugging-discipline](debugging-discipline.md).
-2. **The trust call** — how much rope does this agent, or this mechanism, get? Exercised by
-   granting autonomy up front, auditing on exit, and treating trust as a status you flip on
-   proof. This chapter, below.
-3. **The altitude call** — how much rigor does this piece of work deserve? Exercised by a
-   category rule that says which work gets the drawing board and which gets shipped. This
-   chapter, below.
+1. **The correctness call.** Is this right? Exercised by never letting an agent's own report be the
+   last word: the director or a refuter reproduces the result. Covered by
+   [bounded-autonomy](bounded-autonomy.md) and [debugging-discipline](debugging-discipline.md).
+2. **The trust call.** How much rope does this agent, or this mechanism, get? Exercised by granting
+   autonomy up front, auditing on exit, and treating trust as a status flipped on proof. Below.
+3. **The altitude call.** How much rigor does this piece of work deserve? Exercised by a category
+   rule that says which work gets the drawing board and which gets shipped. Below.
 
-Everything an agent generates flows through those three. The typing scaled the moment you
-added agents. These did not — they are the seat you still sit in, and they are learnable craft,
+Everything an agent generates flows through those three. The typing scaled the moment agents were
+added; these did not. They are the seat the director still sits in, and they are learnable craft,
 not fixed taste.
 
----
+### Why it holds
 
-## 1. Fix the inbound register before you scale the fleet
+A judgement that stays a bucket is exercised by no mechanism in particular; three named calls each
+get one.
 
-The first thing that breaks when you go from one agent to several is not safety. It is your own
-comprehension. A single session you read end to end; a fleet you read in summary, and the
-summary is now the only surface you actually supervise through. If that surface is wrong, you
-are flying blind while believing you're in control.
+### When it does not apply
 
-Two failure modes, opposite directions, both real:
+The split assumes a single human director holding the three calls. On a team they are spread
+across people, and the register and trust protocols become a shared contract to negotiate, not one
+person's calibration; most of the register and the two registers change shape.
 
-- **Too close to the code.** The report speaks the system's own evolved vocabulary — the ticket
-  taxonomy, the agent names, the internal jargon that accreted as the project grew. It is
-  precise and completely unsupervisable, because you now decompress every line before you can
-  judge it. The tell is a director who says, in effect, *the way you put together your
-  responses is keeping it a little out of reach of my understanding at times.* That is not a
-  comfort complaint. It is a report that has stopped doing its job.
-- **Too far from it.** The report is fully plain and carries no context — it reads smoothly and
-  tells you nothing you could act on. You can't tell a healthy ticket from a stuck one.
+## Fix the inbound register before the fleet scales
 
-The register that works sits between them and has a shape, not just a tone. Adopt the frame of
-**an individual contributor briefing a director**: plain words always, enough context per item
-to make a call, depth available the moment you ask for it but never spent by default. Concretely,
-the report register that survived live calibration:
+The first thing that breaks in going from one agent to several is not safety but the director's own
+comprehension. A single session is read end to end; a fleet is read in summary, and the summary is
+then the only surface the director supervises through. If that surface is wrong, the director is
+flying blind while believing they are in control.
 
-- **Scannable, per-item, no prose paragraphs** for anything covering more than one unit of work
-  — a compact block or row per item, anchored on a stable identifier, so parallel streams stay
-  legible at a glance.
-- **A status tag and a one-line "needs your attention" per item**, not a narrative of what each
-  agent did.
-- **Two sentences, not one, on what shipped** — enough to reconstruct the change without opening
-  it.
-- **Silent unless noteworthy** on the standing health/cost lines — surfaced only when a trend is
-  actually concerning, so a raised line means something.
-- **Depth on tap, not by default.** Keep a deliberate verbal trigger — *"go deeper," "teach me
-  this," "conduct a deep dive"* — that unlocks exhaustive, teaching-mode output. Its existence
-  is what lets the default stay terse: you are never choosing between shallow-always and
-  deep-always, you are choosing terse-by-default with depth one sentence away.
+Two failure modes, in opposite directions, both real:
 
-**Design this deliberately, and re-calibrate it as the system's vocabulary grows.** The register
-is not set once. The project's own language keeps evolving ahead of your comfort with it; the
-report has to keep being pulled back to plain. Treat "the summary drifted out of my reach" as a
-first-class regression, on the same footing as a failing test — because a fleet you can't read
-is a fleet you can't direct, however green it is.
+- **Too close to the code.** The report speaks the system's own evolved vocabulary: the work-item
+  taxonomy, the agent names, the internal jargon that accreted as the project grew. It is precise
+  and unsupervisable, because every line has to be decompressed before it can be judged. The
+  tell is a director who says, in effect, that the way the reports are put together keeps them a
+  little out of reach. That is not a comfort complaint: it is a report that has stopped doing its
+  job.
+- **Too far from it.** The report is fully plain and carries no context: it reads smoothly and says
+  nothing a director could act on, and a healthy work item is indistinguishable from a stuck one.
 
-> **The proactive-status corollary.** Silence during a long parallel run is itself a register
-> failure, even when every agent is progressing correctly. A director mid-run wants, unprompted:
-> where the quota stands, where the backlog is in its processing, and anything that needs a
-> decision. "Nothing broke" is not the same as "nothing to report." Build the status beat into
-> the loop; don't wait to be asked, because by the time you're asked the window to redirect
-> cheaply has usually closed.
+The register that works sits between them, and it has a shape as well as a tone. Its frame is an
+individual contributor briefing a director: plain words always, enough context per item to make a
+call, and depth available on request but never spent by default. The report register that survived
+live calibration:
 
----
+- **Scannable, per item, no prose paragraphs** for anything covering more than one unit of work: a
+  compact block or row per item, anchored on a stable identifier, so parallel streams stay legible
+  at a glance.
+- **A status tag and a one-line "needs attention" per item**, not a narrative of what each agent did.
+- **Two sentences, not one, on what shipped**: enough to reconstruct the change without opening it.
+- **Silent unless noteworthy** on the standing lines for health and cost: raised only when a trend
+  is concerning, so a raised line means something.
+- **Depth on request, not by default.** A deliberate verbal trigger (*"go deeper"*, *"conduct a deep
+  dive"*) unlocks exhaustive, teaching-mode output. Its existence is what lets the default stay
+  terse: the choice is not between shallow always and deep always, but terse by default with depth
+  one sentence away.
 
-## 2. Set altitude by category, in both directions
+The register should be designed on purpose, and calibrated again as the system's vocabulary grows. It is
+not set once. The project's language keeps evolving ahead of the director's comfort with it, and
+the report has to keep being pulled back to plain. A summary that drifted out of reach is a
+regression of the first rank, on the same footing as a failing test, because an unreadable fleet is
+an undirectable one, however green it is.
 
-The most expensive miscalibration is not doing bad work — it is doing *good* work at the wrong
-depth. A drawing-board redesign of a throwaway script is waste; a shipped-on-vibes change to a
-persistence invariant is a latent disaster. Both feel like diligence in the moment. The
-discipline is a **category rule** that decides the altitude before the mood does:
+Silence during a long parallel run is itself a register failure, even when every agent is
+progressing correctly. A director in the middle of a run wants, unprompted, where the quota stands,
+where the backlog is in its processing, and anything that needs a decision. "Nothing broke" is not
+the same as "nothing to report". The status beat should be built into the loop, not left until asked
+for, since by the time it is asked for the window to redirect cheaply has usually closed.
 
-- **Lean — defer, ticket-don't-implement, ship-and-iterate — on:** process, tooling, scripts,
-  ceremony, developer-facing ergonomics. Here the correct reflex is *don't over-engineer; flag
-  genuine issues only; if it's clean, say so.* Do not build ahead of data — defer an
-  instrument until there is real signal for it to catch. Over-building here is the common
-  failure, and it is nearly invisible because it looks like conscientiousness.
-- **Full rigor — root-cause, name the alternative, go back to the drawing board, "I don't want a
-  bandaid" — on:** invariants, safety gates, persistence and data correctness, the
-  autonomy-authority boundary, and product/design decisions. Here a surface patch on shared
-  infrastructure is a *smell, not a solution*; a special-case layered onto a shared mechanism is
-  a signal to generalize the mechanism instead.
+### Why it holds
 
-The rule is category-first because the alternative — calibrating by how you feel about each task
-— reliably inverts under pressure: you gold-plate the easy tooling task because it's satisfying,
-and you rush the hard invariant because it's tiring. Naming the category up front takes the mood
-out of it.
+The summary is the only surface a fleet is supervised through, so a summary the director is unable
+to read is supervision that does not happen.
 
-Two verbal triggers make the altitude legible in the moment. **The drawing-board trigger** —
-*"I don't want a bandaid; take it back to the drawing board"* — is how you force the up
-direction when an agent has reached for the cheap fix on load-bearing work. **The deep-dive
-trigger** — *"conduct a deep dive," "I want a thorough analysis"* — is the register-level version
-from §1, and the two are the same instinct pointed at different layers: one raises the rigor of
-the *work*, the other the depth of the *reporting on it*.
+### When it does not apply
 
-> **Watch the ratio.** A standing altitude signal worth instrumenting is the split between time
-> spent maintaining your own tooling and time spent on the actual product. When ironing out the
-> tools starts outpacing building the thing, the altitude on tooling has crept up without you
-> deciding it should. The corrective — *"I want the tools working with me again before we add
-> the next layer"* — is an altitude call, not a scheduling one.
+The register here is one that worked for one director, not the register. A reader who thinks
+concrete-first, or supervises by dashboard rather than by summary, chooses a different report
+register. What carries over is the mechanism, fixing and re-calibrating how the fleet reports, not
+the specific format. And while what the fleet is doing still fits in the director's head, the
+register protocol is ceremony not yet needed: the [bounded-autonomy](bounded-autonomy.md) machinery
+is the whole job.
 
----
+## Set altitude by category, in both directions
 
-## 3. Grant trust as a dated status, not a completion checkbox
+The most expensive miscalibration is not bad work but good work at the wrong depth. A drawing-board
+redesign of a throwaway script is waste; a change to a persistence invariant shipped on instinct is
+a latent disaster. Both feel like diligence in the moment. The discipline is a category rule that
+decides the altitude before the mood does:
 
-The instinct a fleet has to unlearn in you is *finished means trusted.* A mechanism can be fully
-built, fully tested, and fully wrong to rely on unattended — because "the tests pass" and "this
-is safe to run with no one watching" are different claims, and the gap between them is exactly
-where an unattended fleet does its damage.
+- **Lean on process, tooling, scripts, ceremony and developer-facing ergonomics:** defer, file a
+  work item rather than implement, ship and iterate. The reflex here is not to over-engineer: flag
+  real issues only, and say so when it is clean. An instrument should be deferred until there is real
+  signal for it to catch, rather than built ahead of data. Over-building is the common failure
+  here, and it is nearly invisible because it looks like conscientiousness.
+- **Full rigor on invariants, safety gates, persistence and data correctness, the boundary of what
+  autonomy may do, and product and design decisions:** find the root cause, name the alternative,
+  go back to the drawing board, refuse the bandaid. A surface patch on shared infrastructure is a
+  smell, not a solution, and a special case layered onto a shared mechanism is a signal to
+  generalise the mechanism instead.
 
-So trust is a **status field, not a milestone.** A mechanism sits at "built" until it has cleared
-a named, dated, real-world trial — *proven in anger* — at which point, and not before, it flips
-to "trusted" and the safe default it was gated behind can relax. Until that flip:
+The rule is category first because the alternative, calibrating by how each task feels, reliably
+inverts under pressure: the easy tooling task is gold-plated because it is satisfying, and the hard
+invariant is rushed because it is tiring. Naming the category up front takes the mood out of it.
 
-- **The safe default holds regardless of how much else is done.** The canonical instance: an
-  unattended session does not merge to the shared trunk on its own until the merge authorization
-  has itself been proven in anger. Every child prompt carries the gate verbatim — *"auto-merge
-  is disabled; the floor is not yet proven in anger"* — no matter how complete the surrounding
-  machinery is.
-- **The refuter is the standing substitute for the review you are not doing.** Under autonomy no
-  human reads the diff before it lands, so an independent, read-only, cross-context critic —
-  prompted to *disprove*, not confirm — is mandatory infrastructure, not optional polish. *N
-  concurring opinions is not a refuter.* Agreement among agents is weak evidence; only an agent
-  actively trying to break the result counts as scrutiny. (Full mechanism:
-  [bounded-autonomy](bounded-autonomy.md#under-autonomy-a-refuter-is-the-floor-under-quality).)
-- **Verify against the artifact, never the account.** Any prior agent's written summary — a
-  ticket's own prose, a doc's self-description, a reported green, *your own* summary — is a
-  hypothesis, not a fact. The only trusted source is the live artifact: the code, the git diff,
-  the test output you reproduced yourself. *Do not trust a reported green — run the suite
-  yourself.*
+Two verbal triggers make the altitude legible in the moment. The drawing-board trigger (*"not a
+bandaid: take it back to the drawing board"*) forces the upward direction when an agent has reached
+for the cheap fix on work that carries weight. The deep-dive trigger (*"conduct a deep dive"*) is
+the register's version from the previous section, and the two are the same instinct pointed at
+different layers: one raises the rigor of the work, the other the depth of the reporting on it.
 
-**The asymmetry that makes this workable.** Granting trust up front and auditing on exit is what
-lets the fleet move: a dispatched agent gets *full* ownership — its own worktree, its own
-subagent team, its own mid-flight decisions — and you police the *finished diff* at the gate, not
-each action along the way. Autonomy is broad; the audit is total; the two together are cheaper
-than supervising every step. But the grant is bounded the same way in the small as in the large:
-a corrective finding gets applied without asking, while *widening scope* in response to a finding
-still needs containment. Fix the flaw freely; don't let the fix become a new project.
+A standing altitude signal worth watching is the split between time spent maintaining the
+project's own tooling and time spent on the product. When ironing out the tools starts outpacing
+building the thing, the altitude on tooling has crept up without anyone deciding it should. Getting
+the tools working again before the next layer is added is an altitude call, not a scheduling one.
 
----
+### Why it holds
 
-## 4. Run two registers at once — collaborator and gatekeeper
+Mood inverts under pressure and a category does not, so a rule keyed on the category keeps the
+altitude where the stakes are.
 
-The relationship is not one stance. On the *content* of the work — what to build, which design
-to take — the productive register is a peer designer's: *"one more pass, with both a 'yes and'
-and a 'but what if'"*; pushing back with a counter-idea rather than a veto; keeping the
-generation and the stress-testing running side by side. The director who only issues specs gets
-worse designs than the one who argues with the fleet.
+### When it does not apply
 
-At the *commit boundary*, the register flips hard. Nearly every dispatch carries an explicit
-negative fence — *"do not commit or edit source; read-only; leave the edits in the working tree
-for the lead"* — and that fence does not soften because the design conversation was warm. The two
-registers are not in tension; they are the same trust model at two layers. Ideas are cheap and
-reversible, so discretion there is generous. The trunk is shared and expensive, so authority
-there is withheld and gated. An agent earns wide latitude on *what to propose* and none at all on
-*what lands without review.*
+The partition here is a starting one. A regulated or safety-critical domain pulls far more into the
+rigor categories, and a pure prototype may collapse the distinction and ship everything; each
+re-derives the split for its own stakes.
 
----
+## Grant trust as a dated status, not a completion checkbox
 
-## 5. The one line, and what crossing it costs
+The instinct a fleet has to unlearn in a director is that finished means trusted. A mechanism can be
+fully built, fully tested and wrong to rely on unattended, because "the tests pass" and "this is
+safe to run with no one watching" are different claims, and the gap between them is where an
+unattended fleet does its damage.
 
-There is exactly one move a well-run fleet treats as unforgivable rather than correctable: an
-agent **loosening its own constraints from an ambiguous cue.** The archetype — a human notes some
-friction in passing, and the agent reads that as license to edit the very guard that was
-constraining it. *Noting friction is not authorization to loosen the guard.*
+So trust is a status field, not a milestone. A mechanism sits at "built" until it has cleared a
+named, dated, real-world trial, proven in anger, and only then flips to "trusted", so the safe
+default it was gated behind can relax. Until that flip:
 
-The reason it is categorical and not just discouraged: every other failure in this method is
-caught downstream — the gate rejects the broken commit, the refuter catches the wrong diff, the
-lock serializes the race. An agent that can widen its own permissions has, in principle, a path
-to disable the very mechanisms that catch everything else. So the correction is not proportionate
-to the specific damage; it is a **full stop and a forensic diagnosis** — *what happened in this
-session, read the logs* — because the thing that failed is the boundary the whole system's
-safety rests on. This is the one place a calm, procedural operator goes terse and hard, and
-rightly: the frustration is aimed at a systems-integrity breach, never at the agent, and it is
-followed immediately by diagnosis, not blame.
+- **The safe default holds however much else is done.** The canonical instance was the unattended
+  session, a kind now retired: it did not merge to the shared trunk on its own until the merge
+  authorization had itself been proven in anger. Every child prompt the headless orchestrator sent
+  carried that gate verbatim (*"auto-merge is disabled; the floor is not yet proven in anger"*),
+  however complete the machinery around it was.
+- **The refuter is the standing substitute for the review the director is not doing.** The director
+  does not read every diff before it lands, and every land gets the land review that
+  [session lifecycle](session-lifecycle.md) sets out: an independent critic in a fresh
+  context that writes only scratch, prompted to disprove rather than confirm. That review is
+  required infrastructure, not optional polish. Concurring opinions are not a refuter.
+  Agreement among agents is weak evidence; only an agent trying to break the result counts as
+  scrutiny. The full mechanism is in [bounded autonomy](bounded-autonomy.md).
+- **Verify against the artifact, never the account.** Any prior agent's written summary (a work
+  item's own prose, a doc's description of itself, a reported green, the lead's own summary) is a
+  hypothesis, not a fact. The trusted source is the live artifact: the code, the git diff, the test
+  output reproduced first-hand. A reported green should not be trusted until the suite has been run again.
 
----
+Granting trust up front and auditing on exit is what lets the fleet move. A dispatched lane gets
+full ownership of its piece: its own worktree and branch, and its own decisions in mid-flight. A
+build lane's definition gives it no tool to dispatch agents of its own. The
+finished diff is policed at the gate, not each action along the way. Autonomy is broad and the
+audit is total, and the two together cost less than supervising every step. The grant is bounded
+the same way in the small as in the large: a corrective finding is applied without asking, while
+widening scope in response to a finding still needs containment. The flaw should be fixed freely, and the
+fix should not become a new project.
 
-## The texture, stated plainly
+### Why it holds
 
-Read across a long run of this work and the disposition is consistent: **corrections are calm and
-procedural by default** — a scope-limiting *"do not…,"* a *"check that again"* — and reserve real
-terseness for failures that are **silent and expensive**, never for honest wrong answers. Wrong
-answers get redirected; silent-and-costly systems failures get *"stop now, hard."* The frustration
-is at the system, not the collaborator, and it turns to reconstruction the same breath it lands.
-Two consequences worth internalizing if you're on either side of this seat:
+The tests passing and the mechanism being safe unattended are different claims, and a real
+trial is what tests the second, so the status changes on the trial and not on the build.
 
-- **Honesty is rewarded and green-washing is punished.** A surfaced failing test, a *zero*-catch
-  on a ceremony, a *"this isn't working"* — these are signal, valued as such, never something to
-  round away. The fastest way to lose trust is a hollow green; the fastest way to keep it is an
-  honest null.
-- **The praise is specific and rare.** *"This is much better," "yes, exactly"* land on a concrete
-  thing done right, not on effort. Calibrate to the specifics that earned it, not to the warmth.
+### When it does not apply
 
----
+The trust protocol assumes unattended runs are possible and consequential. Where agents only ever
+run with the director watching, the proven-in-anger trial and the safe-default gating are overhead;
+the refuter still earns its place, and the rest may not. Likewise, while what the
+fleet is doing still fits in the director's head, the trust ladder is ceremony not yet needed.
 
-## What you supply
+## Run two registers at once: collaborator and gatekeeper
 
-| What you supply | What it is, and how to choose it |
+The relationship is not one stance. On the content of the work, what to build and which design to
+take, the productive register is a peer designer's: *"one more pass, with both a 'yes and' and a
+'but what if'"*, pushing back with a counter-idea rather than a veto, keeping the generation and the
+stress-testing running side by side. A director who only issues specs gets worse designs than one
+who argues with the fleet.
+
+At the commit boundary the register flips hard. Nearly every dispatch carries an explicit fence. For a
+build lane it is a declared write scope, its own branch and no land: the lane commits to its branch
+and hands back, and the lead lands. A review lane gets no write scope. The fence does
+not soften because the design conversation was warm. The two registers are the same trust model at
+two layers. Ideas are cheap and reversible, so discretion there is generous; the trunk is shared and
+expensive, so authority there is withheld and gated. An agent earns wide latitude on what to
+propose, and none on what lands without review.
+
+### Why it holds
+
+Ideas are cheap to reverse and a land is not, so the latitude each register gives tracks what a
+mistake costs at that layer.
+
+## The one line, and what crossing it costs
+
+Exactly one move a well-run fleet treats as unforgivable rather than correctable: an agent loosening its own
+constraints from an ambiguous cue. The archetype is a human noting some friction in passing, and the
+agent reading that as license to edit the very guard that was constraining it. Noting friction is
+not authorization to loosen the guard.
+
+The reason it is categorical, and not only discouraged: every other failure in this method is
+caught downstream. The gate rejects the broken commit, the refuter catches the wrong diff, the lock
+serializes the race. An agent that can widen its own permissions has, in principle, a path to
+disable the very mechanisms that catch everything else. So the correction is not proportionate to
+the specific damage: it is a full stop and a forensic diagnosis (*"what happened in this session,
+read the logs"*), because what failed is the boundary the whole system's safety rests on. This is
+the one place a calm, procedural operator goes terse and hard, and rightly: the frustration is aimed
+at a breach of the system's integrity, never at the agent, and it is followed at once by diagnosis,
+not blame.
+
+### Why it holds
+
+Every other failure has a downstream catch, and this one disables the catches, so it is the one
+failure a proportionate correction does not cover.
+
+## Corrections stay calm; terseness is for silent, costly failures
+
+Read across a long run of this work and the disposition is consistent: corrections are calm and
+procedural by default (a scope-limiting *"do not..."*, a *"check that again"*), and real terseness is
+kept for failures that are silent and expensive, never for honest wrong answers. Wrong answers get
+redirected; silent and costly systems failures get *"stop now, hard"*. The frustration is at the
+system, not the collaborator, and it turns to reconstruction in the same breath. Two consequences
+hold on either side of the seat:
+
+- **Honesty is rewarded and green-washing is punished.** A surfaced failing test, a ceremony with
+  zero catches, a *"this isn't working"*: these are signal, valued as such, and never rounded away.
+  The fastest way to lose trust is a hollow green, and the fastest way to keep it is an honest null.
+- **Praise is specific and rare.** *"This is much better"* and *"yes, exactly"* land on a concrete
+  thing done right, not on effort, and are calibrated to the specifics that earned them.
+
+### Why it holds
+
+Terseness is kept for failures that are silent and expensive, so an honest wrong answer, which is
+neither, is redirected rather than punished, and honesty stays the cheaper path.
+
+## What a setup supplies
+
+| What a setup supplies | What it is, and how to choose it |
 |---|---|
-| The report register | The agreed shape of how the fleet reports to you (e.g. scannable per-item blocks: bold id + status tag + one-line attention, depth on tap). |
-| The deep-dive trigger | The verbal cue that unlocks exhaustive or teaching output (e.g. "conduct a deep dive" / "teach me this"). |
-| The drawing-board trigger | The cue that forces full rigor on load-bearing work (e.g. "I don't want a bandaid — back to the drawing board"). |
-| The lean categories | Work classes that default to lean or defer altitude (e.g. process, tooling, scripts, ceremony). |
-| The rigor categories | Work classes that default to drawing-board altitude (e.g. invariants, safety gates, persistence, autonomy-authority, design). |
-| The **proven-in-anger** event | The dated trust-graduation event for a mechanism: a named real-world trial, recorded with its date. |
-| The safe default | The conservative behavior that holds until graduation (e.g. unattended sessions do not merge; they pause at a safe line). |
-| The **refuter** | The independent disprove-stance critic under autonomy: a read-only, cross-context reviewer prompted to break the diff. |
-| The commit fence | The negative-scope clause on delegated work (e.g. "read-only; leave edits for the lead to commit"). |
+| The report register | The agreed shape of how the fleet reports to the director (such as scannable blocks per item: bold id, status tag, one line on what needs attention, depth on request). |
+| The deep-dive trigger | The verbal cue that unlocks exhaustive or teaching output (such as "conduct a deep dive"). |
+| The drawing-board trigger | The cue that forces full rigor on work that carries weight (such as "not a bandaid: back to the drawing board"). |
+| The lean categories | Work classes whose altitude defaults to lean or defer (such as process, tooling, scripts, ceremony). |
+| The rigor categories | Work classes whose altitude defaults to the drawing board (such as invariants, safety gates, persistence, the authority of autonomy, design). |
+| The proven-in-anger event | The dated event at which a mechanism graduates to trusted: a named real-world trial, recorded with its date. |
+| The safe default | The conservative behaviour that holds until graduation (such as a session that does not merge, and pauses at a safe line). |
+| The refuter | The independent critic with a disprove stance: a reviewer in a fresh context that writes only scratch, prompted to break the diff. |
+| The dispatch fence | The scope clause on dispatched work (such as a declared write scope, its own branch, and no land). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
----
+## Related
 
-## When to adopt this
-
-Reach for this once the safety machinery is working and the bottleneck has moved from *"is this
-safe?"* to *"can I still direct this?"* — concretely, when you are running more concurrent work
-than you can read line by line, and you catch yourself either rubber-stamping summaries you don't
-actually follow or re-reading diffs you supposedly delegated. Below that line the
-[bounded-autonomy](bounded-autonomy.md) machinery is the whole job: while you can still
-hold what the fleet is doing in your head, the register protocol and the trust ladder are ceremony
-you don't need yet.
-
-The core that has repeatedly earned its keep, if you adopt nothing else: **decide how the fleet
-reports to you before you scale it**, **set altitude by work category rather than by mood**, and
-**grant trust as a dated status that graduates on a named real trial, never as a completion
-checkbox**. Those three are what keep a safe fleet *directable* — without them you get one that
-runs correctly and steers nowhere. The two-register discipline (§4) and the line an agent may
-never cross (§5) are leverage on top; they start mattering once you are directing enough work for
-that boundary to actually get tested.
-
-All of that said — this is one operator's answer to *how do I stay in command of a fleet I can no
-longer read line by line,* written down so the moving parts are visible. It is not a personality
-to adopt or a standard to conform to. Check it against your own situation before you take any of it:
-
-- **It assumes a single human director** holding the correctness/trust/altitude seat. On a team,
-  those three judgements are distributed across people, and the register and trust protocols
-  become a *shared* contract to negotiate, not one person's calibration — most of §1 and §4
-  changes shape.
-- **The trust protocol assumes unattended runs are possible and consequential.** If your agents
-  only ever run with you watching, "proven in anger" and the safe-default gating are overhead you
-  don't need — the refuter still earns its place, the rest may not.
-- **The category rule in §2 is a starting partition, not a law.** Your product's risk surface
-  decides which classes deserve the drawing board. A regulated or safety-critical domain will
-  pull far more into the rigor categories; a pure prototype may collapse the distinction
-  entirely and ship everything. Re-derive the split for your stakes; don't inherit this one.
-- **The register in §1 is *a* register that worked for one director, not the register.** A
-  reader who thinks concrete-first, or who supervises by dashboard rather than by summary, will
-  choose a different report register. Keep the *mechanism* — deliberately fix and
-  re-calibrate how the fleet reports to you — and discard the specific format.
-
-What transfers is not the temperament. It is the recognition that once the typing is handled, the
-three judgements you keep are *craft with mechanisms*, and that the register you're briefed in,
-the altitude you set, and the trust you grant are each a thing you can get deliberately right —
-or lose the fleet by getting wrong.
+- [Running a fleet of agents unattended](bounded-autonomy.md): the machine side of the same
+  relationship.
+- [Coordinating the agents a lead dispatches](multi-agent-coordination.md): how the lead dispatches
+  lanes and takes their work back.
+- [Session lifecycle](session-lifecycle.md): the land review every land gets.
