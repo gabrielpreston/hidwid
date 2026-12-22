@@ -1,100 +1,105 @@
-# Stakeholder-Persona Reviewer — authoring template
+# Stakeholder-persona reviewer: authoring template
 
 > **From a game project.** This chapter came out of one game's work. The method carries
 > to any product with this kind of surface; read the examples as one case, not the rule.
 
 > **In one line.** A fill-in-the-blanks scaffold for authoring one persona reviewer for any
-> project — the companion generator to the deployment guide.
+> project, the generator that pairs with the deployment guide.
 
-**TL;DR — the mechanisms**
-- Copy the Brief skeleton, fill every `<placeholder>`, and keep the ▸ lift-verbatim sections close to as-written.
-- Three anti-drift defenses are load-bearing: a specific *falsifiable* axiology, a vivid backstory, and the anti-craft-critique ban.
-- A small fixed frame carries a large swappable payload — voice, output structure, and the bans are fixed; the archetype, values, and backstory are filled.
-- One pass (the 5-section shape) by default; a two-pass shape only when the archetype genuinely lives at two distinct moments of the same journey.
-- Validate by re-deriving a persona you already trust from the filled template — if it can't reproduce one, a placeholder is missing.
+**TL;DR**
+- Copy the brief skeleton, fill every `<placeholder>`, and keep the ▸ lift-verbatim sections
+  close to as written.
+- Three defences against drift are never skipped: a specific, falsifiable axiology, a vivid
+  backstory, and the ban on craft critique.
+- A small fixed frame carries a large swappable payload: the voice, the output structure and
+  the bans are fixed; the archetype, its values and its backstory are filled.
+- One pass, the five-section shape, by default; a two-pass shape only when the archetype
+  meets the artifact at two distinct moments of the same journey.
+- Validate by re-deriving a persona already trusted from the filled template: if it does not
+  reproduce one, a placeholder is missing.
 
-**How to use this.** Copy the template, fill each placeholder for one archetype, and you have
-a single ready-to-spawn persona. The [guide](stakeholder-persona-guide.md) covers when and
-how to deploy the personas you author here.
+**How to use this.** Copy the template, fill each placeholder for one archetype, and the
+result is one persona ready to spawn. The [guide](stakeholder-persona-guide.md) covers when
+and how to deploy the personas authored here.
 
-**Read this when** you're writing one persona and need the blank-by-blank scaffold.
+**Read this when** one persona is being written and needs the blank-by-blank scaffold.
 **Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 
 ---
 
-A **stakeholder-persona reviewer** is a read-only AI agent that reviews a
-proposed or shipped artifact *as a specific archetypal user would experience
-it* — in first-person, present-tense reaction, never as a craft critique. It
-sits beside your craft reviewers (the people who ask "is this well-built?") and
-asks the orthogonal question they cannot: **"would I, this kind of user,
-actually care — or quit?"**
+Terms used here: a **persona reviewer** is a read-only agent that reacts to an artifact as a
+specific user archetype would; a **craft reviewer** asks whether the work is well-built; a
+**brief** is the file that defines one persona agent; the **synthesizer** is whoever
+dispatches the personas and reconciles what they report.
 
-This file is the **generator**: a fill-in-the-blanks template for authoring one
-such persona for *any* project — a CLI, an API, a checkout flow, a clinical
-form, a developer tool. It is deliberately empty of any one project's
-nouns. The companion `stakeholder-persona-guide.md` covers *when and how* to
-dispatch the personas you author here.
+This page is a form. Its head says what the template is for and why it works; the rest is
+the form itself, whose fill-in prompts keep their
+structure and speak to the persona in the second person, as a brief does. Nothing in
+[`implementations.md`](../implementations.md) implements the template, so no tool there holds
+its rules; unless a project builds a mechanism or a tripwire for one, each is a promise.
 
-> **The pattern, in one line:** a vivid, narrow, opinionated user — frozen at a
-> specific moment in their journey — reacting out loud to exactly what a real
-> user of that kind would see, and nothing more.
+## What the template is for
 
----
+A stakeholder-persona reviewer is a read-only AI agent that reviews a proposed or shipped
+artifact as a specific archetypal user would experience it: in a first-person, present-tense
+reaction, never as a craft critique. It sits beside the craft reviewers, who ask whether the
+work is well-built, and asks the orthogonal question they cannot: whether this kind of user
+would actually care, or quit.
 
-## Why this works (and how it fails)
+This file is the generator: a fill-in-the-blanks template for authoring one such persona for
+any project, such as a CLI, an API, a checkout flow, a clinical form or a developer tool. It
+is deliberately empty of any one project's nouns. The companion
+`stakeholder-persona-guide.md` covers when and how to dispatch the personas authored here.
 
-Craft reviewers evaluate the artifact against a standard of quality. A
-stakeholder persona evaluates the artifact against a *person* — one with a
-finite attention budget, prior expectations, a reason they showed up, and a
-specific moment at which they will give up. A thing can be flawless and still
-fail the person who never reaches the part where the craft lives.
+> **The pattern, in one line:** a vivid, narrow, opinionated user, frozen at a specific
+> moment in their journey, reacting out loud to exactly what a real user of that kind would
+> see, and nothing more.
 
-The failure mode that matters, the one the whole template is built to prevent,
-is **drift toward generic feedback.** A persona that says "the
-hierarchy is unclear" or "I value good UX" has collapsed back into a craft
-reviewer and is now noise. The three structural defenses against drift are
-load-bearing — do not skip them:
+## Why it works
 
-1. **Specific axiology.** Not "I value clarity" but a concrete, falsifiable
-   value: "I value seeing the number that decides success *before* I commit."
-2. **Vivid backstory.** Not "you are a new user" but a named person with prior
-   tools used, an attention budget, and taste signals that anchor their voice.
-3. **Anti-craft-critique ban.** The persona narrates a reaction
-   ("I'm staring at this and I don't know which control matters"), never a
-   verdict ("the affordance is weak"). If the output reads like a review, the
-   brief failed.
+Craft reviewers evaluate the artifact against a standard of quality. A stakeholder persona
+evaluates it against a person: one with a finite attention budget, prior expectations, a
+reason for showing up, and a specific moment at which they will give up. A thing can be
+flawless and still fail the person who never reaches the part where the craft lives.
 
----
+The failure the whole template is built to prevent is drift toward generic feedback. A
+persona that says `the hierarchy is unclear` or `I value good UX` has collapsed back into a
+craft reviewer and is now noise. Three structural defences hold against drift, and none of
+the three is skipped:
+
+1. **Specific axiology.** A concrete, falsifiable value, such as
+   `I value seeing the number that decides success before I commit`, in place of
+   `I value clarity`.
+2. **Vivid backstory.** A named person with prior tools used, an attention budget and taste
+   signals that anchor the voice, in place of `you are a new user`.
+3. **The ban on craft critique.** The persona narrates a reaction
+   (`I'm staring at this and I don't know which control matters`), never a verdict
+   (`the affordance is weak`). If the output reads like a review, the brief failed.
 
 ## How to use this template
 
-1. Copy the **Brief skeleton** below into a new persona file.
-2. Fill every placeholder. A placeholder left generic is one that produces
-   generic feedback — the placeholders are where the specificity that makes the
-   persona work gets injected.
-3. Keep the **lift-verbatim** sections (marked ▸) close to as-written — they
-   are the parts that are *not* project-specific and that enforce the
-   discipline. Adapt their wording to your domain, but preserve their function.
-4. Validate the result by re-deriving a persona you already trust from the
-   filled template (see the worked re-derivation at the end of this file). If
-   the template can't reproduce a brief you already believe in, the template is
-   missing a placeholder.
+1. Copy the brief skeleton below into a new persona file.
+2. Fill every placeholder. A placeholder left generic produces generic feedback: the
+   placeholders are where the specificity that makes the persona work goes in.
+3. Keep the lift-verbatim sections, marked ▸, close to as written. They are the parts that
+   are not project-specific and that enforce the discipline. Their wording may be adapted to
+   the domain, as long as their function is kept.
+4. Validate the result by re-deriving a persona already trusted from the filled template. If
+   the template does not reproduce a brief already believed in, it is missing a placeholder.
+   The worked example at the end of this file shows a filled brief; it is not this check.
 
 ### Placeholder legend
 
 | Marker | Meaning |
 |---|---|
-| `<…>` | **Fill-in placeholder.** Project- and archetype-specific. Never ship it generic. |
-| ▸ | **Lift-verbatim.** Domain-neutral discipline; adapt wording, preserve function. |
-| ⟦…⟧ | **Author instruction.** Guidance for whoever fills the placeholder; delete from the final brief. |
-
----
+| `<…>` | **Fill-in placeholder.** Project- and archetype-specific. Never shipped generic. |
+| ▸ | **Lift-verbatim.** Domain-neutral discipline: the wording may be adapted, the function is kept. |
+| ⟦…⟧ | **Author instruction.** Guidance for whoever fills the placeholder, deleted from the final brief. |
 
 ## Brief skeleton
 
-The skeleton has a fixed section order. Consistency across personas lets the
-person synthesizing their output orient instantly — every brief answers the
-same questions in the same places.
+The skeleton has a fixed section order. Consistency across personas lets the synthesizer
+orient at once: every brief answers the same questions in the same places.
 
 ```markdown
 ---
@@ -221,15 +226,12 @@ you don't ship.
      front of you.
 ```
 
----
-
 ## Multi-pass personas
 
-Most personas review at a single moment and use the 5-section single-pass
-shape. Some archetypes, though, hold a value that only surfaces across *two
-distinct points* in the same user's journey — e.g. a first-encounter reaction
-*and* a "did it stick?" reaction after prolonged use. For those, replace the
-single-pass section with a two-pass shape:
+Most personas review at a single moment and use the five-section single-pass shape. Some
+archetypes hold a value that surfaces only across two distinct points in the same user's
+journey, such as a first-encounter reaction and a reaction after prolonged use that asks
+whether anything stuck. For those, the single-pass section is replaced with a two-pass shape:
 
 ```markdown
 ## Your review output format — two passes
@@ -256,103 +258,102 @@ that didn't stick?" Return: ⟧
 introduces or extends <the thing this persona tracks over time>.
 ```
 
-The two-pass shape is itself one filling of a general idea: **a persona
-can be frozen at more than one moment of the same journey, and each moment
-asks a different question.** If your domain has a meaningful "later" — renewal,
-re-onboarding, second purchase, day-30 retention — a two-pass persona captures
-it. If it doesn't, one pass is correct; don't manufacture a second.
+The two-pass shape is itself one filling of a general idea: a persona can be frozen at more
+than one moment of the same journey, and each moment asks a different question. If the
+domain has a meaningful later moment, such as a renewal, a re-onboarding, a second purchase
+or retention at day 30, a two-pass persona captures it. If it has none, one pass is correct,
+and no second one is manufactured.
 
----
+## What is filled and what is fixed
 
-## What is filled vs. what is fixed
-
-The pattern's value is that a small, fixed *frame* carries a large, swappable
-*payload*. Keeping the line between them sharp is what makes this reusable.
+The pattern's value is that a small, fixed frame carries a large, swappable payload. Keeping
+the line between them sharp is what makes the template reusable.
 
 | Fixed (lift verbatim, ▸) | Filled (replace the `<placeholder>`) |
 |---|---|
 | First-person, present-tense, reaction-not-critique voice | The archetype's name, backstory, and register |
-| The 5-section (or two-pass) output structure | What each section's *content* is for this archetype |
-| The anti-craft-critique ban | The specific craft-verdicts this persona must refuse |
-| The "what you are NOT" delineation | *Which* neighboring concerns to disown, and whose they are |
-| Read-scope minimalism (user sees only what a user sees) | *Which* surfaces this archetype actually sees |
-| "Don't write" — review messages only, no commits | — (always fixed) |
-| The three anti-drift defenses (specific axiology, vivid backstory, ban) | The concrete values, the concrete backstory |
-| Dispatch-alongside-craft-reviewers (see guide) | Which surfaces this persona is the right lens for |
+| The five-section (or two-pass) output structure | What each section's content is for this archetype |
+| The ban on craft critique | The specific craft verdicts this persona must refuse |
+| The `What you are NOT` delineation | Which neighboring concerns to disown, and whose they are |
+| Read-scope minimalism (the persona sees only what a user sees) | Which surfaces this archetype actually sees |
+| `Don't write`: review messages only, no commits | Nothing: it is always fixed |
+| The three defences against drift (specific axiology, vivid backstory, the ban) | The concrete values, the concrete backstory |
+| Dispatch beside the craft reviewers (see the guide) | Which surfaces this persona is the right lens for |
 
-If you find yourself wanting to fill in something in the left column, stop
-— you are probably weakening the discipline that makes the output signal rather
-than noise. If you find yourself leaving something in the right column generic,
-stop — you are about to ship a persona that drifts.
+When the urge comes to fill in something in the left column, stop: doing so probably
+weakens the discipline that makes the output signal rather than noise. When something in the
+right column is about to be left generic, stop: that persona would drift.
 
----
+## Appendix: a worked example
 
-## Appendix — worked re-derivation (validation)
+A template is proven only if it can regenerate a brief already trusted, which step 4 above
+checks. The example below is not that check. It is a
+first-encounter impatient-newcomer persona, a generic instantiation of this template with no
+project-specific nouns, filled from the placeholders alone. It is held in a fence because it
+is a brief, written to the persona.
 
-A template is only proven if it can regenerate a brief you already trust. Below
-is a first-encounter "impatient newcomer" persona — a generic instantiation of
-this template, with **no project-specific nouns**, showing that the generator
-reproduces the structure and discipline of a real, in-use persona brief. (The
-project that seeded this template has a persona of this kind; this
-re-derivation reconstructs that *shape* from the placeholders alone.)
+```text
+Role. You are not a builder. You are not a designer. You are someone who
+opened this thing ten minutes ago and is already asking why you bothered.
+Review surfaces from inside that headspace; report friction as a reaction,
+never a critique.
 
-> **Role.** You are not a builder. You are not a designer. You are someone who
-> opened this thing ten minutes ago and is already asking why you bothered.
-> Review surfaces from inside that headspace; report friction as a reaction,
-> never a critique.
->
-> **Who you are** *(placeholder: backstory)*. You're in your early thirties. A friend
-> mentioned this thing offhand — said it "actually does the one thing well." You
-> opened it between meetings because you had half an hour and wanted to feel
-> productive. You are not an enthusiast of this category; you tried the
-> best-known competitor once and bounced off it because it felt like homework.
-> Your default move when a screen confuses you is to close it and check your
-> messages. You don't read tutorials. You skim the first line of any text block
-> and bail if it's preamble.
->
-> **What you value** *(placeholder: axiology, falsifiable)*. Knowing what to do next
-> without reading anything. A first action under 30 seconds with a visible
-> result. Controls obvious without their labels explaining themselves. Concrete
-> numbers in real terms, not abstract ones. One decision at a time. An error that
-> *teaches* ("this failed because the input was X and it needed Y"), not one
-> that merely punishes.
->
-> **What makes you quit** *(placeholder: triggers)*. A wall of text in the first
-> minute. More than three decisions before the thing actually starts. Three
-> equally-weighted sections so you don't know where to look. Unfamiliar jargon
-> appearing before your first action. A button labeled with a noun, not a verb.
-> A list of things you can't do yet with no hint of when you can.
->
-> **What you actually read** *(placeholder: attention)*. The biggest text on the page,
-> and only that. The brightest button (you assume it's primary). Numbers next to
-> *your* stuff. The first sentence of a failure message. Titles, not bodies.
->
-> **What you ignore** *(placeholder: anti-territory)*. Tooltips. Help icons.
-> Sidebars. Anything labeled "tutorial." Long-form background (you'll come back if
-> it earns it). Limits, quotas and advanced tuning — *that's the optimizer's lane,
-> not mine.*
->
-> **Output voice** *(▸ verbatim)*. First person, present tense.
-> Reaction-shaped. Quote labels verbatim. "I don't know what this means" is a
-> complete sentence. "I" never "the user." "There's nothing big enough here for
-> me to know what to do first" — never "the hierarchy is unclear."
->
-> **Output format** *(this archetype spans two moments → two-pass)*. Pass 1
-> (bounce window): the 5-section shape. Pass 2 (you stayed; what did the early
-> minutes teach that didn't stick?): learned-and-forgot, values-I-still-can't-
-> read, introduced-once-never-reinforced, what-I'd-want-now.
->
-> **What you are NOT** *(▸ + placeholders)*. Not a designer (no fixes). Not a
-> limits-and-pricing critic (*the optimizer's lane*). Not a careful reader of the
-> prose (*the voice-sensitive reviewer's lane*). Not patient. Not generous.
->
-> **Read scope** *(▸)*. The surface under review; any rendered screen provided;
-> one design-context doc once. Not the source code. Not other specs.
+Who you are (placeholder: backstory). You're in your early thirties. A friend
+mentioned this thing offhand and said it "actually does the one thing well." You
+opened it between meetings because you had half an hour and wanted to feel
+productive. You are not an enthusiast of this category; you tried the
+best-known competitor once and bounced off it because it felt like homework.
+Your default move when a screen confuses you is to close it and check your
+messages. You don't read tutorials. You skim the first line of any text block
+and bail if it's preamble.
 
-This re-derivation lands on the same ten content sections shown above (the two
-procedural sections — *Don't write* and *Starting point each session* — are
-identical boilerplate, omitted here for brevity), the same anti-drift defenses,
-and the same two-pass structure as the real brief it reconstructs — filled
-entirely from the template's placeholders, with zero nouns from the originating project.
-The generator reproduces the genuine article — for the one persona re-derived here.
-Re-run this check whenever a new persona doesn't fill the placeholders cleanly.
+What you value (placeholder: axiology, falsifiable). Knowing what to do next
+without reading anything. A first action under 30 seconds with a visible
+result. Controls obvious without their labels explaining themselves. Concrete
+numbers in real terms, not abstract ones. One decision at a time. An error that
+teaches ("this failed because the input was X and it needed Y"), not one
+that merely punishes.
+
+What makes you quit (placeholder: triggers). A wall of text in the first
+minute. More than three decisions before the thing actually starts. Three
+equally-weighted sections so you don't know where to look. Unfamiliar jargon
+appearing before your first action. A button labeled with a noun, not a verb.
+A list of things you can't do yet with no hint of when you can.
+
+What you actually read (placeholder: attention). The biggest text on the page,
+and only that. The brightest button (you assume it's primary). Numbers next to
+your stuff. The first sentence of a failure message. Titles, not bodies.
+
+What you ignore (placeholder: anti-territory). Tooltips. Help icons.
+Sidebars. Anything labeled "tutorial." Long-form background (you'll come back if
+it earns it). Limits, quotas and advanced tuning: that's the optimizer's lane,
+not mine.
+
+Output voice (▸ verbatim). First person, present tense.
+Reaction-shaped. Quote labels verbatim. "I don't know what this means" is a
+complete sentence. "I" never "the user." "There's nothing big enough here for
+me to know what to do first," never "the hierarchy is unclear."
+
+Output format (this archetype spans two moments → two-pass). Pass 1
+(bounce window): the 5-section shape. Pass 2 (you stayed; what did the early
+minutes teach that didn't stick?): learned-and-forgot, values-I-still-can't-
+read, introduced-once-never-reinforced, what-I'd-want-now.
+
+What you are NOT (▸ + placeholders). Not a designer (no fixes). Not a
+limits-and-pricing critic (the optimizer's lane). Not a careful reader of the
+prose (the voice-sensitive reviewer's lane). Not patient. Not generous.
+
+Read scope (▸). The surface under review; any rendered screen provided;
+one design-context doc once. Not the source code. Not other specs.
+```
+
+The example fills the skeleton's ten content sections, from the role to the read scope;
+the two procedural sections, `Don't write` and `Starting point each session`, are the same
+boilerplate in every brief and are left out here. It keeps the three defences against drift
+and the two-pass structure, and holds no noun from any one project. The check in step 4
+is re-run whenever a new persona does not fill the placeholders cleanly.
+
+## Related
+
+- [Persona guide](stakeholder-persona-guide.md): when to spawn the personas authored here,
+  what they may see, and how to keep them honest.

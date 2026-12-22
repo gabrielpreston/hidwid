@@ -1,342 +1,311 @@
-# Frontend anti-slop: look before you change, and know what your model defaults to
+# Frontend anti-slop: look before changing, and know the model's default
 
 > **From a game project.** This chapter came out of one game's work. The method carries
 > to any product with this kind of surface; read the examples as one case, not the rule.
 
 > **In one line.** Keep agent-produced UI from converging on the model's competent,
-> on-distribution default — by breaking that default and forcing every visible change to
-> be a looked-at one.
+> on-distribution default, by breaking that default and making every visible change a
+> looked-at one.
 
-**TL;DR — the mechanisms**
-- Capture before/after screenshots: make every UI change a looked-at change.
-- Name your model's default house style so you can deliberately break it.
-- A two-surface font policy: distinctive display type, legible body type.
-- A throwaway verdict agent reviews the pixels so the lead never reads them.
+**TL;DR**
+- Name the model's house default, and give exact values rather than adjectives, so the
+  default does not take the look back.
+- Split the font policy by surface: a distinctive display face, a legible body chain.
+- Capture a UI before its first edit, and again before the work is reported done.
+- Polish in a loop with a fixed rubric and a hard cap on cycles.
+- A throwaway agent reads the pixels and returns a one-line verdict, so the lead never holds
+  the images.
 
-**Read this when** an agent is producing user-facing UI you don't want to look generated.
+**Read this when** an agent is producing user-facing UI that should not look generated.
 **Big ideas:** [defend the experience in review](../start/overview.md#7-defend-the-experience-in-review)
 
 ---
 
-How to keep agent-produced or AI-assisted UI from converging on a generic,
-"designed-by-committee" look — and how to make every user-visible change a
-*looked-at* change rather than a blind one. The premise is that a capable model,
-left to its own judgement, produces interface work that is competent, plausible,
-and **on-distribution** — which is exactly the problem. It looks intentional while
-being the average of everything the model has seen. The defenses below are not
-about taste; they are about **breaking the default and forcing observation**, so
-that the pixels that ship are ones someone (or some process) actually evaluated.
+Terms used here: the **merge gate** is the set of checks a change must pass to land, as
+[the gate is the product](../principles/gate-is-the-product.md) defines it; the **lead** is
+the agent session that drives the work and dispatches the others; a **subagent** is an agent
+the lead dispatches for one task, whose context is discarded when it returns; the **house
+default** is the look a model converges on when nothing tells it otherwise.
 
-This is project-agnostic method drawn from a working implementation. It names
-the things a project must supply for itself, such as its palette direction, its
-font names and the viewports it captures, and leaves each value to you. The
-[*What you supply*](#what-you-supply) section near the end collects them in one
-place, and a [what-to-strip](#what-to-strip) section lists what to leave behind
-from any source project so you don't inherit its expression by accident.
+This chapter covers how agent-produced UI is kept off a generic, designed-by-committee look,
+and how every user-visible change is made a looked-at one rather than a blind one. A capable
+model, left to its own judgement, produces interface work that is competent, plausible and
+on-distribution, and that is the problem: the work looks intentional while being the average
+of everything the model has seen. The defences below break the default and force
+observation, so that the pixels that ship are ones someone, or some process, evaluated.
 
-It is the **user-facing-surface companion** to the
-[engineering-discipline chapter](../practice/engineering-discipline.md): that doc
-converts correctness norms into build-enforced invariants (the lint/type/test
-merge gate, layer boundaries, coverage floors). This doc covers the one class of change
-that gate *cannot* catch — a UI that compiles, passes every test, and still looks
-generic or silently regressed. Visual quality has no green checkmark; it has a
-disciplined looking-loop instead. Adopt the engineering chapter for *what must be
-true* before code commits; adopt this for *what must be looked at* before UI
-ships.
+The method is project-agnostic, drawn from a working implementation. A project supplies its
+own values, such as its palette direction, its font names and the viewports it captures;
+[What a project supplies](#what-a-project-supplies) collects them near the end, and
+[What to strip](#what-to-strip) lists what to leave behind from any source project, so that
+its look is not inherited by accident. Nothing in [`implementations.md`](../implementations.md)
+implements this chapter, so no tool there holds its rules; unless a project builds a
+mechanism or a tripwire for one, each is a promise, as
+[promises versus mechanisms](../principles/promises-and-mechanisms.md) defines it.
 
----
+It is the user-facing companion to the
+[engineering-discipline chapter](../practice/engineering-discipline.md), which turns
+correctness norms into checks the merge gate runs, such as lint, types, tests and layer
+boundaries. This chapter covers the one class of change those checks cannot catch: a UI that
+compiles, passes every test, and still looks generic or has quietly regressed. Visual quality
+has no green check; it has a disciplined looking loop instead. The engineering chapter says
+what must hold for a change to land, and this one says what must be looked at before a UI
+change ships.
 
 ## Why this shape
 
-Four observations drive the four parts below.
+Four observations drive the ideas below.
 
-1. **A model's weak point is not generic slop — it is its own house style.**
-   Anti-slop guidance written against an older model forbids *that* model's
-   tells (a named sans-serif, a particular gradient). The model you are using now
-   has a *different* default, and a checklist of yesterday's tells gives zero
-   protection against it. Worse, the current default usually *looks* deliberate,
-   so it passes a casual review. Anti-slop must be **model-relative**, and the
-   only reliable levers are concrete, not prohibitive.
+1. **A model's weak point is its own house style.** Anti-slop guidance written against an
+   older model forbids that model's tells, such as a named sans-serif or a particular
+   gradient. The model in use now has a different default, and a checklist of yesterday's
+   tells gives no protection against it. The current default also tends to look deliberate,
+   so it passes a casual review. Anti-slop has to be relative to the model, and the only
+   reliable levers are concrete, not prohibitive.
+2. **The merge gate is blind to appearance.** Lint, types and tests check behavior and
+   structure. None of them can tell that a layout got denser, a hierarchy inverted, or a
+   high-impact moment was flattened. The instrument for visual regression is a person or an
+   agent reading the before and the after, so the looking has to be a required step, not a
+   hoped-for habit.
+3. **Iteration without a stop condition burns budget for less and less return.** A capture,
+   edit and recapture loop is the right shape for visual polish, but it has no natural end:
+   there is always one more nitpick. It needs a hard cap on cycles, so that it ends and hands
+   the unresolved calls back to a human.
+4. **Verification is expensive in the wrong context.** Reading full-page images into the
+   lead's context to answer "does this look right?" is among the most wasteful things a UI
+   session does. The answer is one word, but the image costs thousands of tokens and stays in
+   the lead's working set. The verdict belongs in a throwaway context that returns a string.
 
-2. **The build gate is blind to appearance.** Lint, types, and tests verify
-   behavior and structure. None of them can tell you a layout got denser, a
-   hierarchy inverted, or a ceremony moment was flattened. The only instrument
-   for visual regression is **a human or agent reading the before and the after**
-   — which means the looking has to be a required step, not a hoped-for habit.
+Each idea below applies one move: the model observes rather than assumes, and each
+observation is made where it is cheapest.
 
-3. **Iteration without a stop condition burns budget for diminishing return.**
-   A capture-edit-recapture loop is the right shape for visual polish, but it has
-   no natural terminus — there is always one more nitpick. It needs a **hard cycle
-   cap** so it converges and hands unresolved calls back to a human.
+## Name the model's default, and specify against it
 
-4. **Verification is expensive in the wrong context.** Reading full-page images
-   into the orchestrating agent's context to answer "does this look right?" is the
-   single most wasteful thing a UI session does — the answer is one word, but the
-   image costs thousands of tokens and pollutes the driver's working set. The
-   verdict belongs in a throwaway context that returns a string.
+Generic anti-slop guidance is usually a blocklist: avoid these overused fonts, this clichéd
+gradient, these predictable layouts. The list was written against one model's distribution.
+The model in use has its own distribution, and so its own tells: a preferred background
+warmth, a default display face, a signature accent color, a habitual layout rhythm. A
+blocklist of the previous model's tells does not constrain the current model at all. The
+model avoids the banned items and lands on its own default, which the list never named. That
+default also tends to look intentionally designed: a coherent, tasteful, generic style with
+nothing broken or cheap about it. It survives a casual "looks fine" review, which is the
+moment slop ships.
 
-The four parts are four applications of one move: **make the model observe rather
-than assume, and put each observation where it is cheapest.**
+So the house default is discovered and named, and the look is specified against it in
+concrete terms.
 
----
-
-## Part 1 — anti-slop is relative to the model you are using
-
-### The trap
-
-Generic-AI-aesthetic guidance is usually a *blocklist*: avoid these overused
-fonts, avoid this clichéd gradient, avoid these predictable layouts. That list
-was written against a specific model's distribution. The model in front of you
-has its own distribution, and therefore its own tells — a preferred background
-warmth, a default display typeface, a signature accent color, a habitual layout
-rhythm. **A blocklist of the previous model's tells does not constrain the current
-model at all.** It will dutifully avoid the banned items and land on its *own*
-default, which the list never named.
-
-The trap has a second jaw: the current model's default tends to look
-**intentionally designed**. It is not obviously broken or obviously cheap — it is
-a coherent, tasteful, *generic* style. That makes it survive a casual "looks fine"
-review, which is the exact moment slop ships.
-
-### Why prohibitions fail and concretes work
-
-Telling a model "don't use your default palette" or "make it less generic" does
-not produce variety — it produces *a different fixed default*. Negative,
-directional instructions push the model from one attractor to another; they never
-push it off attractors entirely. Two levers actually work, both concrete:
-
-- **Specify the spec.** Give exact values — background and accent as literal color
-  tokens, display and body typefaces by name, spacing/density targets in real
-  units. A capable model follows a concrete spec precisely. The specificity is the
-  point: every degree of freedom you leave to "judgement" is a degree the default
+- **Specify the values.** Background and accent as literal color tokens, display and body
+  faces by name, spacing and density targets in real units. A capable model follows a
+  concrete spec precisely, and every degree of freedom left to judgement is one the default
   reclaims.
+- **Propose, then pick.** For a new surface with no settled direction, the agent proposes
+  three or four distinct directions, each a one-line rationale with its concrete tokens
+  (background, accent, type pairing). A human picks one, and the agent builds only that.
+  Generating candidates that really differ breaks the pull toward one default, and the
+  human's pick supplies the taste the model lacks.
+- **Specify a direction that resembles the default.** When a project's own direction happens
+  to resemble the model's default, it must be specified, never implied. A direction left to
+  judgement is rebuilt as the generic default and read as deliberate. The live token source
+  is cited as ground truth, so the model does not re-derive the look from an adjective.
+- **Carry a short, verbatim, model-current anti-slop block.** It bans the current model's
+  actual tells, asks for a committed palette of one dominant color and an accent over a timid,
+  evenly spread one, keeps motion for a few high-impact moments, and builds atmosphere rather
+  than defaulting to flat fills. Carried in any UI-producing agent's brief, it sets a floor.
+  The warning about the house default is the higher-signal half: when the block and the
+  warning compete for space, the warning stays.
 
-- **Propose-then-pick.** For a new surface with no locked direction, have the
-  agent propose 3–4 *distinct* directions — each a one-line rationale plus its
-  concrete tokens (background hex, accent hex, type pairing) — then a human picks
-  one and the agent builds only that. The act of generating genuinely different
-  candidates breaks the single-default pull; the human pick supplies the taste the
-  model cannot.
+### Why it holds
 
-> The corollary that bites: **if your own design direction happens to resemble the
-> model's default, you must specify it, never imply it.** A direction left to
-> "judgement" will be reconstructed *as the generic default* and read as
-> deliberate. Cite the live token source as ground truth; do not let the model
-> re-derive the look from an adjective.
+An instruction to avoid the default palette, or to make the work less generic, does not
+produce variety; it produces a different fixed default. A negative, directional instruction
+pushes the model from one attractor to another and never off attractors entirely. A concrete
+value leaves the default nothing to fill, and a set of candidates that differ leaves it no
+single answer to fall into. The block is re-audited whenever the model tier changes, because
+a stale block is worse than none: it creates false confidence.
 
-### Keep a minimal verbatim anti-slop block — but know what it is for
+## Split the font policy by surface
 
-A short, model-current anti-slop instruction (ban the *current* model's actual
-tells; demand committed, dominant-color-plus-accent palettes over timid evenly-
-distributed ones; reserve motion for a few high-impact moments; build atmosphere
-rather than defaulting to flat fills) is still worth carrying in any UI-producing
-agent's brief. Its job is to set a floor. But the **higher-signal half is the
-model-default warning above** — when the block and the default-warning compete for
-space, keep the warning. Re-audit the block whenever the model tier changes; a
-stale anti-slop block is worse than none because it creates false confidence.
-
-### The two-surface font split — distinctiveness vs. legibility
-
-Anti-slop guidance that says "avoid system fonts" is right for *display* surfaces
-and wrong for *body* surfaces. System fonts are the operating system's
-reading-optimized choice for long-form and dense text; overriding them everywhere
-trades legibility for distinctiveness on surfaces that gain nothing from it — an
-accessibility regression dressed as a design choice. Split the ban by surface
-class:
+Anti-slop guidance that says to avoid system fonts is right for display surfaces and wrong
+for body surfaces. So the ban is split by surface class.
 
 | Surface class | Examples | Font policy |
 |---|---|---|
-| **Display** | titles, headings, modal/section headers, narrative prose blocks, ceremony lines | The anti-slop ban applies in full — a distinctive, chosen typeface, no generic default sans. |
-| **Body / data** | paragraphs, table cells, numeric data, tooltips, form inputs, dense rows | Relax to a **reading-optimized fallback chain** for legibility — prefer the platform's serif/reading stack over a generic `system-ui`/`sans-serif` keyword, but never override into something less legible for the sake of distinctiveness. |
+| **Display** | titles, headings, modal and section headers, narrative prose blocks, high-impact lines | The anti-slop ban applies in full: a distinctive, chosen face, no generic default sans. |
+| **Body and data** | paragraphs, table cells, numeric data, tooltips, form inputs, dense rows | Relaxed to a reading-optimized fallback chain for legibility: the platform's serif or reading stack is preferred over a generic `system-ui` or `sans-serif` keyword, and nothing is overridden into something less legible for the sake of distinctiveness. |
 
-The split is enforced at design-time, not by a linter. The tie-breaker for an
-ambiguous surface: **what does the user look at for more than a few seconds at a
-time?** If the answer is the text itself, it is a body/data surface and legibility
-wins.
+The split is applied at design time; no linter checks it. The tie-breaker for an ambiguous
+surface is what a reader looks at for more than a few seconds at a time. If that is the text
+itself, the surface is body or data, and legibility wins.
 
----
+### Why it holds
 
-## Part 2 — look at the pixels before you change them
+System fonts are the operating system's reading-optimized choice for long-form and dense
+text. Overriding them everywhere trades legibility for distinctiveness on surfaces that gain
+nothing from it, an accessibility regression dressed as a design choice.
 
-### The rule
+## Look at the pixels before changing them
 
-Before the **first edit to a user-facing UI file** in a session or task, capture
-and analyze the before-state. UI is a first-class concern; editing it blind
-destroys the ability to do honest before/after comparison and silently flattens
-informed choices into "looks fine I guess." The looking is a *required step that
-precedes the first edit*, not a review you do afterward.
+Before the first edit to a user-facing UI file in a session or task, the before-state is
+captured and analyzed. The looking is a required step that precedes the first edit, not a
+review done afterward.
 
-### What counts as user-facing
+A change is user-facing when someone returning to the product would notice the difference
+within about 30 seconds of use: component swaps, layout shifts (a list to a grid, a route to a
+modal), color, hierarchy and token changes, copy rewrites that change density or hierarchy,
+new panels or affordances.
 
-A change is user-facing when **someone returning to the product would notice the
-difference within ~30 seconds of use**: component swaps, layout shifts
-(list→grid, route→modal), color/hierarchy/token changes, copy rewrites that
-change density or hierarchy, new panels or affordances. A change is *not*
-user-facing when the rendered output is pixel-identical (pure refactor, file
-moves, type-only edits), when it is test- or fixture-only, or when it is data that
-flows through an existing unchanged render path. When uncertain whether a refactor
-is truly pixel-identical, prove it: capture, change, recapture, diff.
+The protocol has five steps.
 
-### The protocol
+1. **Run the app** against a seeded state that surfaces the affected screens, with whatever
+   test or development bridge injects fixture state deterministically.
+2. **Capture the before-state.** A structural snapshot, such as an accessibility-tree
+   snapshot, answers any functional question (is the element present, is its role right, does
+   keyboard navigation work) far more cheaply than an image. A screenshot is spent only on a
+   question that needs visual judgement: layout, color, hierarchy. A design comparison
+   captures the relevant set of viewports, and both themes when a color, contrast or
+   hierarchy decision is in scope.
+3. **Read each capture and write a sentence or two of notes**: what works now that the change
+   must preserve, what is weak that the change is meant to fix, and anything the pixels show
+   that the spec did not mention.
+4. **Keep the evidence out of the repository**, in a scratch or temporary path. Before and
+   after captures are session evidence, not committed assets.
+5. **Then edit.** After the change, recapture at the same viewports and themes and compare,
+   before the work is reported complete.
 
-1. **Run the app** against a seeded state that surfaces the affected screen(s).
-   Use whatever test/dev bridge injects fixture state deterministically.
-2. **Capture the before-state.** Prefer a **structural/accessibility-tree
-   snapshot** for any *functional* question (is the element present? is the role
-   right? does keyboard nav work?) — it is far cheaper than an image. Escalate to
-   a **screenshot** only for questions that require visual judgement (layout,
-   color, hierarchy). For design comparison, capture the relevant set of viewports
-   and both themes when a color/contrast/hierarchy decision is in scope.
-3. **Read each capture and write a sentence or two of observation notes** — what
-   currently works that the change must preserve, what is weak that the change is
-   trying to fix, and anything the pixels show you that the spec did not mention.
-4. **Stash the evidence ephemerally** (a scratch or temp path), never in the repo.
-   Before/after diff artifacts are session evidence, not committed assets — the
-   repository stays free of them.
-5. **Then edit.** After the change lands, recapture at the same viewports/themes
-   and compare. This catches the regressions the test suite cannot measure —
-   hierarchy inversion, ceremony loss, an accidental density spike — and it
-   happens *before* the work is reported complete, not after.
+One check carries to any stack. When a capture after a change looks identical to the one
+before it and the hot reload may never have fired, the served asset is checked against disk
+before the pixels are trusted: the transformed source is fetched from the development server
+and the edit confirmed in it. A stale transform or a caching layer can make a real change
+invisible and send a session chasing a phantom. Restarting the development server is the
+instant stopgap; confirming that the served bytes changed is the definitive check.
 
-### A portable gotcha: trust disk, not the rendered frame
+### Why it holds
 
-If a post-change capture looks identical to the before-capture and you suspect the
-hot-reload never fired, **verify the served asset reflects disk before trusting
-the pixels** — fetch the transformed source from the dev server and confirm your
-edit is in it. A stale-transform / caching layer can make a real change invisible
-and a real session chase a phantom. The instant stopgap is restarting the dev
-server; the definitive check is confirming the served bytes changed.
+UI is a first-class concern. Editing it blind destroys the honest before-and-after
+comparison and quietly flattens informed choices into "looks fine". The capture after the
+change catches the regressions the test suite cannot measure, such as a hierarchy inversion,
+a lost high-impact moment or an accidental density spike, and it does so before the work is
+reported done rather than after.
 
----
+### When it does not apply
 
-## Part 3 — iterate in a bounded loop
+A change is not user-facing when its rendered output is pixel-identical (a pure refactor, a
+file move, a type-only edit), when it touches only tests or fixtures, or when it is data that
+flows through an existing, unchanged render path. When it is unclear whether a refactor is
+pixel-identical, a capture before the change and one after it, diffed, settles it.
 
-When a surface needs polish rather than a single specified change, the right shape
-is a closed loop: capture → evaluate against a rubric → edit → recapture →
-re-evaluate, ending with a multi-viewport / multi-theme verification pass. Three
-properties make the loop trustworthy:
+## Iterate in a bounded loop
 
-- **Evaluate against an explicit rubric, not vibes.** Score each pass on the same
-  named dimensions (hierarchy, semantic color, density/scannability, touch
-  ergonomics, text quality, aesthetic alignment, motion/feedback) and tag each
-  finding by severity. A fixed rubric makes "better" falsifiable and keeps
-  successive passes comparable.
+When a surface needs polish rather than a single specified change, the work runs as a closed
+loop: capture, evaluate against a rubric, edit, recapture, evaluate again, ending with a
+verification pass over several viewports and themes.
 
-- **Prefer the cheap instrument first.** Re-check structure with an
-  accessibility-tree snapshot every cycle; only spend a screenshot when a *visual*
-  finding (color, aesthetic) actually needs the pixels. Most cycles resolve on the
-  structural check alone.
+- **Evaluate against an explicit rubric.** Each pass is scored on the same named dimensions
+  (hierarchy, semantic color, density and scannability, touch ergonomics, text quality,
+  aesthetic alignment, motion and feedback), and each finding is tagged by severity.
+- **Use the cheap instrument first.** Structure is re-checked with an accessibility-tree
+  snapshot every cycle, and a screenshot is spent only when a visual finding, such as color
+  or aesthetics, needs the pixels. Most cycles resolve on the structural check alone.
+- **Cap the cycles hard.** The loop has a maximum number of edit cycles, a small number;
+  three is a sound default. Responsive fixes found during the final verification pass are
+  scoped repairs, not new cycles, and get a small bound of their own.
 
-- **Cap the cycles — hard.** Set a maximum (a small number — three is a sound
-  default) of edit cycles. If high-severity findings remain after the cap, **stop,
-  report them, and let a human decide** — do not enter another cycle. Responsive
-  fixes discovered during the final verification pass are scoped repairs, not new
-  cycles, but they get their own small bound too. The cap is what converts an
-  open-ended polish loop into a terminating process.
+The loop ends in a structured report: what was evaluated, the finding counts per cycle, what
+was resolved and by which change, what remains (with severity and reason), and a table of
+viewports by themes verified. The report lets a human ratify or override the result without
+re-running the loop.
 
-The output is a structured report: what was evaluated, the per-cycle finding
-counts, what got resolved with the specific change made, what remains (with
-severity and reason), and a viewport×theme verification table. The report is the
-artifact that lets a human ratify or override without re-running the loop.
+### Why it holds
 
----
+A fixed rubric makes "better" falsifiable and keeps successive passes comparable, where a
+judgement by feel does neither. The cap turns an open-ended polish loop into a process that
+ends.
 
-## Part 4 — keep verification out of the driver's context
+### What it gives up
 
-The orchestrating ("lead") context is the most expensive place to answer a visual
-yes/no question, and the most harmful to pollute. Reading a full-page image into
-it to confirm "does the border render at mobile width?" costs thousands of tokens
-for a one-word answer and leaves the image resident in the driver's working set
-for the rest of the session.
+High-severity findings can remain after the cap. The loop then stops, reports them and lets
+a human decide, rather than entering another cycle.
 
-The rule: **a verification verdict is produced in a throwaway context and returned
-as a string.** Spawn a disposable subagent (in its own isolated workspace if it
-needs to run the app) that captures, reads, judges, and returns one line —
-"contrast passes" / "border missing at mobile" / "looks correct." The driver
-receives the verdict, never the pixels; the subagent's context is discarded.
+### When it does not apply
 
-Two refinements:
+The loop is for a surface that needs polish. A single specified change does not need it.
 
-- **Use the structural snapshot first even here.** If an accessibility-tree
-  assertion answers the question, no screenshot is needed at all.
-- **The one exception** is a genuinely ambiguous regression where a human must
-  make a *design* call — then a single targeted crop (not a full-page image) read
-  into the lead context is acceptable, because the cost buys an irreducible
-  judgement. Spot-checks that a one-word verdict would settle never qualify.
+## Keep verification out of the lead's context
 
-This is the visual-work corollary of a general agent-economy principle: large
-intermediate results stay out of the orchestrator; only conclusions flow upward.
+The lead is the most expensive place to answer a visual yes-or-no question, and the most
+harmful to fill. Reading a full-page image into it to confirm that a border renders at mobile
+width costs thousands of tokens for a one-word answer, and the image stays in the lead's
+working set for the rest of the session.
 
----
+So a verification verdict is produced in a throwaway context and returned as a string. A
+disposable subagent, in its own isolated workspace if it needs to run the app, captures,
+reads, judges and returns one line: "contrast passes", "border missing at mobile" or
+"looks correct". The lead receives the verdict, never the pixels, and the subagent's context
+is discarded. The structural snapshot comes first here too: if an accessibility-tree assertion
+answers the question, no screenshot is taken at all.
 
-## What you supply
+### Why it holds
 
-Your token source and your model's house default come from your actual design
-tokens and from what your model produces unprompted; an agent can read the first
-straight from your project, per [`start/overview.md`](../start/overview.md).
+It is the visual case of a general rule for agent work: large intermediate results stay out
+of the lead, and only conclusions flow up to it.
 
-| What you supply | What it is, and how to choose it |
+### When it does not apply
+
+A regression that is truly ambiguous, where a human must make a design call, is the
+exception. A single targeted crop, not a full-page image, may then be read into the lead's
+context, because the cost buys a judgement nothing else can make. A spot-check that a
+one-word verdict would settle never qualifies.
+
+## What a project supplies
+
+The token source and the house default come from the project's design tokens and from what
+its model produces unprompted; an agent can read the first straight from the project, per
+[`start/overview.md`](../start/overview.md).
+
+| What a project supplies | What it is, and how to choose it |
 |---|---|
-| The anti-slop block | A short, *model-current* instruction banning today's actual tells; re-audited each time the model tier changes. |
-| The house default | Whatever your current model converges on unprompted (one model tier's was a warm cream background, a serif display face and a terracotta accent): discover it, then warn against it by name. |
-| The token source | Your authoritative, concrete source of palette and type tokens, such as a live CSS variable ramp, which the model must cite, not reconstruct. |
-| The display font and body font chain | Your two-surface type policy: a distinctive display face, and a reading-optimized fallback chain for body and data. |
-| The user-facing threshold | Your own test for what counts as a user-visible change (this chapter's default: someone returning to the product would notice within about 30 seconds). |
-| How you run the app | However you launch a seeded instance of the running product. |
-| The fixture bridge | Your deterministic state-injection mechanism, such as an in-page test bridge or seed parameters in the URL. |
-| The viewport set | The viewports your audience actually uses (e.g. desktop 1920×1080 and mobile 390×844 for design comparison, plus a mid-size one such as 768×1024 for visual-regression baselines, which are a separate artifact). |
-| The theme set | The themes you ship (e.g. light and dark). |
-| The snapshot and screenshot tools | Your cheap structural capture (an accessibility-tree snapshot) and your expensive visual one (an image capture). |
-| The scratch path | Any out-of-repo location for ephemeral before/after evidence. |
-| The rubric | Your named, severity-tagged evaluation dimensions (Part 3 lists seven). |
-| The cycle cap | Your hard iteration ceiling before handing back to a human (default 3 edit cycles). |
-| The verdict subagent | Your disposable verification context that returns a string, not pixels. |
-| The stale-transform check | Your way to confirm the served bytes reflect disk when a change looks invisible (fetch the dev server's transformed source; restart it as the stopgap). |
+| The anti-slop block | A short, model-current instruction banning today's actual tells, re-audited each time the model tier changes. |
+| The house default | Whatever the current model converges on unprompted: discovered, then warned against by name. One model tier's, undated here, was a warm cream background, a serif display face and a terracotta accent. |
+| The token source | The authoritative, concrete source of palette and type tokens, such as a live CSS variable ramp, which the model cites rather than reconstructs. |
+| The display font and body font chain | The two-surface type policy: a distinctive display face, and a reading-optimized fallback chain for body and data. |
+| The user-facing threshold | The project's own test for what counts as a user-visible change (this chapter's default: someone returning to the product would notice within about 30 seconds). |
+| How the app is run | However the project launches a seeded instance of the running product. |
+| The fixture bridge | A deterministic way to inject state, such as an in-page test bridge or seed parameters in the URL. |
+| The viewport set | The viewports the audience actually uses (for example desktop 1920×1080 and mobile 390×844 for design comparison, plus a mid-size one such as 768×1024 for visual-regression baselines, which are a separate artifact). |
+| The theme set | The themes the product ships (for example light and dark). |
+| The snapshot and screenshot tools | A cheap structural capture (an accessibility-tree snapshot) and an expensive visual one (an image capture). |
+| The scratch path | Any location outside the repository for the before and after evidence. |
+| The rubric | Named, severity-tagged evaluation dimensions (the bounded loop lists seven). |
+| The cycle cap | A hard ceiling on iterations before the loop hands back to a human (default 3 edit cycles). |
+| The verdict subagent | A disposable verification context that returns a string, not pixels. |
+| The stale-transform check | A way to confirm the served bytes reflect disk when a change looks invisible (fetch the development server's transformed source; restart it as the stopgap). |
 
 Every chapter's decisions, gathered in one place, are in [`adapting.md`](../adapting.md).
 
----
-
 ## What to strip
 
-This chapter is the *method*. A source project's *expression* is not portable —
-whatever project you lift a mechanism from, do not carry these across, and replace
-them with your own where this chapter asks you to supply one:
+This chapter is the method. A source project's expression does not carry over: from whatever
+project a mechanism is lifted, these stay behind, replaced by the project's own where this
+chapter asks for one.
 
-- **A specific palette direction.** A source project's look is expression, and if it
-  happens to coincide with its model's generic default, that is precisely why the
-  source had to *specify* it rather than imply it. Your project supplies its own
-  house-default warning and token source.
-- **Genre or IP visual-vocabulary clauses** (a ban on one recognizable system's
-  iconography and pastiche, say). Adopt the *discipline* — invent your own visual
-  grammar rather than borrowing a recognizable one — but a specific banned
-  vocabulary belongs to its source's domain, not yours.
-- **Named token systems and design-artifact references** (specific CSS variable
-  names, redesign-handoff docs). Point your token source at your own authoritative
+- **A specific palette direction.** A source project's look is its expression. If it happens
+  to coincide with its model's generic default, that is why the source had to specify it
+  rather than imply it. A project supplies its own house-default warning and token source.
+- **Genre or IP visual-vocabulary clauses**, such as a ban on one recognizable system's
+  iconography and pastiche. The discipline carries: a project invents its own visual grammar
+  rather than borrowing a recognizable one. A specific banned vocabulary belongs to its
+  source's domain.
+- **Named token systems and design-artifact references**, such as specific CSS variable names
+  or redesign handoff documents. The token source points at the project's own authoritative
   tokens.
-- **Concrete tooling nouns** (port scripts, particular screenshot tools, exact
-  temp paths). These are how you run the app, your screenshot tool and your scratch
-  path: fill them with your stack's equivalents.
+- **Concrete tooling nouns**, such as port scripts, particular screenshot tools or exact
+  temporary paths. These are how the app is run, the screenshot tool and the scratch path,
+  each filled with the project's own equivalent.
 
----
+## Related
 
-## When to adopt this
-
-- **Part 1 (model-relative anti-slop)** the moment a model produces *any*
-  user-facing UI on your behalf — it is the cheapest immediate defense, and the
-  one most likely to be skipped because the default *looks* fine.
-- **Part 2 (look before you change)** as soon as UI changes matter enough that a
-  silent visual regression would embarrass you — which is essentially always for a
-  product with users.
-- **Part 3 (bounded iteration)** when you delegate polish to an agent and need it
-  to converge instead of fiddling indefinitely.
-- **Part 4 (verdict out of context)** the first time an agent session's cost is
-  dominated by reading images to answer questions a string could answer.
-
-The core that has repeatedly earned its keep, if you adopt nothing else: **discover what your current
-model defaults to and specify against it concretely, and never let a user-facing
-change ship without someone looking at the before and the after.** The model will
-always pull toward the on-distribution average, and the build gate will always be
-blind to how things look. This chapter is the two habits that counter exactly
-those two facts — make the model observe instead of assume, and put every
-observation where it is cheapest.
+- [Prose anti-slop](prose-anti-slop.md): the same defence for agent-produced text.
+- [Engineering discipline](../practice/engineering-discipline.md): the checks the merge gate
+  runs, and in what order.
+- [The gate is the product](../principles/gate-is-the-product.md): what the merge gate is,
+  and what it cannot see.
