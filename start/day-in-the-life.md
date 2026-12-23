@@ -27,8 +27,8 @@ reviewing a change, go to lanes of their own. One work item threads through the 
 slice: `T-7`, a small feature nobody has filed yet when the afternoon starts.
 
 - **Lane A** is midway through `T-3`.
-- **Lane B** and **Lane C** have just been dispatched, each told to take the next ready item
-  on the board.
+- **Lane B** and **Lane C** have just been dispatched, one agent to one item, each told to
+  take the next ready item on the board as its own.
 - **Lane D** does not exist yet. The lead dispatches it the next morning.
 
 That is the cast. Watch `T-7`.
@@ -58,8 +58,9 @@ The same afternoon, with the other worktrees visible. Every place the first tell
 
 A filed it and kept going. When A filed `T-7`, it went onto the shared board at once, on a
 commit of its own: not bundled into A's feature work, and not waiting for `T-3` to finish.
-(Where the items live in the project tree instead, the new item reaches the trunk at once,
-on its own small commit, under the merge-lock.) That is why it could be refined and picked
+(Where the items live in the project tree instead, the new item reaches the trunk on its own
+small commit under the merge-lock, when the lock can be had within the session; otherwise it
+rides the branch to its land.) That is why it could be refined and picked
 up while A was still busy. Had the item ridden A's branch to the end, no other lane would
 have seen it all afternoon, and the work would have lived only in A's context, gone if that
 window died. The discovery survived because it was written down, not left in the
@@ -76,11 +77,10 @@ from a spec, not a guess.
 
 B took it, but it won a race to do that. B and C reached for the next ready item at almost
 the same instant, and both eyed `T-7`. Only one can own a thing. Claiming it is an
-exclusive create: one lane's claim ref is written, and the other's create fails. The
-pick and the claim are one step, so the operation that gave B `T-7` gave C the next
-eligible item, `T-8`. C had no conflict to handle and no retry to run; the losing create
-was resolved inside the verb and never surfaced. Neither lane, nor the lead, saw a
-collision. The filesystem decided it. Before either began, each synced from the trunk and
+exclusive create: one lane's claim ref is written, and the other's create fails and it is
+told the item is taken. The pick and the claim are one step, so B's pick of `T-7` was its
+claim. C took the next eligible item, `T-8`, and had no conflict to handle. Neither lane,
+nor the lead, saw a collision. The filesystem decided it. Before either began, each synced from the trunk and
 ran its checks once, so both started from a green baseline.
 
 Nobody thought about the other lanes, because the worktrees kept them apart. B's
@@ -94,17 +94,17 @@ learned how B had gone from the hand-back, not by watching B work.
 
 The branch landed clean, but it was reviewed first, and the landing was serialized. Before
 B's branch landed, an agent that had not written it read the diff against the spec and
-tried to break it. That review is a promise, not a mechanism; nothing records that it ran
-except the land's own message. `T-7` was closed on B's branch, so the trunk would not
-receive an item still in progress. Within the same minute C handed back `T-8`. The lead
-landed one branch at a time: it took the single lock, landed B's branch and released it,
-then took it again for C's, which found that the trunk had moved, synced onto B's work and
-landed on top. Each land graded its branch with the checks the trunk declares, not the ones
-the lane ran, and moved the trunk only if they passed. Their writes to the shared records
-did not collide either, for two reasons: the backlog is one file per item, so two new items
-are two new files, and the shared ledgers are append-only, so concurrent appends merge
-instead of fighting. The operator saw two features land cleanly, and never learned how
-close they came.
+tried to break it. That review is a promise, not a mechanism. `T-7` was closed on B's
+branch, so the trunk would not receive an item still in progress. Within the same minute C
+handed back `T-8`, its branch synced from the trunk and pre-checked before the lock. The lead landed one branch at a time: it
+took the single lock, landed B's branch and released it. C's land came next and was
+refused: the trunk had moved since C synced, and a land only fast-forwards. So the lock was
+released, C's branch synced onto B's work, the lock was taken again, and C landed on top.
+Each land graded its branch with the checks the trunk declares, not the ones the lane ran,
+and moved the trunk only if they passed. Their writes to the shared records did not collide
+either, for two reasons: the backlog is one file per item, so two new items are two new
+files, and the lock let one land run at a time, so two appends to a shared log never landed
+together. The operator saw two features land cleanly, and never learned how close they came.
 
 The effortlessness was real. It was also earned. A claim only one lane can win, a
 ready step every claim checks, an isolation boundary, a review by an agent that did not write
@@ -113,8 +113,8 @@ five plain moments in the first telling.
 
 ## Third telling: the day a save is not enough
 
-Those mechanisms catch the ordinary falls: the race, the collision, the half-broken
-commit. The third telling is two harder cases: one the machinery still catches, but not
+Those holds, three mechanisms and two promises (the review, and each lane keeping to its own
+worktree), catch the ordinary falls: the race, the collision, the half-broken commit. The third telling is two harder cases: one the machinery still catches, but not
 for free, and one it cannot catch at all.
 
 The window dies, and the save is not free. Partway through `T-7`, Lane B's session dies,
@@ -170,8 +170,8 @@ their own, in the order a real afternoon meets it.
 | Refinement | A refining lane gives the stub an intent and a spec, an agent that did not write the spec tries to disprove it, and the item is marked ready; a claim refuses any item that is not at ready | [front door in](overview.md#3-one-front-door-in-one-gate-out) · [mechanical enforcement](overview.md#5-mechanical-enforcement-over-habit) | [work-item-curation](../practice/work-item-curation.md) · [review-stances](../practice/review-stances.md) |
 | Entry | A lane takes a ready item, syncs from the trunk and runs its baseline checks; an exclusive-create claim settles a two-lane race | [front door in](overview.md#3-one-front-door-in-one-gate-out) · [concurrency](overview.md#2-concurrency-without-collision) | [session-lifecycle](../practice/session-lifecycle.md) · [backlog-system](../practice/backlog-system.md) |
 | Work | An isolated worktree on one shared `.git`; commits as often as the work needs, with the checks run at the start and before the finish | [concurrency](overview.md#2-concurrency-without-collision) · [mechanical enforcement](overview.md#5-mechanical-enforcement-over-habit) | [worktree-git-workflow](../practice/worktree-git-workflow.md) · [engineering-discipline](../practice/engineering-discipline.md) |
-| Hand-back | The lane pushes its branch and hands the land back; the lead learns how it went from the hand-back, not by watching | [observe, interrupt on signal](overview.md#9-observe-the-fleet-interrupt-on-signal) | [bounded-autonomy](../practice/bounded-autonomy.md) · [multi-agent-coordination](../practice/multi-agent-coordination.md) |
 | Window death | A lane vanishes mid-task; its branch and committed handoff note survive; a fresh lane adopts, on claim-absence, or after a liveness probe when a crash left the claim held | [durable handoff](overview.md#4-durable-re-derivable-handoff) | [session-lifecycle](../practice/session-lifecycle.md) · [backlog-system](../practice/backlog-system.md) · [worktree-git-workflow](../practice/worktree-git-workflow.md) |
+| Hand-back | The lane pushes its branch and hands the land back; the lead learns how it went from the hand-back, not by watching | [observe, interrupt on signal](overview.md#9-observe-the-fleet-interrupt-on-signal) | [bounded-autonomy](../practice/bounded-autonomy.md) · [multi-agent-coordination](../practice/multi-agent-coordination.md) |
 | Review | Before the land, an agent that did not write the change reads the diff and tries to disprove it; the item is closed on the branch | [gate out](overview.md#3-one-front-door-in-one-gate-out) | [review-stances](../practice/review-stances.md) · [session-lifecycle](../practice/session-lifecycle.md) |
 | Land | The lead lands one branch at a time; one lock serializes the lands; each land grades its branch with the checks the trunk declares and moves the trunk only if they pass; the cost is logged and attributed | [concurrency](overview.md#2-concurrency-without-collision) · [gate out](overview.md#3-one-front-door-in-one-gate-out) · [bounded autonomy](overview.md#8-bounded-autonomy-under-a-constitutional-floor) · [measured cost](overview.md#6-measured-attributed-cost) | [worktree-git-workflow](../practice/worktree-git-workflow.md) · [bounded-autonomy](../practice/bounded-autonomy.md) · [cost-hygiene](../practice/cost-hygiene.md) |
 
