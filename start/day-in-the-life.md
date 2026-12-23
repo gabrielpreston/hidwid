@@ -113,7 +113,7 @@ five plain moments in the first telling.
 
 ## Third telling: the day a save is not enough
 
-Those holds, three mechanisms and two promises (the review, and each lane keeping to its own
+Those five, three mechanisms and two promises (the review, and each lane keeping to its own
 worktree), catch the ordinary falls: the race, the collision, the half-broken commit. The third telling is two harder cases: one the machinery still catches, but not
 for free, and one it cannot catch at all.
 
@@ -166,7 +166,7 @@ their own, in the order a real afternoon meets it.
 
 | Beat | What runs | Idea it realizes | Chapter |
 |---|---|---|---|
-| Discovery | A new item goes onto the shared board at once (or, where items live in the project tree, onto the trunk on its own commit), so live lanes see it and it survives the lane that found it | [durable handoff](overview.md#4-durable-re-derivable-handoff) · [concurrency](overview.md#2-concurrency-without-collision) | [backlog-system](../practice/backlog-system.md) · [session-lifecycle](../practice/session-lifecycle.md) |
+| Discovery | A new item goes onto the shared board at once (or, where items live in the project tree, onto the trunk on its own commit when the merge-lock can be had within the session, else with the branch), so live lanes see it and it survives the lane that found it | [durable handoff](overview.md#4-durable-re-derivable-handoff) · [concurrency](overview.md#2-concurrency-without-collision) | [backlog-system](../practice/backlog-system.md) · [session-lifecycle](../practice/session-lifecycle.md) |
 | Refinement | A refining lane gives the stub an intent and a spec, an agent that did not write the spec tries to disprove it, and the item is marked ready; a claim refuses any item that is not at ready | [front door in](overview.md#3-one-front-door-in-one-gate-out) · [mechanical enforcement](overview.md#5-mechanical-enforcement-over-habit) | [work-item-curation](../practice/work-item-curation.md) · [review-stances](../practice/review-stances.md) |
 | Entry | A lane takes a ready item, syncs from the trunk and runs its baseline checks; an exclusive-create claim settles a two-lane race | [front door in](overview.md#3-one-front-door-in-one-gate-out) · [concurrency](overview.md#2-concurrency-without-collision) | [session-lifecycle](../practice/session-lifecycle.md) · [backlog-system](../practice/backlog-system.md) |
 | Work | An isolated worktree on one shared `.git`; commits as often as the work needs, with the checks run at the start and before the finish | [concurrency](overview.md#2-concurrency-without-collision) · [mechanical enforcement](overview.md#5-mechanical-enforcement-over-habit) | [worktree-git-workflow](../practice/worktree-git-workflow.md) · [engineering-discipline](../practice/engineering-discipline.md) |
