@@ -76,7 +76,7 @@ the next plausible patch. Most of what is in this method started there: a recurr
 rethought from the whole problem down to its root, and closed off so it stops coming back.
 
 That is what this method is: a way to run a fleet of AI agents in parallel like a small
-studio, safe enough to walk away, honest enough to know it's working.
+studio, safe enough to hand real work to, honest enough to know it's working.
 
 Two ideas in it are worth handing to anyone doing this kind of work, and both come down to
 the same move: taking the trust off the individual agent and putting it into the structure
