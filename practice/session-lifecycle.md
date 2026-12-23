@@ -42,7 +42,7 @@ It assumes many sessions run against one repository at once, each in its own wor
 leans on three companions. The [backlog system](backlog-system.md) owns who is working on what:
 the claim and the picker. The [parallel-worktree git workflow](worktree-git-workflow.md) owns
 how branches converge: sync, the merge-lock, reaping and the mechanics of the land.
-[Coordinating a team of subagents](multi-agent-coordination.md) owns how a session that fans out
+[Coordinating the agents a lead dispatches](multi-agent-coordination.md) owns how a session that fans out
 delegates its work.
 
 ## Why this shape

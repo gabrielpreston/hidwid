@@ -11,3 +11,9 @@ chapter, and slots are catalogued in [the catalogue](start/catalogue.md "a link 
 An [outside link](https://example.com/x.md) and a [reference link][ref] are fine too.
 
 [ref]: start/overview.md#overview
+
+An em dash in code, such as `a — b`, is not prose.
+
+```text
+Nor is one in a fence — like this.
+```

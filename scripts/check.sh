@@ -25,6 +25,8 @@
 #   NOGLOSSARY  no glossary was found at all, so the ORPHAN arm would pass by reading nothing
 #   HEADER      a chapter (any page under practice/ or domains/, at any depth) lacks one of
 #               the four header elements maintaining.md names
+#   DASH        an em dash (U+2014) in a line of any page, outside a fenced block and outside
+#               inline code; there is no exempt list
 #   SLOT        a slot marker (U+00AB or U+00BB, the double angle quotes) in any file not
 #               listed in scripts/slot-exempt.txt
 #   SLOTEXEMPT  an exempt-list entry naming a missing file, or a file with no marker left
@@ -41,7 +43,12 @@
 # Not read: .git and scripts/testdata (the fixtures are broken on purpose; --self-test reads them).
 # Fenced code blocks and inline code are not links. Known limits: setext (underlined) headings and
 # HTML anchors are not anchors here; a heading's non-ASCII letters are dropped from its id (GitHub
-# keeps them; the method has none); a %-encoded link target is compared as written.
+# keeps them; the method has none); a %-encoded link target is compared as written. The DASH arm
+# reads an indented (four-space) code block as prose; a fence whose closing line is indented
+# four spaces or more does not close there, so the page is exempt up to the next fence line;
+# an escaped or stray backtick pairs with the next backtick on its line, hiding a dash between
+# them; and an HTML entity for the dash, named or numeric, renders as one and is not caught. En
+# dashes and double hyphens are not read.
 #
 # The arms themselves are scripts/check.awk. No network. Tools: bash, find, sort and a POSIX awk
 # (mawk and gawk both run it; set AWK to choose one), plus mktemp, cp, mkdir and rm for
@@ -70,6 +77,7 @@ glossary-overview
 glossary-orphan-overview
 glossary-missing
 headers-missing
+dash-em
 slot-marker
 slot-exempt-stale
 empty-tree
@@ -134,9 +142,10 @@ against() {
 check() {
 	local root=$1
 	[ -d "$root" ] || { echo "check: no such directory: $root" >&2; return 2; }
-	local lq rq
+	local lq rq em
 	lq=$(printf '\302\253')
 	rq=$(printf '\302\273')
+	em=$(printf '\342\200\224')
 	(
 		cd "$root" || exit 2
 		# Sorted, so the defect order (and so every control's expected output) is the same on
@@ -144,7 +153,7 @@ check() {
 		{
 			find . \( -path ./.git -o -path ./scripts/testdata \) -prune -o -type f -print | "$AWK" '{ print "f " $0 }'
 			find . \( -path ./.git -o -path ./scripts/testdata \) -prune -o -type d -print | "$AWK" '{ print "d " $0 }'
-		} | sort | "$AWK" -v LQ="$lq" -v RQ="$rq" -f "$here/check.awk"
+		} | sort | "$AWK" -v LQ="$lq" -v RQ="$rq" -v EM="$em" -f "$here/check.awk"
 	)
 }
 

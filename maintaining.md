@@ -40,16 +40,20 @@ known, on some forges, to rewrite a file's line endings on the way in.
 
 `scripts/check.sh` is the consistency check. It reads every Markdown page and the root
 `llms.txt`, and refuses a dead relative link or `#anchor`, a backticked page name that names
-no file, a glossary term no line uses, a chapter missing a header element, and a slot marker,
-the double angle quotes of the notation the chapters once used. Its header lists every arm.
-Run it before a push; it needs no network.
+no file, a glossary term no line uses, a chapter missing a header element, an em dash, and a
+slot marker, the double angle quotes of the notation the chapters once used. Its header lists
+every arm. Run it before a push; it needs no network.
+
+The em-dash arm reads every page, with no exempt list, and skips a fenced block and inline
+code, as the link arm does. Its header names its limits, among them that an indented code
+block is read as prose, an HTML entity for the dash is not caught, and en dashes and double
+hyphens are not read.
 
 Every chapter (each page under `practice/` or `domains/`, the persona guide and template
-included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
+included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` summary, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
-(the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest. One
-variation is deliberate: [directing craft](practice/directing-craft.md) heads its
-block "TL;DR — the craft", because it covers human craft rather than mechanisms.
+(the pages under `start/`, `adapting.md` and the README) are not chapters, and the check asks
+none of the four of them; the overview and `adapting.md` open with the one-line summary.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small
 tree broken in one way, and the exact output the check must print for it. An arm that has
@@ -62,25 +66,26 @@ check on every push to `main`.
 
 ## When a chapter changes
 
-The check reads none of these, so the change's author keeps them. When a chapter's *What you
-supply* section changes, its paragraph in [`adapting.md`](adapting.md) changes with it; the
+The check reads none of these, so the change's author keeps them. When a chapter's "What a
+project supplies" section changes (directing craft's is "What a setup supplies"), its
+paragraph in [`adapting.md`](adapting.md) changes with it; the
 persona template's angle placeholders are prompts for its author, not decisions an adopter
 makes, and are left out of `adapting.md` on purpose. When a file is added, removed or retitled,
 the README's navigation table changes with it. When a chapter's body changes, the layers above
 it are re-read: its TL;DR block, the overview's paragraph for any big idea it touches and the
 overview's map table, and the beat table in [`start/day-in-the-life.md`](start/day-in-the-life.md).
-Ideas 8 and 9 are absent from that beat table on purpose: the day it follows has a human present.
 
 ## How the text is written
 
 This section is the voice guide: the rules a page's text follows, as a list a reviewer can
-check a change against. Nothing checks them mechanically; each is a promise the author and
-the reviewer keep. Pages written before the guide break some of them, and are brought to it
-as they are rewritten.
+check a change against. One part of one rule is checked mechanically: the check refuses an em
+dash outside code. Every other rule, the dash's stand-ins included, is a promise the author and
+the reviewer keep.
 
 Every page is impersonal except [the overview's pitch](start/overview.md#the-pitch), which
 is the author speaking. The four pages in `principles/` are the model, and each chapter
-follows their shape: the idea, why it holds, what it gives up, and when it does not apply.
+follows their shape: the idea and why it holds, then what it gives up and when it does not
+apply, each where a source states it, so an idea may carry neither.
 
 - **Person.** No "I" or "we" outside the pitch, and "you" only in the pitch or inside a
   quoted prompt.

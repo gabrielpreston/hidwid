@@ -3,12 +3,12 @@
 > **In one line.** The fixture's one chapter, moved one directory down. Its own links were
 > fixed in the move; the links into it were not.
 
-**TL;DR — the mechanisms**
+**TL;DR**
 - A part, then two parts with the same title.
 
 **Read this when** a control needs a chapter.
 
-**Big ideas:** [the pitch](../../start/overview.md#the-pitch--in-short).
+**Big ideas:** [the pitch](../../start/overview.md#the-pitch-in-short).
 
 ## The first part
 

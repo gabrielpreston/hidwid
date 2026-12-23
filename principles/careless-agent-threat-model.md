@@ -48,19 +48,24 @@ boundary the agent cannot reach as the same user, and these guards do not supply
 
 ## How it relates to the constitutional floor
 
-[Running a fleet of agents unattended](../practice/bounded-autonomy.md) sets a
-**constitutional floor**: prohibitions an unattended agent, and any process that amends its
-permissions, can never grant away. Read side by side, the two can look as if they conflict:
+[Bounded autonomy: a lead, its lanes and a fixed floor](../practice/bounded-autonomy.md) sets a
+**constitutional floor**: a short list of prohibitions that hold for every session, which
+neither the agent nor any process that amends its permissions may grant away, and which a
+human changes. Read side by side, the two can look as if they conflict:
 that chapter's floor is a set of prohibitions nothing the agent can edit grants away, while
 this model leaves deliberate routes past the guards open. The method's position reconciles
 them in layers: a fixed floor, with graded enforcement.
 
 - **The floor is fixed.** What an agent must never do is absolute, on this page as on that
-  one, and it holds for every agent session, headless or supervised. The threat model
+  one, and it holds for every session, a lead, a lane or any other. The threat model
   changes what each prohibition is enforced by, never what is prohibited.
-- **Enforcement is graded.** Each floor item is held by a mechanism where one is cheap, such
-  as the harness's permission scope or worktree isolation (that chapter's own guarantee
-  behind its matcher), and by a tripwire otherwise. The grades are the ones in
+- **Enforcement is graded.** That chapter says, arm by arm, what holds each floor item today:
+  a mechanism, a tripwire, a record, a promise, a named exception, or no holder today beyond a
+  promise. Its first item forbids destruction past the session's own worktree and any network
+  write beyond the two named pushes, the land's push of the trunk and a lane's push of its own
+  branch; network reads are allowed. Any other network write, beyond those two pushes and a
+  session's push of its own trunk, which a guard refuses, has no holder in an interactive
+  session today. The grades are the ones in
   [promises versus mechanisms](promises-and-mechanisms.md).
 - **Every item below a mechanism is disclosed.** The known-limits list names it, and names
   what compensates for the gap where something does: a disclosed substitute for a missing

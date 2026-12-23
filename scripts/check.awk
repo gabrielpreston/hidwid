@@ -1,6 +1,7 @@
 # The arms of scripts/check.sh, run from the checked tree's root. Read that script's header first.
 # Input: one line per path, "f ./path" for a file and "d ./path" for a directory. LQ and RQ are
-# the two slot-marker characters, passed in so that no file here carries one. POSIX awk only:
+# the two slot-marker characters, and EM the em dash, passed in so that no file here carries
+# one. POSIX awk only:
 # no gawk extensions, no regex intervals, no \s.
 
 function dirname_of(p,    i) {
@@ -152,9 +153,11 @@ function scan(f,    path, line, n, fence, m, lvl, text, s, t, inner, tgt, dir, w
 			}
 		}
 
-		# Links, outside inline code.
+		# Links and em dashes, outside inline code. The dash is read here, before the link loop
+		# below consumes t, so a dash ahead of a link on the same line is seen.
 		t = line
 		gsub(/`[^`]*`/, "", t)
+		if (index(t, EM)) defect(f ":" n, "DASH", "em dash")
 		if (t ~ /^ ? ? ?\[[^]]+\]:[ \t]*[^ \t]/) {
 			tgt = t
 			sub(/^ ? ? ?\[[^]]+\]:[ \t]*/, "", tgt)
