@@ -120,8 +120,8 @@ chapters below are the defenses, each with the incident that drove it.
 ## The big ideas
 
 Nine ideas carry the method, and each chapter makes one or more of them concrete. The nine
-give the shape; a chapter gives the mechanism. The first seven are the core, with a human
-lead present. The last two are the floor that holds under every session and the way a lead
+give the shape; a chapter gives the mechanism. The first seven are the core, with the
+operator present. The last two are the floor that holds under every session and the way a lead
 supervises its lanes, with what the retired unattended runs taught.
 
 ### 1. Judgement stays human; typing goes to agents
@@ -231,7 +231,8 @@ and lands what they hand back, after the declared checks and a review by an agen
 write the change. Under every session, a lead, a lane or any other, lies a **constitutional
 floor**: a short list of prohibitions that neither the agent nor any process that amends its
 permissions may grant away, and which a human changes. It forbids destruction past the
-session's own worktree and any network write beyond two named pushes; writing outside the
+session's own worktree and any network write beyond two named pushes, the land's push of the
+trunk and a lane's push of its own branch; writing outside the
 session's own worktree; and any self-authorized way past the land's checks. The prohibitions
 are fixed. What holds each of them today is graded: a mechanism, a tripwire, a record, or no
 holder beyond a promise, and the chapter says which, arm by arm.
@@ -308,13 +309,12 @@ The one reading path that matters: three chapters read in order are
 [worktree-git-workflow](../practice/worktree-git-workflow.md) (how the concurrency
 underneath stays safe). Those three are the operating core; the rest are independent and
 read in any order, when their problem arrives. [The fit page](fit.md#where-to-begin) gives
-the point at which each chapter starts to pay.
+the point at which most chapters start to pay.
 
 To see it run before reading it named: this page defines each part on its own, and its
 companion on-ramp, [A day in the life](day-in-the-life.md), follows one work item from
-first filing to merge, retold at three depths, with the present-lead ideas (1 to 7) shown
-catching real falls in the order a working afternoon meets them. Ideas 8 and 9 are not beats
-of that afternoon; their chapter is [bounded autonomy](../practice/bounded-autonomy.md).
+first filing to merge, retold at three depths, with a lead and its lanes at work and the
+ideas shown catching real falls in the order a working afternoon meets them.
 Either page can be read first; they are built to be read together.
 
 ---

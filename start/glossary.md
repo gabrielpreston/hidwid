@@ -6,7 +6,7 @@ on it; this is the quick reference.
 - **Method**: what this repository sets down, how one person directs AI coding agents on a
   software project and why each mechanism earns its place. It is made of chapters.
 - **Chapter**: one page of the method under `practice/` or `domains/`. Each carries the four
-  header elements the check reads: the one-line lead, the TL;DR block, the read-this-when line
+  header elements the check reads: the one-line summary, the TL;DR block, the read-this-when line
   and the big-ideas line.
 - **Session**: one person or agent doing one piece of work, from entry to close. The unit the
   lifecycle operates on.

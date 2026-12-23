@@ -67,8 +67,8 @@ and the liveness probe are the three that would need them first.
 ## Where to begin
 
 The chapters do not have to be adopted at once. The overview's reading path gives
-the order: the session lifecycle, then the backlog, then the worktree workflow. Each chapter
-starts to pay at a point of its own:
+the order: the session lifecycle, then the backlog, then the worktree workflow. Most chapters
+start to pay at a point of their own:
 
 - **The session lifecycle and the worktree workflow**: once two or more sessions work one
   repository in parallel and merge into a shared branch.

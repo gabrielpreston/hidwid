@@ -45,14 +45,14 @@ slot marker, the double angle quotes of the notation the chapters once used. Its
 every arm. Run it before a push; it needs no network.
 
 The em-dash arm reads every page, with no exempt list, and skips a fenced block and inline
-code, as the link arm does. Its header names its limits: an indented code block is read as
-prose, an HTML entity for the dash is not caught, and en dashes and double hyphens are not
-read.
+code, as the link arm does. Its header names its limits, among them that an indented code
+block is read as prose, an HTML entity for the dash is not caught, and en dashes and double
+hyphens are not read.
 
 Every chapter (each page under `practice/` or `domains/`, the persona guide and template
-included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` lead, the
+included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` summary, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
-(the pages under `start/`, `adapting.md` and the README) carry the lead and not the rest.
+(the pages under `start/`, `adapting.md` and the README) carry the summary and not the rest.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small
 tree broken in one way, and the exact output the check must print for it. An arm that has
@@ -73,8 +73,6 @@ makes, and are left out of `adapting.md` on purpose. When a file is added, remov
 the README's navigation table changes with it. When a chapter's body changes, the layers above
 it are re-read: its TL;DR block, the overview's paragraph for any big idea it touches and the
 overview's map table, and the beat table in [`start/day-in-the-life.md`](start/day-in-the-life.md).
-Ideas 8 and 9 are not beats in that table: the floor holds under every session rather than
-being one step of the day, and the day it follows has no lead dispatching lanes.
 
 ## How the text is written
 

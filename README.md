@@ -27,7 +27,7 @@ which lives in hidwid-tools (see What's not here, below).
 
 ## Who this is for
 
-A lead, human or agent, standing up the operating discipline for a
+Whoever stands up the operating discipline, a person or an agent, for a
 repo where:
 
 - AI agents do most of the typing, and the human holds judgement, taste and the design
@@ -39,7 +39,7 @@ repo where:
 
 A solo, single-stream repo with no agents needs little of this machinery, though the
 engineering-discipline, cost-hygiene and frontend-anti-slop chapters still pay their way
-there. [The fit page](start/fit.md#where-to-begin) says where each chapter starts to pay.
+there. [The fit page](start/fit.md#where-to-begin) says where most chapters start to pay.
 
 The concurrency, claim and merge machinery assumes a
 single developer on a local machine, one shared git checkout, git worktrees, and
@@ -70,7 +70,7 @@ An agent starts at [`llms.txt`](llms.txt), which maps every page by reader, and
 | File | What it covers | Read it when |
 |---|---|---|
 | [`start/overview.md`](start/overview.md) | The on-ramp: plain-language pitch, the nine big ideas, the map of chapter to idea, the one reading path; the [glossary](start/glossary.md) and the [fit page](start/fit.md) sit beside it | New to the method, or wanting the shape before the mechanisms |
-| [`start/day-in-the-life.md`](start/day-in-the-life.md) | The companion on-ramp: one concurrent-session slice, start to finish, retold at three depths (the happy path, what held it up, failing safely); doubles as a story-shaped index into the chapters | The overview's parts have been read, and the next step is to watch them run together under load |
+| [`start/day-in-the-life.md`](start/day-in-the-life.md) | The companion on-ramp: one slice of a lead and its lanes, start to finish, retold at three depths (the happy path, what held it up, failing safely); doubles as a story-shaped index into the chapters | The overview's parts have been read, and the next step is to watch them run together under load |
 | [`principles/gate-is-the-product.md`](principles/gate-is-the-product.md) | A principle: in a system that admits machine-produced work, the part that decides what may land is the thing being built | After the overview, before the chapters |
 | [`principles/promises-and-mechanisms.md`](principles/promises-and-mechanisms.md) | A principle: each rule says whether a mechanism, a tripwire or a promise holds it, and what a promise costs | After the overview, before the chapters |
 | [`principles/size-the-ceremony.md`](principles/size-the-ceremony.md) | A principle: the review a change gets matches what the change is, and review stops when its rounds repeat | After the overview, before the chapters |
