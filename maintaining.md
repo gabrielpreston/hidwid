@@ -52,7 +52,8 @@ hyphens are not read.
 Every chapter (each page under `practice/` or `domains/`, the persona guide and template
 included) carries four header elements, which the check's `HEADER` arm reads: the `> **In one line.**` summary, the
 `**TL;DR**` block, the `**Read this when**` line and the `**Big ideas:**` line. The on-ramps
-(the pages under `start/`, `adapting.md` and the README) carry the summary and not the rest.
+(the pages under `start/`, `adapting.md` and the README) are not chapters, and the check asks
+none of the four of them; the overview and `adapting.md` open with the one-line summary.
 
 `scripts/check.sh --self-test` runs every control under `scripts/testdata/cases/`: a small
 tree broken in one way, and the exact output the check must print for it. An arm that has
